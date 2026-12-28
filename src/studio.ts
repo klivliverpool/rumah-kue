@@ -1,3 +1,4 @@
+import type {JarLoan} from './arrangement'
 import {flightEnd} from './motion'
 import {lightJar,makeJar} from './jar'
 import {toppings,crossSection} from './crumbs'
@@ -9,12 +10,12 @@ export type Display={prepared:Promise<void>;move(host:HTMLElement,travel?:Travel
 import {biscuit,clamp,ease,pi} from './biscuit'
 export function createStudio(host:HTMLElement,p:Product,reduced:boolean,
   report:(opened:boolean,zoomed:boolean,divided:boolean)=>void,failed:()=>void,
-  exit:()=>void,ready:()=>void,startYaw=0,fromPackage=false):Display{
+  exit:()=>void,ready:()=>void,startYaw=0,fromPackage=false,loan?:JarLoan):Display{
   const initialTurn=Math.atan2(Math.sin(startYaw),Math.cos(startYaw))
   let showcase=host.id==='turntable'
   let travel:Travel|undefined,finishClose:(()=>void)|undefined
   let pixelsPerUnit=0,fullRatio=1,movingRatio=1,slowFrames=0,wasMoving=false
-  const renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'})
+  const renderer=loan?.renderer??new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'})
   const canvas=renderer.domElement
   host.append(canvas)
   canvas.setAttribute('aria-hidden','true')
@@ -25,9 +26,15 @@ export function createStudio(host:HTMLElement,p:Product,reduced:boolean,
   const prepared=new Promise<void>(resolve=>{signalReady=resolve})
   camera.position.set(0,fromPackage?2:2.1,10);camera.lookAt(0,0,0)
   lightJar(scene)
-  const {jar,lid,shadow,gold,trim,mark,material}=makeJar(scene,p,schedule,()=>{
+  const {jar,lid,shadow,gold,trim,mark,material}=loan?.model??makeJar(scene,p,schedule,()=>{
     if(alive){cancelAnimationFrame(frame);sealedPainted=false;draw(performance.now());ready();signalReady()}
   },fromPackage)
+  const startRoll=jar.rotation.z
+  if(loan){
+    scene.add(jar)
+    jar.position.set(0,0,0)
+    signalReady()
+  }
   const shape=biscuit(p)
   const upright=p.id==='lidah'
 
@@ -99,7 +106,8 @@ export function createStudio(host:HTMLElement,p:Product,reduced:boolean,
     const twist=ease((reveal-.08)/.39),unseat=ease((reveal-.18)/.42)
     const lidFade=1-ease((reveal-.345)/.16)
     jar.position.y=-.14-1.12*a-4*z+(fromPackage?.14*(1-ease(reveal/.25)):0)
-    jar.rotation.y=jarAngle+.15*Math.sin(a*pi)+initialTurn*(1-a)
+    jar.rotation.y=jarAngle+.15*Math.sin(a*pi)+initialTurn*(fromPackage?1:1-a)
+    jar.rotation.z=startRoll*(1-ease(reveal/.35))
     jar.scale.setScalar(1.74-a*.84)
     shadow.visible=fromPackage||reveal>0
     shadow.material.uniforms.strength.value=fromPackage?1-.65*Math.sin(pi*ease(reveal/.61)):ease((reveal-.14)/.47)
@@ -171,9 +179,13 @@ export function createStudio(host:HTMLElement,p:Product,reduced:boolean,
     }
     if(moving)schedule()
   }
+  let bufferWidth=0,bufferHeight=0
   function resize(){
     const w=host.clientWidth,h=host.clientHeight
-    if(!w||!h)return
+    // ResizeObserver fires once after reparenting. Resizing the drawing
+    // buffer again would erase the first rendered frame before presentation.
+    if(!w||!h||(w===bufferWidth&&h===bufferHeight))return
+    bufferWidth=w;bufferHeight=h
     fullRatio=Math.min(devicePixelRatio,1.5,Math.sqrt((fromPackage?500000:940000)/(w*h)))
     movingRatio=Math.min(fullRatio*.78,Math.sqrt(270000/(w*h)))
     wasMoving=false;slowFrames=0
@@ -187,8 +199,11 @@ export function createStudio(host:HTMLElement,p:Product,reduced:boolean,
     camera.updateProjectionMatrix()
     schedule()
   }
-  const observer=new ResizeObserver(resize)
-  observer.observe(host)
+  const observer=new ResizeObserver(()=>{
+    resize()
+    if(alive&&frame){cancelAnimationFrame(frame);draw(performance.now())}
+  })
+  if(!loan)observer.observe(host)
   function notify(){canvas.dataset.view=detail?(divided?'split':'detail'):(closed?'closed':'open');canvas.dataset.selected=String(chosen);report(!closed,detail,divided);schedule()}
   function reset(){
     divided=false
@@ -283,14 +298,18 @@ export function createStudio(host:HTMLElement,p:Product,reduced:boolean,
   canvas.onpointercancel=e=>{points.delete(e.pointerId);distance=999}
   canvas.addEventListener('webglcontextlost',failed)
   document.addEventListener('visibilitychange',schedule)
-  resize();notify()
+  if(!loan){resize();notify()}
   return {prepared,toggle,zoom:enlarge,spin,flip,split,scale,
     turn(delta:number){turnTarget+=delta;schedule()},
     close(done:()=>void){
       finishClose=done
       points.clear()
       closed=true;detail=false;reset()
-      if(fromPackage)turnTarget=0
+      if(fromPackage){
+        turnTarget=0
+        // Idle time spent reading the product is not part of the first return frame.
+        last=performance.now()
+      }
       schedule()
     },
     move(target:HTMLElement,onTravel?:Travel){
@@ -304,10 +323,12 @@ export function createStudio(host:HTMLElement,p:Product,reduced:boolean,
       observer.observe(host)
       closed=showcase
       if(showcase){open=zoom=separation=0;factor=1}
+      bufferWidth=0
       detail=false;reset();points.clear();resize();notify()
       // setSize clears the canvas. Paint the very first frame before reparenting is visible.
       cancelAnimationFrame(frame)
       last=performance.now();draw(last)
+      last=performance.now()
     },
     dispose(){
     signalReady()
@@ -316,13 +337,22 @@ export function createStudio(host:HTMLElement,p:Product,reduced:boolean,
     observer.disconnect()
     document.removeEventListener('visibilitychange',schedule)
     canvas.removeEventListener('webglcontextlost',failed)
+    if(loan){
+      // Remove all borrowed resources before traversing the disposable meshes.
+      jar.remove(contact)
+      scene.remove(jar,under)
+      contact.material.dispose();under.material.dispose()
+      canvas.onwheel=canvas.onpointerdown=canvas.onpointerup=canvas.onpointermove=canvas.onpointercancel=null
+    }
     const resources=new Set<T.BufferGeometry|T.Material>()
     scene.traverse(o=>{
       if(o instanceof T.InstancedMesh)o.dispose()
       if(o instanceof T.Mesh){resources.add(o.geometry);resources.add(o.material)}
     })
     resources.forEach(r=>r.dispose())
-    filling?.dispose();mark.dispose()
+    filling?.dispose()
+    if(loan){loan.restore();return}
+    mark.dispose()
     renderer.dispose();renderer.forceContextLoss()
     canvas.remove()
   }}

@@ -19,6 +19,7 @@ try{
     const first='.mix-jar[data-id=nastar]',second='.mix-jar[data-id=salju]'
     await page.waitForSelector(second)
     await page.waitForTimeout(960)
+    const original=await get('#mix-stage canvas').elementHandle()
     const initial=await get(first).getAttribute('data-angle')
     const old=await get(second).getAttribute('data-angle')
     const r=await get(second).boundingBox()
@@ -41,6 +42,7 @@ try{
     assert.notEqual(await get(second).getAttribute('data-angle'),old)
     await tap(second)
     await page.waitForSelector('#viewer.reading')
+    assert(await original.evaluate(canvas=>canvas===document.querySelector('#stage canvas')))
     assert.equal(await get('#view-title').innerText(),'Putri Salju')
     await get('#stage').focus()
     await page.keyboard.press('Enter')
@@ -48,6 +50,7 @@ try{
     await page.waitForSelector('#stage canvas[data-view="split"]')
     await page.keyboard.press('Escape')
     await page.waitForSelector('#viewer',{state:'hidden'})
+    assert(await original.evaluate(canvas=>canvas===document.querySelector('#mix-stage canvas')))
     assert.equal(await get('#mix-price').innerText(),'Rp140.000')
     assert.equal(await get('#name').innerText(),'Nastar')
     assert(page.url().endsWith('#paket'))

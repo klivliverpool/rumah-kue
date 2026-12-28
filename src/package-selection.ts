@@ -164,5 +164,5 @@ export function setupSelection(add:(list:Product[])=>boolean,inspect:(p:Product,
     }
   }
   pick(presets[1])
-  return (p?:Product)=>art?.lift(p)
+  return (p:Product)=>art?.lift(p)
 }

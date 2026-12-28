@@ -566,7 +566,7 @@ function showCart(add:boolean){
     basket.scrollTop=0
   })
 }
-const liftPackage=setupSelection(items=>{
+const borrowJar=setupSelection(items=>{
   if(!items.length||items.some(p=>cart.get(p)===99))return false
   for(const p of items)cart.set(p,(cart.get(p)??0)+1)
   showCart(false)
@@ -613,9 +613,8 @@ function measureHosts(){
     origin={
       x:from.left+from.width/2-to.left-to.width/2,
       y:from.top+from.height/2-to.top-to.height/2,
-      unit:Math.min(from.width,from.height)/4.42,
-      // CSS positive rotations run clockwise, opposite to the Three.js Z axis.
-      rotation:-Number(source.dataset.tilt??0)
+      unit:from.width*Number(source.dataset.scale??1)/(2.54*1.74),
+      rotation:0
     }
     return
   }
@@ -657,7 +656,6 @@ function travel(progress:number,unit:number){
 }
 function restore(){
   if(packageView){
-    liftPackage()
     packageView=undefined
     viewer.style.removeProperty('--tint')
     dispose()
@@ -745,11 +743,17 @@ function warm(){
   }
   loading=import('./studio').then(({createStudio})=>{
     if(id!==ticket)return
-    studio=createStudio($('turntable'),viewed(),reduce.matches,(isOpen,zoomed,split)=>{
+    const loan=packageView&&borrowJar(packageView.item)
+    try{
+      studio=createStudio($('turntable'),viewed(),reduce.matches,(isOpen,zoomed,split)=>{
       opened=isOpen;focused=zoomed
       $('status').textContent=zoomed?(split?'Ketuk untuk menyatukan · Geser untuk memutar':'Ketuk untuk membelah · '+(matchMedia('(pointer:coarse)').matches?'Cubit untuk zoom':'Gulir untuk zoom')):isOpen?'Ketuk kue untuk melihat isinya · '+(matchMedia('(pointer:coarse)').matches?'Cubit untuk keluar':'Gulir untuk keluar'):'Ketuk toples untuk membuka'
     },failed,dismiss,()=>{if(id===ticket&&!packageView)$('turntable').classList.add('live')},
-      Number(packageView?.source.dataset.angle??0),!!packageView)
+      Number(packageView?.source.dataset.angle??0),!!packageView,loan)
+    }catch(error){
+      loan?.restore()
+      throw error
+    }
   }).catch(failed)
   return loading
 }
@@ -771,10 +775,7 @@ async function showModel(fromPhoto=false){
   canvas=turntable.querySelector('canvas')
   measureHosts()
   previousProgress=-1
-  if(packageView){
-    if(canvas)canvas.style.willChange='transform'
-    liftPackage(packageView.item)
-  }
+  if(packageView&&canvas)canvas.style.willChange='transform'
   studio.move(stage,(progress,unit)=>{
     if(!fromPhoto||closing)travel(progress,unit)
   })

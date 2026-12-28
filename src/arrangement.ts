@@ -4,7 +4,12 @@ import {makeJar,lightJar} from './jar'
 import {clamp,ease,pi} from './biscuit'
 import type {Product} from './catalog'
 
-export type Arrangement={set(items:Product[]):void;lift(item?:Product):void;dispose():void}
+export type JarLoan={
+  renderer:T.WebGLRenderer
+  model:ReturnType<typeof makeJar>
+  restore():void
+}
+export type Arrangement={set(items:Product[]):void;lift(item:Product):JarLoan|undefined;dispose():void}
 
 // A single, on-demand WebGL context for the whole selection.
 export function arrange(host:HTMLElement,failed:()=>void,inspect:(p:Product,source:HTMLElement)=>void):Arrangement{
@@ -19,7 +24,7 @@ export function arrange(host:HTMLElement,failed:()=>void,inspect:(p:Product,sour
   const reduce=matchMedia('(prefers-reduced-motion:reduce)')
   const jars=new Map<Product,ReturnType<typeof makeJar>>()
   let frame=0,alive=true,start=0,items:Product[]=[],last=0
-  let lifted:Product|undefined
+  let borrowed=false
   let plan:ReturnType<typeof layout>|undefined
   const controls=new Map<Product,{button:HTMLButtonElement;angle:number;target:number}>()
   function addHandle(p:Product){
@@ -67,13 +72,13 @@ export function arrange(host:HTMLElement,failed:()=>void,inspect:(p:Product,sour
     host.append(button)
   }
   function schedule(){
-    if(alive&&!frame)frame=requestAnimationFrame(draw)
+    if(alive&&!borrowed&&!frame)frame=requestAnimationFrame(draw)
   }
   function draw(now:number){
     frame=0
     const count=items.length
     const w=host.clientWidth,height=host.clientHeight
-    if(!count||!alive||!w||!height)return
+    if(borrowed||!count||!alive||!w||!height)return
     const follow=reduce.matches?1:1-Math.exp(-clamp((now-last)/40)*1.28)
     last=now
     const resized=!plan
@@ -109,20 +114,23 @@ export function arrange(host:HTMLElement,failed:()=>void,inspect:(p:Product,sour
       button.dataset.angle=String(jar.rotation.y)
       moving ||= control.angle!==control.target
       jar.scale.setScalar(1-a+.036*bounce)
-      jar.visible=t>0&&lifted!==p
+      jar.visible=t>0
+      button.dataset.scale=String(jar.scale.x)
       moving ||= t<1
     })
     renderer.render(scene,camera) // on demand
     if(moving)schedule()
   }
-  const observer=new ResizeObserver(()=>{
+  function resize(){
+    if(borrowed)return
     const w=host.clientWidth,h=host.clientHeight
     if(!w||!h)return
     plan=undefined
     renderer.setPixelRatio(Math.min(1.45,devicePixelRatio,Math.sqrt(500000/(w*h))))
     renderer.setSize(w,h,false)
     schedule()
-  })
+  }
+  const observer=new ResizeObserver(resize)
   observer.observe(host)
   function release(p:Product){
     const {jar,mark}=jars.get(p)!
@@ -138,14 +146,45 @@ export function arrange(host:HTMLElement,failed:()=>void,inspect:(p:Product,sour
   }
   return {
     lift(item){
-      if(!alive||lifted===item)return
-      // Change visibility without advancing or rewinding the other jars.
-      const previous=lifted&&jars.get(lifted)
-      if(previous)previous.jar.visible=true
-      lifted=item
-      const selected=item&&jars.get(item)
-      if(selected)selected.jar.visible=false
+      const model=jars.get(item)
+      if(!alive||borrowed||!model)return
+      // Only the stationary neighbours are frozen. The selected mesh and its
+      // original WebGL context travel together, including the loaded textures.
+      const still=document.createElement('canvas')
+      still.width=canvas.width;still.height=canvas.height
+      const ctx=still.getContext('2d')
+      if(!ctx)return
+      still.setAttribute('aria-hidden','true')
+      const {jar,lid,shadow,gold,trim}=model
+      const position=jar.position.clone(),rotation=jar.rotation.clone(),scale=jar.scale.clone()
+      const pausedAt=performance.now()
+      const control=controls.get(item)!
+      control.target=control.angle
+      borrowed=true
+      cancelAnimationFrame(frame);frame=0
+      scene.remove(jar)
       renderer.render(scene,camera)
+      ctx.drawImage(canvas,0,0)
+      canvas.replaceWith(still)
+      canvas.removeEventListener('webglcontextlost',failed)
+      return {renderer,model,restore(){
+        if(!borrowed)return
+        borrowed=false
+        if(!alive){still.remove();return}
+        jar.position.copy(position);jar.rotation.copy(rotation);jar.scale.copy(scale)
+        lid.position.set(0,1.22,0);lid.rotation.set(0,0,0);lid.scale.setScalar(1)
+        lid.visible=shadow.visible=true
+        gold.uniforms.alpha.value=trim.opacity=shadow.material.uniforms.strength.value=1
+        scene.add(jar)
+        canvas.style.removeProperty('transform')
+        canvas.style.removeProperty('will-change')
+        delete canvas.dataset.view;delete canvas.dataset.selected
+        canvas.addEventListener('webglcontextlost',failed)
+        still.replaceWith(canvas)
+        start+=performance.now()-pausedAt
+        resize()
+        renderer.render(scene,camera)
+      }}
     },
     set(selection){
       plan=undefined

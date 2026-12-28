@@ -6,6 +6,9 @@ import {products} from '../src/catalog.ts'
 for(const x of [-410,0,410]){
   const path=Array.from({length:121},(_,i)=>packageFlight(i/120,x,205,.35,-6))
   assert.deepEqual(path[0],{x,y:205,rotation:-6,scale:.35,veil:0})
+  const lifted=packageFlight(.1*flightEnd,x,205,.35,-6)
+  assert.equal(lifted.x,x)
+  assert(lifted.y<205)
   const settled=packageFlight(flightEnd,x,205,.35,-6)
   assert.deepEqual(settled,{x:0,y:0,rotation:0,scale:1,veil:1})
   for(const t of [.001,flightEnd-.001]){

@@ -6,13 +6,16 @@ export function packageFlight(t:number,x:number,y:number,scale:number,tilt:numbe
     const u=Math.min(1,Math.max(0,v))
     return u*u*(3-2*u)
   }
-  const path=phase(t/flightEnd)
-  const lift=Math.sin(Math.PI*path)
+  const u=t/flightEnd
+  // Leave the shelf vertically before moving sideways. Reverse the same
+  // path to lower the jar straight down into its original slot.
+  const path=phase((u-.12)/.88)
+  const lift=u<.38?phase(u/.38):1-phase((u-.38)/.62)
   return {
     x:x*(1-path),
     y:y*(1-path)-lift*Math.min(64,27+Math.abs(y)*.14),
-    scale:scale+(1-scale)*path+.035*lift,
-    rotation:tilt*(1-path)-Math.sign(x)*3*lift,
+    scale:scale+(1-scale)*phase(u),
+    rotation:tilt*(1-path),
     veil:phase((path-.05)/.95)
   }
 }
