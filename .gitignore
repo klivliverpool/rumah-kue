@@ -1,0 +1,19 @@
+node_modules/
+dist/
+*.zip
+.env
+.env.*
+# Local reference material and setup files
+/*.jpg
+/*.pdf
+/*.mp4
+/.agents/
+/setup-rumah-kue.cmd
+/skills-lock.json
+/PLAN.md
+.vercel/
+*.pem
+*.key
+*.bundle
+/PUBLIKASI.cmd
+/private/

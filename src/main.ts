@@ -1,0 +1,738 @@
+import {chooseBake} from './kitchen'
+import {setupSelection} from './package-selection'
+import {prepareOrder} from './order'
+import {products, image, rupiah, size, type Product} from './catalog'
+import type {Display} from './studio'
+
+const $ = <T extends HTMLElement=HTMLElement>(id:string) => document.getElementById(id) as T
+const icons:Record<string,string>={
+  gesture:'<path d="M2 12h20m-5-5 5 5-5 5M7 7l-5 5 5 5"/>',
+  swap:'<path d="M20 9a8.5 8.5 0 0 0-15-3L3 9m0-5v5h5M4 15a8.5 8.5 0 0 0 15 3l2-3m0 5v-5h-5"/>',
+  down:'<path d="M12 3v18M5 14l7 7 7-7"/>',
+  bag:'<path d="M4 7h16l1 14H3L4 7ZM8 10V6a4 4 0 1 1 8 0v4"/>',
+  share:'<path d="m9 10 7-4m-7 8 7 4"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/>',
+  flip:'<path d="M3 10C3 2 21 2 21 10s-18 8-18 0m9-3v14m-4-4 4 4 4-4"/>',
+  menu:'<path d="M2 6h20M2 12h20M2 18h20"/>',
+  left:'<path d="M20 12H4m7-7-7 7 7 7"/>',
+  right:'<path d="M4 12h16m-7-7 7 7-7 7"/>',
+  arrow:'<path d="M5 19 19 5H7m12 0v12"/>',
+  close:'<path d="m5 5 14 14M19 5 5 19"/>',
+  camera:'<path d="M2 8q0-2 2-2h3l2-3h6l2 3h3q2 0 2 2v10q0 2-2 2H4q-2 0-2-2Z"/><circle cx="12" cy="13" r="4"/>',
+  cube:'<path d="M12 1.6 21 7v10l-9 5.4L3 17V7ZM3 7l9 5 9-5m-9 5v10M7.5 4.3l9 5.2"/>',
+  flower:Array.from({length:8},(_,i)=>'<ellipse cx="12" cy="5.5" rx="2.3" ry="4.5" transform="rotate('+i*45+' 12 12)" fill="currentColor" stroke="none"/>').join('')
+}
+document.querySelectorAll<HTMLElement>('[data-icon]').forEach(el=>{
+  el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[el.dataset.icon!]+'</svg>'
+})
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)')
+const params=new URLSearchParams(location.search)
+let current = products.find(p=>p.id===params.get('kue')) ?? products[0]
+let index = products.indexOf(current)
+const rail=$('products'), hero=$('beranda'), scene=$('scene'), show=$('show')
+const themes=[
+ ['#84300d','#d46214','#ffbf40',0,1],
+ ['#304c66','#6486a3','#e6eaf4',7,4],
+ ['#782107','#b04c1e','#f7aa50',6,4],
+ ['#2b1011','#693129','#c78859',2,3],
+ ['#534112','#887023','#eab848',5,2],
+ ['#8d4d0e','#c48222','#ffe193',4,1],
+ ['#301214','#733427','#bb7645',3,5],
+ ['#59212b','#a44442','#f6aa76',3,4]
+] as const
+const spring='cubic-bezier(.22,1.24,.32,1)'
+function enter(el:Element,dist:number,angle:number,duration=650,delay=0){
+  if(reduce.matches)return
+  el.getAnimations().filter(a=>!(a instanceof CSSTransition)).forEach(a=>a.cancel())
+  el.animate([{opacity:0,transform:'translate3d('+dist+'px,32px,0) rotate('+angle+'deg) scale(.86)'},{opacity:1,offset:.38},{opacity:1,transform:getComputedStyle(el).transform}],{duration,delay,easing:spring,fill:'backwards'})
+}
+const thumbs=new IntersectionObserver(entries=>{
+  if(!entries.some(e=>e.isIntersecting))return
+  for(const img of rail.querySelectorAll<HTMLImageElement>('img[data-src]'))img.src=img.dataset.src!
+  thumbs.disconnect()
+})
+thumbs.observe(rail)
+const choices=products.map((p,i)=>{
+  const btn=document.createElement('button')
+  btn.className='choice'
+  btn.style.setProperty('--a',themes[i][1])
+  btn.style.setProperty('--b',themes[i][2])
+  btn.innerHTML='<div><em>0'+(i+1)+'</em><img loading="lazy" draggable="false" width="210" height="242" alt="" data-src="'+image('thumb-'+p.id)+'"></div><span>'+p.name+'</span><small>'+rupiah(p.price)+' · '+size(p)+'</small>'
+  btn.onclick=()=>{
+    const rect=btn.querySelector('img')!.getBoundingClientRect()
+    select(i)
+    hero.scrollIntoView({behavior:'instant'})
+    show.focus({preventScroll:true})
+    if(!reduce.matches){
+      show.getAnimations().forEach(a=>a.cancel())
+      const dest=show.getBoundingClientRect()
+      const dx=rect.x+rect.width/2-dest.x-dest.width/2
+      const dy=rect.y+rect.height/2-dest.y-dest.height/2
+      show.animate([{transform:'translate('+dx+'px,'+dy+'px) rotate('+(i%2?8:-9)+'deg) scale('+rect.width/dest.width+')'},
+        {transform:'rotate(-10deg)'}],{duration:760,easing:'cubic-bezier(.22,.92,.27,1.05)'})
+    }
+  }
+  rail.append(btn)
+  return btn
+})
+const dots=products.map((p,i)=>{
+  const dot=document.createElement('button')
+  dot.setAttribute('aria-label',p.name)
+  dot.onclick=()=>select(i)
+  $('dots').append(dot)
+  return dot
+})
+const title=$('display-name')
+function fitTitle(){
+  const narrow=innerWidth<=800
+  const children=Array.from(title.children) as HTMLElement[]
+  title.style.fontSize='100px'
+  const widths=children.map(c=>c.getBoundingClientRect().width)
+  const available=narrow?title.clientWidth-24:(title.clientWidth-show.offsetWidth*.94)/2
+  const ratio=available/(narrow?widths[0]+widths[1]:Math.max(...widths))
+  title.style.fontSize=Math.min(ratio*100,innerWidth*(narrow?.208:.165),256)+'px'
+}
+new ResizeObserver(fitTitle).observe(scene)
+type DragPose={x:number;span:number;alpha:number;speed:number}
+function select(i:number,initial=false,drag?:DragPose){
+  const dir=i>=index?1:-1
+  const inc=(i+products.length)%products.length
+  if(!initial&&inc!==index&&!reduce.matches&&hero.getBoundingClientRect().bottom>innerHeight*.7){
+    // Let the departing canvas keep its exact rotation until it has left the scene.
+    const live=studio&&turntable.classList.contains('live')?studio:undefined
+    const outgoing=live?document.createElement('div'):$('jar').cloneNode(true) as HTMLElement
+    outgoing.removeAttribute('id')
+    outgoing.className='outgoing'
+    outgoing.setAttribute('aria-hidden','true')
+    scene.append(outgoing)
+    if(live){
+      outgoing.append(turntable.querySelector('canvas')!)
+      studio=undefined
+    }
+    const from=drag?pose(drag.x):getComputedStyle(show).transform
+    const leave=Math.max(innerWidth*.77,Math.abs(drag?.x??0)+innerWidth*.28)
+    const end='translate3d('+(-dir*leave)+'px,6vh,0) rotate('+(-10-dir*26)+'deg) scale(.84)'
+    const motion=outgoing.animate([{transform:from},{transform:end}],{duration:drag?570:690,easing:'cubic-bezier(.24,.65,.27,1)',fill:'forwards'})
+    motion.oncancel=motion.onfinish=()=>{live?.dispose();outgoing.remove()}
+  }
+  index=inc
+  current=products[index]
+  const p=current, [edge,mid,light,fruit,leaf]=themes[index]
+  const pieces=index===0?['Nas','tar']:p.name.split(' ')
+  title.classList.toggle('words',index!==0)
+  title.getAnimations().forEach(a=>a.cancel())
+  pieces.forEach((part,k)=>title.children[k].textContent=part)
+  $('name').textContent=p.name
+  $('description').textContent=p.description
+  $('cost').textContent=rupiah(p.price)
+  $('size').textContent=size(p)
+  $('sequence').textContent='0'+(index+1)+' / 08'
+  show.setAttribute('aria-label','Buka toples '+p.name)
+  document.documentElement.style.setProperty('--tint',p.tint)
+  if(!initial&&!reduce.matches){
+    const wash=document.createElement('div')
+    wash.className='wash'
+    wash.style.background=getComputedStyle(hero,':before').backgroundImage
+    hero.append(wash)
+    wash.animate([{opacity:1-(drag?.alpha??0)} ,{opacity:0}],{duration:520,fill:'forwards'}).onfinish=()=>wash.remove()
+  }
+  hero.style.setProperty('--edge',edge)
+  hero.style.setProperty('--mid',mid)
+  hero.style.setProperty('--light',light)
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content',edge)
+  const jar=$<HTMLImageElement>('jar')
+  jar.src=image('cover-'+p.id)
+  jar.alt='Ilustrasi kemasan '+p.name
+  const floats=$('garnish')
+  floats.replaceChildren()
+  for(const item of [fruit,leaf,null,leaf,null,4,4,fruit,4]){
+    const el=new Image(156,156)
+    el.alt=''
+    el.src=image(item===null?'mini-'+p.id:'garnish'+item)
+    floats.append(el)
+  }
+  choices.forEach((btn,j)=>btn.setAttribute('aria-pressed',String(index===j)))
+  dots.forEach((btn,j)=>btn.setAttribute('aria-pressed',String(index===j)))
+  fitTitle()
+  if(initial)return
+  hideTip()
+  transition(dir,0,drag)
+  dispose()
+  const target=ticket
+  setTimeout(()=>{if(ticket===target)void warm()},reduce.matches?0:180)
+  chooseBake(p.id)
+  const url=new URL(location.href)
+  url.searchParams.set('kue',p.id)
+  url.hash=''
+  history.replaceState(null,'',url)
+}
+function transition(dir:number,delay=0,drag?:DragPose){
+  if(!reduce.matches){
+    show.getAnimations().forEach(a=>a.cancel())
+    const distance=drag?dir*drag.span+drag.x:dir*innerWidth*.72
+    const from=drag?pose(distance):'translate3d('+distance+'px,0,0) rotate('+(-10+dir*22)+'deg) scale(.87)'
+    const duration=drag?Math.round(480+235*Math.abs(distance/drag.span)-Math.min(105,drag.speed*54)):740
+    const opacity=drag?Math.min(1,6*Math.abs(drag.x)/drag.span):1
+    const ease=drag&&drag.speed>.65?'cubic-bezier(.18,.74,.23,1)':'cubic-bezier(.27,.68,.24,1)'
+    show.animate([{transform:from,opacity},{transform:'translate3d('+(-Math.min(9,Math.abs(distance)*.04)*dir)+'px,0,0) rotate('+(-10-dir*.9)+'deg)',opacity:1,offset:.78},
+      {transform:'translate3d(0,0,0) rotate(-10deg)',opacity:1}],{duration,delay,easing:ease,fill:'backwards'})
+  }
+  enter(title,dir*innerWidth*.2,0,680,delay+45)
+  enter(document.querySelector('.buy')!,0,0,480,delay+90)
+  Array.from($('garnish').children).forEach((c,i)=>enter(c,dir*(100+18*i),dir*45,680,delay+i*24))
+}
+// Native touch scrolling on mobile, mouse drag with release momentum on desktop.
+let railDrag:{origin:number;scroll:number;last:number;speed:number;active:boolean}|undefined
+rail.onpointerdown=e=>{
+  if(e.pointerType==='mouse'&&e.button===0)
+    railDrag={origin:e.clientX,scroll:rail.scrollLeft,last:e.clientX,speed:0,active:false}
+}
+rail.onpointermove=e=>{
+  if(!railDrag||!e.buttons)return
+  const delta=e.clientX-railDrag.origin
+  if(Math.abs(delta)>6&&!railDrag.active){
+    railDrag.active=true
+    rail.setPointerCapture(e.pointerId)
+    rail.style.scrollSnapType='none'
+  }
+  if(railDrag.active){
+    railDrag.speed=e.clientX-railDrag.last
+    railDrag.last=e.clientX
+    rail.scrollLeft=railDrag.scroll-delta
+  }
+}
+rail.onpointerup=rail.onpointercancel=()=>{
+  if(railDrag?.active){
+    const target=rail.scrollLeft-railDrag.speed*5
+    rail.style.removeProperty('scroll-snap-type')
+    rail.scrollTo({left:target,behavior:reduce.matches?'instant':'smooth'})
+  }
+  railDrag=undefined
+}
+// While dragging, move a pair of jars on the same track. Release uses the
+// last rendered poses, even when input arrives faster than the screen refreshes.
+let start=0,dx=0,track=-1,block=false,rotating=false,previousX=0
+let lastMove=0,speed=0,dragFrame=0,lastPaint=0,offset=0,targetX=0,span=1
+const neighbor=new Image()
+neighbor.className='neighbor'
+neighbor.alt=''
+neighbor.draggable=false
+const blend=document.createElement('div')
+blend.className='wash'
+let blendOpacity=0
+function pose(x:number){
+  const t=Math.min(1,Math.abs(x)/span)
+  return 'translate3d('+x+'px,'+(-12*Math.sin(t*Math.PI))+'px,0) rotate('+(-10+Math.sign(x)*t*19)+'deg) scale('+(1-.095*t)+')'
+}
+function paintDrag(now:number){
+  dragFrame=0
+  const dt=Math.min(58,Math.max(1,now-lastPaint))
+  lastPaint=now
+  offset+=(targetX-offset)*(1-Math.exp(-dt/28))
+  if(Math.abs(targetX-offset)<.25)offset=targetX
+  const side=offset<0?1:-1
+  const n=(index+side+products.length)%products.length
+  const other=products[n]
+  if(neighbor.dataset.id!==other.id){
+    neighbor.dataset.id=other.id
+    neighbor.src=image('cover-'+other.id)
+    const [edge,mid,light]=themes[n]
+    blend.style.setProperty('--edge',edge)
+    blend.style.setProperty('--mid',mid)
+    blend.style.setProperty('--light',light)
+  }
+  if(!neighbor.isConnected){scene.append(neighbor);hero.append(blend)}
+  const t=Math.abs(offset/span)
+  blendOpacity=t*t*(3-2*t)
+  blend.style.opacity=String(blendOpacity)
+  neighbor.style.transform=pose(span*side+offset)
+  neighbor.style.opacity=String(Math.min(1,t*6))
+  show.style.transform=pose(offset)
+  scene.style.setProperty('--shift',offset+'px')
+  title.style.opacity=String(1-blendOpacity*.92)
+  if(offset!==targetX)dragFrame=requestAnimationFrame(paintDrag)
+}
+function clearDrag(){
+  cancelAnimationFrame(dragFrame)
+  dragFrame=0
+  neighbor.remove()
+  blend.remove()
+  show.style.removeProperty('transform')
+  title.style.removeProperty('opacity')
+  scene.style.removeProperty('--shift')
+  offset=targetX=blendOpacity=0
+}
+function rebound(){
+  if(!neighbor.isConnected){clearDrag();return}
+  const timing={duration:460,easing:'cubic-bezier(.2,1.16,.35,1)'}
+  const ghost=neighbor.cloneNode() as HTMLImageElement
+  scene.append(ghost)
+  const tint=blend.cloneNode() as HTMLElement
+  hero.append(tint)
+  ghost.animate([{transform:neighbor.style.transform,opacity:neighbor.style.opacity},{transform:pose(offset<0?span:-span),opacity:0}],timing).onfinish=()=>ghost.remove()
+  tint.animate([{opacity:blendOpacity},{opacity:0}],{duration:290}).onfinish=()=>tint.remove()
+  show.animate([{transform:pose(offset)},{transform:pose(0)}],timing)
+  title.animate([{transform:'translateX('+offset*.29+'px)',opacity:title.style.opacity},{transform:'none',opacity:1}],timing)
+  $('garnish').animate([{transform:'translateX('+offset*.14+'px)'},{transform:'none'}],timing)
+  clearDrag()
+}
+scene.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0||track!==-1)return
+  start=previousX=e.clientX;track=e.pointerId;dx=speed=0;block=false
+  lastMove=e.timeStamp
+  span=Math.min(innerWidth*.81,Math.max(show.offsetWidth*1.42,innerWidth*.52))
+  rotating=!!studio&&show.contains(e.target as Node)&&Math.abs(e.clientX-innerWidth/2)<show.offsetWidth*.39
+}
+scene.onpointermove=e=>{
+  if(e.pointerId!==track)return
+  dx=e.clientX-start
+  if(!block&&Math.abs(dx)<=5)return
+  if(!block){
+    scene.setPointerCapture(track)
+    block=true
+    hideTip()
+    if(!rotating&&!reduce.matches){
+      const transform=new DOMMatrix(getComputedStyle(show).transform)
+      offset=transform.m41
+      for(const el of [show,title,$('garnish')])el.getAnimations().filter(a=>!(a instanceof CSSTransition)).forEach(a=>a.cancel())
+      lastPaint=performance.now()-16
+    }
+  }
+  const elapsed=Math.max(5,e.timeStamp-lastMove)
+  const delta=e.clientX-previousX
+  speed+=(delta/elapsed-speed)*(1-Math.exp(-elapsed/40))
+  lastMove=e.timeStamp
+  previousX=e.clientX
+  if(rotating){studio?.turn(delta*.015);return}
+  if(reduce.matches)return
+  const raw=Math.abs(dx)
+  const travel=raw<span*.8?raw:span*(1-.2*Math.exp(-5*(raw/span-.8)))
+  targetX=Math.sign(dx)*travel
+  if(!dragFrame)dragFrame=requestAnimationFrame(paintDrag)
+}
+// A touch starts with implicit capture on the button. Its lost event bubbles
+// when the scene takes over, before the user has lifted their finger.
+scene.onpointerup=scene.onpointercancel=scene.onlostpointercapture=e=>{
+  if(e.type==='lostpointercapture'&&e.target!==scene)return
+  if(e.pointerId!==track)return
+  track=-1
+  const released=e.type==='pointerup'
+  if(released&&e.pointerType==='touch'&&!block&&show.contains(e.target as Node)){
+    rotating=false
+    preview(false)
+    return
+  }
+  const velocity=Math.max(-2.4,Math.min(2.4,speed*Math.exp(-Math.max(0,e.timeStamp-lastMove)/65)))
+  if(rotating){
+    if(released&&block&&!reduce.matches)studio?.turn(velocity*.28)
+    rotating=false
+    return
+  }
+  const projected=dx+velocity*85
+  if(block&&released&&Math.abs(dx)>14&&Math.abs(projected)>Math.min(94,span*.16)&&Math.sign(projected)===Math.sign(dx)){
+    const dir=dx<0?1:-1
+    const match=neighbor.isConnected&&offset*dir<0
+    const drag=match?{x:offset,span,alpha:blendOpacity,speed:Math.abs(velocity)}:undefined
+    clearDrag()
+    select(index+dir,false,drag)
+  }else rebound()
+}
+scene.addEventListener('click',e=>{if(block&&e.detail){e.stopPropagation();block=false}},true)
+let wheelReady=0
+scene.addEventListener('wheel',e=>{
+  if(Math.abs(e.deltaX)<Math.max(8,Math.abs(e.deltaY)))return
+  e.preventDefault()
+  if(performance.now()>wheelReady)select(index+Math.sign(e.deltaX))
+  wheelReady=performance.now()+220
+},{passive:false})
+show.onkeydown=e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft')select(index+(e.key==='ArrowRight'?1:-1))
+}
+select(index,true)
+const tip=$('hint')
+function hideTip(){
+  tip.classList.add('learned')
+  try{sessionStorage.setItem('rk:gesture','1')}catch{}
+}
+try{if(sessionStorage.getItem('rk:gesture'))tip.classList.add('learned')}catch{}
+setTimeout(()=>{tip.querySelector('span')!.textContent='Geser latar untuk ganti rasa'},5200)
+setTimeout(()=>tip.classList.add('learned'),10300)
+const album=document.querySelector('.album')!
+const loadPhotos=new IntersectionObserver(entries=>{
+  if(!entries.some(e=>e.isIntersecting))return
+  for(const img of album.querySelectorAll<HTMLImageElement>('img[data-src]'))img.src=img.dataset.src!
+  loadPhotos.disconnect()
+},{rootMargin:'320px'})
+loadPhotos.observe(album)
+const chapter=document.querySelector('.chapters article:last-child')!
+new IntersectionObserver(([entry])=>album.classList.toggle('later',entry.isIntersecting),{threshold:.36}).observe(chapter)
+const reveal=new IntersectionObserver(entries=>{
+  for(const {target,isIntersecting} of entries)if(isIntersecting){
+    if(!reduce.matches)target.animate([{opacity:0,translate:'0 48px'},{opacity:1,translate:'0 0'}],{duration:640,easing:'cubic-bezier(.2,.8,.2,1)'})
+    reveal.unobserve(target)
+  }
+})
+document.querySelectorAll('article,.choice,.choose-heading,.faq').forEach(el=>reveal.observe(el))
+
+const welcome=$('welcome')
+if(!reduce.matches&&!location.hash&&!params.has('kue')&&!(navigator as Navigator & {connection?:{saveData:boolean}}).connection?.saveData){
+  welcome.hidden=false
+  const finish=()=>{
+    if(!welcome.hidden){
+      welcome.hidden=true
+      hero.getAnimations({subtree:true}).forEach(a=>{if(a.playState==='running'&&a.effect?.getTiming().delay)a.finish()})
+    }
+  }
+  window.addEventListener('pointerdown',finish,{once:true,capture:true})
+  window.addEventListener('keydown',finish,{once:true})
+  setTimeout(()=>{welcome.hidden=true},1650)
+  const startTime=performance.now()
+  import('./intro').then(m=>{if(!welcome.hidden&&performance.now()-startTime<850)m.intro($('orbit'),products,startTime)}).catch(()=>{})
+  transition(1,1110)
+  enter(document.querySelector('.nav')!,0,0,500,1060)
+}
+function menu(open:boolean){
+  $('menu').classList.toggle('shown',open)
+  $('hamburger').setAttribute('aria-expanded',String(open))
+}
+$('hamburger').onclick=()=>menu(!$('menu').classList.contains('shown'))
+document.addEventListener('click',e=>{if(!$('hamburger').contains(e.target as Node))menu(false)})
+document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)})
+
+const basket=$<HTMLDialogElement>('basket')
+const viewer=$<HTMLDialogElement>('viewer')
+function closeBasket(after?:()=>void){
+  if(!basket.open||basket.classList.contains('leaving'))return
+  const finish=()=>{
+    basket.close()
+    basket.classList.remove('leaving')
+    after?.()
+  }
+  if(reduce.matches){finish();return}
+  basket.classList.add('leaving')
+  const motion=basket.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(18px) scale(.925)'}],
+    {duration:250,easing:'cubic-bezier(.45,0,.7,.5)'})
+  motion.finished.then(finish,finish)
+}
+basket.oncancel=e=>{e.preventDefault();closeBasket()}
+basket.querySelector<HTMLButtonElement>('.close')!.onclick=()=>closeBasket()
+basket.onclick=e=>{
+  if(e.target!==basket)return
+  const r=basket.getBoundingClientRect()
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeBasket()
+}
+const cart=new Map<Product,number>()
+const storageKey='rumah-kue:cart:v1'
+try{
+  const saved=JSON.parse(localStorage.getItem(storageKey)??'{}')
+  for(const p of products){
+    const n=saved[p.id]
+    if(Number.isInteger(n)&&n>=1&&n<=99)cart.set(p,n)
+  }
+}catch{/* Storage is optional, e.g. private browsing. */}
+function updateCount(){
+  $('count').textContent=String(Array.from(cart.values()).reduce((n,v)=>n+v,0))
+  try{localStorage.setItem(storageKey,JSON.stringify(Object.fromEntries(Array.from(cart,([p,n])=>[p.id,n]))))}catch{}
+}
+updateCount()
+function renderCart(){
+  const items=$('items')
+  items.replaceChildren()
+  $('undo').hidden=true
+  $('checkout').hidden=!cart.size
+  $('more').firstChild!.textContent=cart.size?'Pilih kue lain ':'Lihat pilihan kue '
+  if(!cart.size)items.textContent='Belum ada kue di pesananmu.'
+  let sum=0
+  const lines=['Halo Bu, saya ingin memesan kue berikut.','']
+  for(const [p,n] of cart){
+    const amount=rupiah(n*p.price)
+    sum+=n*p.price
+    lines.push('• '+p.name+' ('+size(p)+') × '+n+' = '+amount)
+    const row=document.createElement('div')
+    row.className='row'
+    row.innerHTML='<img src="'+image('mini-'+p.id)+'" width="54" height="54" alt=""><div><b>'+p.name+'</b><small>'+size(p)+' · '+rupiah(p.price)+'</small></div><strong>'+amount+'</strong>'
+    const group=document.createElement('div')
+    group.className='quantity'
+    for(const diff of [-1,1,0]){
+      const btn=document.createElement('button')
+      btn.id=p.id+'-'+diff
+      btn.textContent=diff===0?'Hapus':diff===1?'+':'−'
+      btn.setAttribute('aria-label',(diff===0?'Hapus ':diff===1?'Tambah ':'Kurangi ')+p.name)
+      btn.disabled=diff===-1&&n===1||diff===1&&n===99
+      btn.onclick=()=>{
+        if(diff===0)cart.delete(p)
+        else cart.set(p,n+diff)
+        renderCart()
+        if(diff===0){
+          $('undo').hidden=false
+          $('undo').textContent='Urungkan hapus '+p.name
+          $('undo').onclick=()=>{cart.set(p,n);renderCart();$(p.id+'-0').focus()}
+        }
+        const target=$<HTMLButtonElement>(btn.id)
+        if(target&&!target.disabled)target.focus({preventScroll:true})
+        else if(diff)$(p.id+'-'+(-diff)).focus({preventScroll:true})
+        else $('more').focus()
+      }
+      group.append(btn)
+      if(diff===-1)group.append(String(n))
+    }
+    row.append(group)
+    items.append(row)
+  }
+  lines.push('','Subtotal '+rupiah(sum)+' di luar ongkir.')
+  $('total').textContent=rupiah(sum)
+  prepareOrder(lines)
+  updateCount()
+}
+function showCart(add:boolean){
+  if(closing)return
+  if(add)cart.set(current,Math.min(99,(cart.get(current)??0)+1))
+  leaveFor(()=>{
+    renderCart()
+    basket.showModal()
+    basket.scrollTop=0
+  })
+}
+setupSelection(items=>{
+  if(!items.length||items.some(p=>cart.get(p)===99))return false
+  for(const p of items)cart.set(p,(cart.get(p)??0)+1)
+  showCart(false)
+  return true
+})
+$('cart').onclick=()=>showCart(false)
+$('order').onclick=$('add').onclick=()=>showCart(true)
+$('more').onclick=()=>closeBasket(()=>{choices[index].focus({preventScroll:true});$('pilihan').scrollIntoView({block:'center'})})
+
+let studio:Display|undefined
+let ticket=0
+let photoMode=false
+const actual=$('actual')
+const stage=$('stage')
+let modelId='', loading:Promise<void>|null=null
+let closing=false, opened=false, focused=false
+function dispose(){
+  ticket++
+  studio?.dispose()
+  studio=undefined
+  loading=null
+  modelId=''
+  $('turntable').classList.remove('live')
+}
+// Measure both hosts in screen pixels. Render the exact same model at the
+// position and size of the hero until the hand-off starts moving.
+const turntable=$('turntable')
+const sheet=viewer.querySelector<HTMLElement>('.sheet')!
+const lerp=(start:number,end:number,t:number)=>start+(end-start)*t
+const smooth=(t:number)=>{const u=Math.min(1,Math.max(0,t));return u*u*(3-2*u)}
+let origin={x:0,y:0,unit:0,rotation:-10}
+let canvas:HTMLCanvasElement|null=null
+let previousProgress=-1
+function measureHosts(){
+  const from=show.getBoundingClientRect(),to=stage.getBoundingClientRect()
+  const style=getComputedStyle(show)
+  const transform=new DOMMatrix(style.transform)
+  const scale=(parseFloat(style.scale)||1)*Math.hypot(transform.a,transform.b)
+  origin={
+    x:from.left+from.width/2-to.left-to.width/2,
+    y:from.top+from.height/2-to.top-to.height/2,
+    unit:scale*show.clientHeight/(2*Math.max(2.83,2.4*show.clientHeight/show.clientWidth)),
+    rotation:Math.atan2(transform.b,transform.a)*180/Math.PI
+  }
+}
+function copyVisible(visible:boolean){
+  viewer.classList.toggle('reading',visible)
+  sheet.inert=!visible
+}
+function travel(progress:number,unit:number){
+  if(!canvas||!unit)return
+  if(progress===1&&previousProgress===1)return
+  previousProgress=progress
+  const glide=smooth(progress/.68)
+  const pulse=Math.sin(Math.PI*smooth(progress/.53))
+  const settle=Math.sin(Math.PI*smooth((progress-.45)/.34))
+  const dx=origin.x*(1-glide-.026*settle)
+  const dy=origin.y*(1-glide)-12*pulse+4*settle
+  const angle=origin.rotation*(1-glide)+1.12*pulse
+  const scale=lerp(origin.unit/unit,1,glide)*(1+.12*pulse)
+  canvas.style.transform=progress>=.8?'none':'translate3d('+dx+'px,'+dy+'px,0) rotate('+angle+'deg) scale('+scale+')'
+  viewer.style.setProperty('--veil',String(smooth(progress/.43)))
+  if(!closing&&progress>=.82&&!viewer.classList.contains('reading'))copyVisible(true)
+}
+function restore(){
+  if(studio&&stage.querySelector('canvas'))studio.move(turntable)
+  closing=false
+  previousProgress=-1
+  photoMode=false
+  canvas=null
+  viewer.classList.remove('leaving','reading','photo')
+  sheet.inert=false
+  viewer.style.removeProperty('--veil')
+  if(!studio)void warm()
+}
+// When moving straight to another section, let the next view take focus
+// without replaying the whole journey back to the centre of the hero.
+function leaveFor(next:()=>void){
+  if(!viewer.open||reduce.matches){
+    viewer.close()
+    next()
+    return
+  }
+  if(closing)return
+  closing=true
+  viewer.classList.add('leaving')
+  copyVisible(false)
+  const fade=viewer.animate([{opacity:1},{opacity:0}],{duration:310,easing:'ease-in'})
+  const finish=()=>{viewer.close();restore();next()}
+  fade.finished.then(finish,finish)
+}
+function dismiss(){
+  if(closing||!viewer.open)return
+  if(reduce.matches){viewer.close();restore();return}
+  closing=true
+  viewer.classList.add('leaving')
+  copyVisible(false)
+  const end=()=>{
+    if(!viewer.open)return
+    viewer.close()
+    // The browser dispatches "close" asynchronously. Move the canvas back now.
+    restore()
+  }
+  if(photoMode||!studio||!canvas){
+    const fade=viewer.animate([{opacity:1},{opacity:0}],{duration:320,easing:'ease-in'})
+    fade.finished.then(end,end)
+    return
+  }
+  measureHosts()
+  studio.close(end)
+}
+window.addEventListener('resize',()=>{if(viewer.open&&canvas)measureHosts()})
+viewer.oncancel=e=>{e.preventDefault();dismiss()}
+viewer.onclose=()=>{if(!viewer.open)restore()}
+viewer.querySelector<HTMLButtonElement>('.close')!.onclick=dismiss
+function showPhoto(reason='Ketuk foto untuk memperbesar'){
+  if(closing){viewer.close();return}
+  canvas=null
+  viewer.classList.add('photo')
+  viewer.style.setProperty('--veil','1')
+  copyVisible(true)
+  if(studio&&stage.querySelector('canvas'))studio.move($('turntable'))
+  photoMode=true
+  $('switch').textContent='Buka toples'
+  $('status').textContent=reason
+  stage.hidden=true
+  actual.hidden=false
+  actual.classList.remove('magnified')
+  const img=$<HTMLImageElement>('real')
+  img.src=image('asli-'+current.id)
+  img.alt='Foto asli '+current.name+' dari Rumah Kue'
+}
+actual.onclick=()=>{
+  const active=actual.classList.toggle('magnified')
+  $('status').textContent=active?'Ketuk untuk memperkecil':'Ketuk foto untuk memperbesar'
+}
+function warm(){
+  if(modelId===current.id&&loading)return loading
+  dispose()
+  modelId=current.id
+  const id=ticket
+  const failed=()=>{
+    if(id!==ticket)return
+    dispose()
+    tip.querySelector('span')!.textContent='Geser latar untuk ganti rasa'
+    if(viewer.open)showPhoto('Geser layar untuk melihat rincian.')
+  }
+  loading=import('./studio').then(({createStudio})=>{
+    if(id!==ticket)return
+    studio=createStudio($('turntable'),current,reduce.matches,(isOpen,zoomed,split)=>{
+      opened=isOpen;focused=zoomed
+      $('status').textContent=zoomed?(split?'Ketuk untuk menyatukan · Geser untuk memutar':'Ketuk untuk membelah · '+(matchMedia('(pointer:coarse)').matches?'Cubit untuk zoom':'Gulir untuk zoom')):isOpen?'Ketuk kue untuk melihat isinya · '+(matchMedia('(pointer:coarse)').matches?'Cubit untuk keluar':'Gulir untuk keluar'):'Ketuk toples untuk membuka'
+    },failed,dismiss,()=>{if(id===ticket)$('turntable').classList.add('live')})
+  }).catch(failed)
+  return loading
+}
+async function showModel(fromPhoto=false){
+  photoMode=false
+  actual.hidden=true
+  stage.hidden=false
+  viewer.classList.remove('photo')
+  $('switch').textContent='Foto dapur'
+  $('status').textContent='Menyiapkan toples…'
+  if(!studio)await warm()
+  if(!viewer.open||photoMode||!studio)return
+  if(closing)return
+  canvas=turntable.querySelector('canvas')
+  measureHosts()
+  previousProgress=-1
+  studio.move(stage,(progress,unit)=>{
+    if(!fromPhoto||closing)travel(progress,unit)
+  })
+  if(fromPhoto&&!reduce.matches)stage.animate([{opacity:0,scale:.9},{opacity:1,scale:1}],{duration:480,easing:spring})
+  stage.focus({preventScroll:true})
+}
+$('share').onclick=async()=>{
+  const url=new URL(location.pathname,location.origin)
+  url.searchParams.set('kue',current.id)
+  const status=$('share-result')
+  try{
+    if(navigator.share){
+      await navigator.share({title:'Rumah Kue',text:current.name+' · '+rupiah(current.price),url:url.href})
+      return
+    }
+    await navigator.clipboard.writeText(url.href)
+    status.textContent='Tautan '+current.name+' tersalin.'
+  }catch(e){
+    if(e instanceof Error&&e.name==='AbortError')return
+    const input=$<HTMLInputElement>('share-url')
+    input.value=url.href
+    input.hidden=false
+    input.select()
+    status.textContent='Salin tautan ini.'
+  }
+}
+function preview(photo:boolean){
+  if(viewer.open)return
+  hideTip()
+  $('share-result').textContent=''
+  $('share-url').hidden=true
+  $('view-title').textContent=current.name
+  $('view-price').textContent=rupiah(current.price)+' · '+size(current)
+  copyVisible(false)
+  viewer.style.setProperty('--veil','0')
+  viewer.showModal()
+  viewer.scrollTop=0
+  if(photo)showPhoto()
+  else void showModel()
+}
+$('show').onclick=$('open').onclick=()=>preview(false)
+$('switch').onclick=()=>{viewer.scrollTop=0;photoMode?void showModel(true):showPhoto()}
+$('how').onclick=e=>{
+  e.preventDefault()
+  leaveFor(()=>{
+    chooseBake(current.id)
+    if(location.hash!=='#dapur')location.hash='dapur'
+    else $('dapur').scrollIntoView()
+  })
+}
+viewer.addEventListener('keydown',e=>{
+  if(photoMode||!studio||closing)return
+  if(['+','=','-'].includes(e.key))studio.scale(e.key==='-'?.85:1.15)
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();studio.spin(e.key==='ArrowLeft'?-1:1)}
+  if(e.target!==stage)return
+  if(e.key==='Enter'||e.key===' '){
+    e.preventDefault()
+    if(!opened)studio.toggle()
+    else if(!focused)studio.zoom()
+    else studio.split()
+  }
+})
+viewer.addEventListener('wheel',e=>{
+  if(stage.contains(e.target as Node)||photoMode)return
+  if(viewer.scrollHeight>viewer.clientHeight+2)return
+  if(Math.abs(e.deltaY)>8)dismiss()
+},{passive:true})
+let pressY=0
+viewer.addEventListener('touchstart',e=>{pressY=e.touches[0].clientY},{passive:true})
+viewer.addEventListener('touchend',e=>{
+  if(!e.touches.length&&viewer.scrollTop<2&&e.changedTouches[0].clientY-pressY>85&&!stage.contains(e.target as Node))dismiss()
+},{passive:true})
+void warm()

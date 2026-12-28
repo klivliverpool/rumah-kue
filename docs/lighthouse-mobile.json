@@ -1,0 +1,27 @@
+{
+  "device": "Mobile",
+  "browser": "161.0.8219.4",
+  "at": "2026-12-28T06:57:20.828Z",
+  "source": "Lighthouse via Chromium DevTools, local production preview",
+  "categories": {
+    "Performance": "95",
+    "Accessibility": "100",
+    "Best Practices": "100",
+    "SEO": "100"
+  },
+  "metrics": {
+    "First Contentful Paint": "1.2 s",
+    "Largest Contentful Paint": "1.8 s",
+    "Total Blocking Time": "240 ms",
+    "Cumulative Layout Shift": "0",
+    "Speed Index": "1.6 s"
+  },
+  "environment": [],
+  "findings": [
+    "Improve image delivery",
+    "Render-blocking requests",
+    "Forced reflow",
+    "Network dependency tree",
+    "Page prevented back/forward cache restoration"
+  ]
+}

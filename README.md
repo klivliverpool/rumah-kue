@@ -1,0 +1,76 @@
+# Rumah Kue
+
+**VibeIT 2026 · Informatics Expo UII · Landing Page Vibe Coding untuk UMKM**
+
+![Toples Nastar interaktif di halaman awal Rumah Kue](docs/beranda.jpg)
+
+Landing page katalog dan pre-order untuk usaha kue rumahan di Desa Sumbermanjing Kulon. Sejak 2022 pembelinya banyak berasal dari teman kerja dan orang terdekat. Dua pertanyaan utama calon pelanggan menyangkut harga dan kualitas.
+
+Situs menampilkan delapan harga di katalog. Pengunjung bisa melihat foto dapur, membuka ilustrasi toples 3D, memilih satu dari lima kue, memutar, membalik, mencubit untuk zoom dan membelah kue, membaca cara membuat secara umum, lalu menyusun draf pesanan WhatsApp. Setiap pilihan memiliki URL sendiri, misalnya `/?kue=salju`. Tautan lokal hanya berfungsi pada komputer yang menjalankan server. Pengiriman pesan tetap dilakukan oleh pembeli.
+
+[Proses dan bukti penggunaan AI](AI_PROCESS.md) · [Asal aset](ASSETS.md) · [Data dari pemilik](PRODUCT.md) · [Pemeriksaan rilis](RELEASE.md)
+
+## Susun paket Lebaran
+
+![Paket Nastar dan Putri Salju dengan anggaran Rp150.000](docs/paket.jpg)
+
+Di `/#paket`, pengunjung bisa memilih Rp100.000, Rp150.000, Rp200.000 atau mengetik anggaran sendiri. Contoh awal memasangkan Nastar Rp75.000 dengan Putri Salju Rp65.000. Sisa Rp10.000 dihitung sebelum ongkir. Pengunjung bisa mengganti satu rasa atau melihat kombinasi lain. Paket menambah satu toples per rasa ke pesanan. Jumlah per rasa bisa diubah lagi di keranjang.
+
+Pembeli dapat mengisi tanggal, metode pembayaran, permintaan penyerahan dan catatan. Tanggal lampau ditolak mengikuti WIB. Permintaan tetap perlu dikonfirmasi pemilik lewat WhatsApp. Toko belum memiliki data stok langsung.
+
+## Pengembangan lokal
+
+- Lingkungan pengembangan yang diuji menggunakan Node.js 26 dan npm 11. Dependensi tersedia di proyek lokal. Untuk salinan bersih gunakan `npm ci`, lalu `npx playwright install chromium` untuk pengujian.
+- Jalankan `npm run dev -- --host 127.0.0.1` dan buka URL yang dicetak Vite.
+- `npm run build` memeriksa TypeScript dan membangun situs statis ke `dist/`. Untuk melihat hasil produksi secara lokal jalankan `npm run preview -- --host 127.0.0.1`.
+- `npm test` setelah build menjalankan Playwright dan axe-core terhadap hasil produksi di server sementara. Pengujian membaca isi URL WhatsApp tanpa mengirim pesan.
+- Setelah build, `node tests/lighthouse.mjs` membuka panel Lighthouse bawaan Chromium dari Playwright dan menyimpan ringkasan uji lokal di `docs/`. Otomasi panel bergantung pada versi Chromium dan antarmuka berbahasa Inggris.
+- Jalankan `node tests/social.mjs` untuk membuat ulang gambar tautan berbagi dari foto Nastar milik pemilik.
+- Vercel menjalankan npm ci dan npm run build lalu menyajikan dist. Metadata berbagi otomatis memakai domain produksi Vercel. Untuk mengganti alamat atau memasang di hosting lain, isi variabel lingkungan `SITE_ORIGIN` dengan alamat situs lengkap termasuk https sebelum build. Vite menambahkan URL kanonis serta alamat absolut untuk kartu berbagi.
+- Untuk rilis statis hanya isi `dist/` yang diperlukan. Aset memakai jalur dari akar domain. Tidak ada backend atau integrasi pembayaran.
+
+## Mengubah konten
+
+- `src/catalog.ts` menyimpan urutan, ID, harga per toples, kapasitas, informasi rasa, dan proses umum. Semua toples berkapasitas 750 ml. Harga Cokelat Mente Rp65.000 mengikuti koreksi terbaru dari tim.
+- `index.html` menyimpan FAQ, teks usaha, tautan kontak, dan konten awal Nastar. Rencana PO 2–3 hari merupakan perkiraan. Umur simpan spesifik belum diuji dan perlu mengikuti informasi dapur. Tidak ada tanggal kedaluwarsa rekaan.
+- `src/main.ts` mengatur katalog, pratinjau, tautan per kue, keranjang lokal dan draf. Keranjang menyimpan ID dan jumlah di perangkat. Nomor tujuan mengikuti informasi pemilik.
+- `src/package-selection.ts` memilih kombinasi rasa, `src/arrangement.ts` mengatur adegan paket dengan model dari `src/jar.ts`, dan `src/order.ts` menyiapkan rincian pesanan.
+- `src/intro.ts` menjalankan intro 3D singkat bila pengunjung membuka beranda tanpa mode minim gerak atau penghemat data terdeteksi. `src/studio.ts` memindahkan satu kanvas WebGL dari beranda ke detail. `src/packaging.ts` menggambar pita label berlogo. `src/stack.ts` menyusun geometri kue dan topping di balik dinding transparan sejak bingkai pertama. Jendela di atas dan bawah label memperlihatkan isi yang ikut berputar. `src/kitchen.ts` dan `src/oven.ts` menyinkronkan teks dan animasi dapur dengan posisi gulir. `src/biscuit.ts` dan `src/crumbs.ts` membentuk kue, potongan kacang, gula dan penampang. `src/pastry.ts` memuat shader GLSL yang dipakai bersama di halaman produk dan Dapur. Tekstur remah berasal dari potongan foto produk. Bobot tekstur panggang meningkat saat pengunjung menggulir proses Dapur. Sudut tersembunyi merupakan rekonstruksi. Cookie di dalam toples menggunakan instancing dengan geometri lebih ringan. Render berhenti saat diam. Tombol foto tetap tersedia jika perangkat tidak mendukung WebGL.
+- Aset di `public/img/asli-*.webp`, `cerita-*.webp` dan atlas tekstur `remah.webp` berasal dari foto berizin Rumah Kue dan dioptimalkan dengan Sharp. Pertahankan urutan atlas di `src/pastry.ts` bila mengganti potongan tekstur. Logo untuk varian Nastar digambar ulang dalam resolusi tinggi dengan bantuan AI di `docs/Rumah-Kue-Nastar-HD.png`. Di web, pita Rumah Kue tampil terpisah dari nama setiap rasa. Sumbernya di `public/img/logo.webp`. Jalankan `node tests/covers.mjs` ketika server Vite aktif di port 5173 untuk merender ulang gambar cadangan dan katalog dari model.
+
+## Penggunaan AI dan keputusan desain
+
+Codex membantu menerjemahkan masalah pemilik menjadi alur, menyusun teks, membuat geometri parametrik, shader, antarmuka dan tes. Image generation OpenAI digunakan untuk delapan ilustrasi kemasan, ilustrasi isian Nastar, bahan dekoratif dan ilustrasi satuan kue berdasarkan foto pemilik. Visual kemasan dan model tidak menjamin bentuk atau jumlah kue dalam toples. Empat video referensi menjadi acuan komposisi, perpindahan pilihan, urutan intro dan pergantian bab cerita. Analisis perubahan tingkat terang pada 1.932 frame membantu menemukan momen transisi. Cuplikan terpilih diperiksa secara visual. Penampang kue adalah rekonstruksi artistik. Buka toples dan pilih Foto dapur untuk melihat produk sebenarnya. Tidak ada video atau audio tersebut dalam build.
+
+**Kasus 1 — Menilai produk.** Tim meminta pengunjung bisa memeriksa kue dari berbagai sisi. Foto yang tersedia hanya memperlihatkan beberapa sudut. Hasil visual awal memperlihatkan celah di Putri Salju dan Lidah Kucing tersusun renggang. Lengkungan mesh sabit dikoreksi dan Lidah Kucing disusun berdiri melingkar seperti di foto. Foto asli tetap dapat dibandingkan dengan ilustrasi melalui panel yang sama.
+
+**Kasus 2 — Akses HP.** Model putar aktif sejak beranda. Setelah menunda gambar katalog dan mengecilkan aset dekorasi, ukuran isi respons sumber daya pada pengujian emulasi Chromium seluler dengan intro turun dari sekitar 749 KB menjadi 477 KB di luar HTML. Mode minim gerak pada pengujian desktop sekitar 397 KB. Ukuran transfer setelah hosting bisa berbeda.
+
+**Kasus 3 — Memilih kue dengan sentuhan.** Pada pengujian awal, sentuhan di ruang kosong dalam lekuk Putri Salju tidak mengenai geometri dan malah menutup toples. Setelah uji perpotongan dengan model, sistem kini juga memeriksa jarak ke pusat setiap kue di layar. Tes sentuh menggeser Nastar ke Putri Salju, mengetuk sabit, mencubit dua arah dan membelahnya.
+
+**Kasus 4 — Membuka toples.** Batas kamera menyisakan ruang di atas tutup dan di sisi kemasan. Kanvas yang sama berpindah dari beranda ke detail. Tutup berputar dan terangkat, lima kue keluar berurutan, lalu teks masuk. Saat ditutup, gerakan berjalan mundur dari posisi yang sedang terlihat. Preferensi minim gerak langsung menampilkan hasilnya. Resolusi gerak diturunkan bila beberapa bingkai lambat dan dikembalikan ketika berhenti. Pada pengukuran sebelum revisi shader dan paket, saat menyeret toples Nastar di Chromium headless dengan SwiftShader pada ukuran 1366 × 768, median waktu antarbingkai tiga uji setelah penyesuaian berada di 16,7–16,8 ms, dibanding 33,3–33,4 ms pada versi 3D sebelum penyesuaian. Persentil ke-95 berada di 33,4–50 ms. Pengukuran ini tidak mewakili GPU ponsel.
+
+**Perpindahan rasa.** Seret latar untuk menggeser kedua toples dan memadukan warna latar. Lepaskan untuk melanjutkan gerakan. Tarikan pendek yang dilepas pelan mengembalikan pilihan semula. [Uji geser](tests/gesture.mjs) membandingkan posisi dan rotasi kedua toples pada batas perpindahan animasi.
+
+**Kontrol.** Geser latar atau ketuk titik untuk memilih. Seret bagian tengah toples untuk memutar. Tekan toples, lalu ketuk salah satu kue. Geser untuk memutar, cubit atau gunakan roda mouse untuk zoom, lalu ketuk lagi untuk membelah atau menyatukan. Alternatif keyboard mencakup Tab, Enter, panah kiri dan kanan, tombol + dan −, serta Escape. Gulir di area model untuk keluar saat toples terbuka atau perkecil kue untuk kembali ke tampilan toples. Di Dapur, tekan salah satu dari delapan gambar kue atau gunakan tombol panah lalu Enter. Gulir untuk mengikuti prosesnya atau tekan nomor tahap untuk berpindah langsung.
+
+**Hasil uji revisi.** Build dan tes otomatis lulus. Uji Chromium mencakup lebar 320–1920 px, delapan pilihan, foto, tap, buka-tutup berulang, klik objek, zoom, belah, balik, rotasi, pemulihan keranjang dan perhitungan draf. Contoh dua Nastar dan satu Kue Kacang berjumlah Rp200.000 di luar ongkir. Axe tidak melaporkan pelanggaran pada tampilan yang diuji. Simulasi tanpa WebGL berpindah ke foto dan berhasil membuat draf. Pengujian perangkat fisik, Safari dan pembeli nyata belum dilakukan.
+
+## Hasil Lighthouse lokal
+
+Pengukuran beranda pada build produksi tanggal 28 Desember 2026 melalui panel Lighthouse di Chromium. Hasil dapat berubah menurut perangkat, server dan jaringan.
+
+| Profil | Performa | Aksesibilitas | Praktik terbaik | SEO | LCP | TBT | CLS |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| [Emulasi seluler](docs/lighthouse-mobile.json) | 95 | 100 | 100 | 100 | 1,8 dtk | 240 ms | 0 |
+| [Desktop](docs/lighthouse-desktop.json) | 100 | 100 | 100 | 100 | 0,3 dtk | 0 ms | 0 |
+
+Vite memberi peringatan ukuran modul grafis bersama sekitar 503 kB sebelum kompresi dan 126 kB setelah gzip. Lighthouse masih menyarankan perbaikan distribusi gambar, rantai permintaan dan pemulihan halaman saat navigasi kembali. Pada emulasi seluler ada juga permintaan yang menunda render serta penghitungan ulang tata letak secara sinkron. Kelancaran gerakan 3D perlu diuji terpisah dari pemuatan awal.
+
+## Referensi visual proses dapur
+
+Visual di situs bersifat ilustratif. Empat tahap per produk merangkum teknik umum tanpa menyertakan resep, takaran atau detail produksi khusus pemilik. Bentuk akhir mengikuti foto produk. Rujukan tim untuk memeriksa urutan proses mencakup [Nastar](https://food.detik.com/kue/d-7806176/resep-nastar-bulat-anti-retak-lumer-dan-lembut), [Putri Salju](https://food.detik.com/kue/d-4828851/resep-kue-kue-putri-salju), [Palm Cheese](https://www.fimela.com/food/read/4542077/resep-palm-cheese-cookies-lumer), [Cokelat Mente](https://cookpad.com/id/resep/24646243), [Kue Kacang](https://www.detik.com/sumut/kuliner/d-7686936/8-resep-kue-natal-kering-sederhana-dan-terbaru-wajib-dicoba), [Lidah Kucing](https://rosebrand.co.id/artikel/download/135), [Choconut](https://cookpad.com/id/resep/16216953) dan [Thumbprint Nutella](https://www.amalinaghaisani.com/2020/05/nutella-thumbrint-cookies.html).
+
+## Sumber teknis
+
+Vite, Three.js, TypeScript, Sharp, Playwright dan axe-core mengikuti lisensi masing-masing di paket npm. Versi dikunci di package-lock.json. Three.js r170 dan deklarasi tipe r188 terpasang dari persiapan awal. Implementasi memakai API yang diuji di r170. Selaraskan deklarasi saat memperbarui dependensi. Montserrat dilayani lokal dengan lisensi SIL OFL di `public/fonts/Montserrat-OFL.txt`. Judul menggunakan serif sistem. Tidak ada layanan aset atau font berbayar saat runtime.

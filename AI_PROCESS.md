@@ -1,0 +1,68 @@
+# Cara tim menggunakan AI
+
+## Masalah yang dipilih
+
+Rumah Kue berjualan sejak 2022 di Desa Sumbermanjing Kulon. Pemilik menceritakan bahwa pembeli awal umumnya teman kerja dan orang terdekat. Orang yang baru mengenal tokonya sering bertanya tentang harga dan kualitas. Tim menggunakan masukan ini untuk memilih tiga hal yang bisa langsung dilakukan pengunjung, yaitu melihat produk asli, mencoba kombinasi sesuai anggaran dan menyiapkan pesanan.
+
+## Pembagian peran
+
+Pemilik memberikan nama usaha, foto, harga, informasi tentang usaha dan izin publikasi. Tim memilih objek, mengumpulkan data, memberikan arah seni dan video referensi, lalu menilai hasil dari iterasi ke iterasi. Codex membantu menerjemahkan arahan tim menjadi kode TypeScript, antarmuka, pemodelan Three.js, shader, pengujian otomatis dan dokumentasi. Imagegen membantu membuat aset visual. Pemeriksaan akhir data usaha tetap memerlukan pemilik.
+
+## Contoh arahan dan hasil revisi
+
+Berikut potongan permintaan yang benar-benar diberikan kepada asisten.
+
+> Pastikan texture kuenya realistis dan asli sesuai foto referensi.
+
+Tim membandingkan model dengan foto produk. Tampilan lama mengandalkan potongan gambar di jendela kemasan. Saat diputar, kue terlihat datar. Revisi membatasi gambar pada pita label dan menyusun kue dengan instancing. Bentuk kue ditentukan per varian, termasuk bulan sabit Putri Salju dan posisi berdiri Lidah Kucing. Warna panggang, remah dan kilap dihitung pada permukaan model. Lihat [susunan isi](src/stack.ts) dan [shader bersama](src/pastry.ts).
+
+> kue dulu baru teks disebelahnya kemudian closenya juga dikasih animasi.
+
+Kanvas yang sama berpindah dari beranda ke detail dengan ukuran dan posisi awal mengikuti toples di layar. Satu urutan gerak mengangkat tutup, mengeluarkan lima kue, kemudian mengaktifkan panel teks. Urutan dapat dibalik di tengah gerakan. Pengujian memeriksa bahwa elemen kanvas yang sama kembali ke beranda ketika penutupan terjadi saat membuka atau saat kue terbelah.
+
+> kemudian texture kue di dapur juga upgrade agar sama dengan texture kue diawal
+
+Model di Dapur dan detail memakai shader yang sama. Gulir mengubah adonan, warna panggang, topping, alas kayu, loyang dan piring. Setiap rasa memiliki empat tahap tanpa takaran atau resep. Lihat [pengendali Dapur](src/kitchen.ts) dan [adegan pembuatan](src/oven.ts).
+
+| Beranda sebelum iterasi paket | Beranda terkini |
+|---|---|
+| ![Beranda lama](docs/beranda-sebelum.jpg) | ![Beranda terkini](docs/beranda.jpg) |
+
+| Dapur sebelum revisi | Dapur terkini |
+|---|---|
+| ![Dapur lama](docs/dapur-sebelum.jpg) | ![Dapur terkini](docs/dapur.jpg) |
+
+## Dari pertanyaan harga ke fitur paket
+
+Dalam audit bersama Codex, tim memilih untuk menambahkan simulasi anggaran. Delapan jenis kue menghasilkan 255 himpunan rasa yang tidak kosong. Perhitungan dilakukan di perangkat dengan menjumlahkan harga katalog, memilih jumlah rasa yang sesuai, lalu menyaring pilihan yang terlalu mahal. Jika memungkinkan, saran pertama memasukkan Nastar karena pemilik menyebutnya sebagai produk terlaris. Anggaran berlaku untuk kombinasi yang sedang disusun. Pesanan lama tetap ikut dihitung di keranjang.
+
+Contoh untuk Rp150.000 adalah Nastar Rp75.000 dan Putri Salju Rp65.000. Pengunjung melihat total Rp140.000 dan sisa Rp10.000. Fitur Ganti memeriksa ulang harga sebelum menampilkan rasa pengganti. Tidak ada diskon rekaan. Satu paket berisi satu toples per rasa. Untuk beberapa toples dari rasa yang sama, ubah jumlah di keranjang.
+
+![Simulasi paket](docs/paket.jpg)
+
+## Satu merek, delapan label
+
+> Beda kue beda label.
+
+Tim mengoreksi pembacaan awal gambar identitas. Kata Nastar menunjukkan rasa. Saat menggambar label, situs memakai bentuk rumah dan pita Rumah Kue dari logo pemilik, lalu mencetak nama varian pada kertas yang warnanya disesuaikan dengan rasa. Gambar katalog dirender ulang dari model yang sama. Foto asli di panel produk diberi bingkai cetak, kain kotak-kotak dan cap Rumah Kue. Hiasan disembunyikan saat pembeli memperbesar foto.
+
+![Foto dapur Cokelat Mente](docs/foto-dapur.jpg)
+
+## Apa yang diuji
+
+- [Alur utama](tests/smoke.mjs) memeriksa delapan varian, sepuluh lebar layar, gestur, keyboard, kue terbelah, foto produk, keranjang dan tampilan tanpa WebGL.
+- [Anggaran dan pesanan](tests/checkout.mjs) memeriksa anggaran minimum, pergantian rasa, penjumlahan, penolakan tanggal lampau, keterbacaan tombol di layar kecil, aksesibilitas dan isi tautan WhatsApp. Tes membaca draf lokal tanpa mengirim pesan.
+- [Lighthouse](tests/lighthouse.mjs) menjalankan panel Lighthouse di Chromium lokal terhadap build produksi. Ringkasan tersimpan di folder docs.
+- Tim menemukan kasus saat peramban tidak menghasilkan klik setelah geser pada layar sentuh. Penanganan sentuhan sekarang memeriksa pelepasan jari dan membedakannya dari gerakan seret. Kasus lain muncul ketika mode foto tertinggal setelah pratinjau ditutup. Statusnya kini diatur ulang saat kembali ke beranda.
+
+## Asal visual
+
+Foto produk yang dapat dibuka melalui Foto dapur berasal dari pemilik. Kemasan 3D, penampang dan tahap di Dapur adalah visualisasi. Gambar proses membungkus selai dibuat dengan Imagegen bawaan dan ditandai “Ilustrasi AI”. Hasil yang dioptimalkan tersimpan di [public/img/membentuk-nastar.webp](public/img/membentuk-nastar.webp). Lihat [inventaris aset](ASSETS.md).
+
+### Prompt Imagegen untuk ilustrasi proses
+
+> Use case photorealistic-natural. Vertical 4:5 editorial detail for an independent East Javanese home bakery's story. A natural candid close-up at the instant before enclosing pineapple jam in nastar dough. Only two adult female hands, realistic brown skin, short clean unpainted nails, modest muted indigo cotton sleeves just visible at wrists, no jewelry, no face. One open palm holds a small 4 cm disc of pale yellow butter dough and a dark amber ball of fibrous pineapple jam, fingertips of other hand delicately curling one edge around the filling. Below is a well-used aluminum tray with a dozen small neat pale yellow spherical unbaked nastar, a few crumbs, a chipped off-white enamel bowl with a thin blue rim and jam in upper background, a simple dark teak table in a modest Indonesian home kitchen. Frame diagonally from above, with the thumb, dough and filling crisply focused at center. Indirect soft side daylight through a window on a humid afternoon, deep natural shadows, slight 35mm film grain and tactile imperfect skin texture, subtle earthy colors. Documentary food photography, no branding, no typography, no steam, no flowers, no festive props, no multiple frames, no plastic CGI perfection, no extra fingers.
+
+## Hal yang belum bisa dibuktikan dengan simulasi
+
+Waktu produksi masih perkiraan. Tanggal, metode pembayaran, cara penerimaan, ongkir serta ketersediaan perlu disetujui pemilik. Emulasi perangkat tidak menggantikan pengujian dengan pembeli nyata, Safari dan HP fisik. Tidak ada klaim penjualan, testimoni pelanggan atau skor juri yang dibuat oleh asisten.

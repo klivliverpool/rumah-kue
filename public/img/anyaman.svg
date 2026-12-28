@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 460" fill="none" stroke="#ffdf91" stroke-width="1.35" opacity=".85">
+<defs>
+<g id="star" fill="#ffdf91" stroke="none"><path d="M0-12C1-3 3-1 10 0 3 1 1 3 0 12-1 3-3 1-10 0-3-1-1-3 0-12Z"/></g>
+<g id="weave" stroke-linejoin="round">
+<path d="M0 0 37 37 0 74-37 37ZM-25 25 12 62M-12 12 25 49M-25 49 12 12M-12 62 25 25"/>
+<path d="M-12 37 0 25 12 37 0 49ZM-24 25-12 13 0 25-12 37ZM12 37 24 49 12 61 0 49Z" fill="#ffc455" opacity=".38"/>
+<path d="M-2 1Q-27-23-11-23Q-4-23 0 0Q13-34 19-21Q23-13 2 0M0 74Q-3 93-14 107L-8 107-5 113Q1 101 0 74Q12 106 24 107L20 100 25 98Q11 90 0 74Z"/>
+</g></defs>
+<path d="M79 407Q109 177 320 30Q531 177 561 407" opacity=".44"/>
+<path d="M92 411Q118 187 320 43Q522 187 548 411" opacity=".29"/>
+<path d="M91 3V65M545 0V34M486 30V83" opacity=".75"/>
+<use href="#weave" transform="translate(91 65) rotate(12) scale(.86)"/>
+<use href="#weave" transform="translate(545 34) rotate(-10) scale(.96)"/>
+<use href="#weave" transform="translate(486 83) rotate(12) scale(.55)"/>
+<use href="#star" x="174" y="53"/><use href="#star" x="46" y="196"/><use href="#star" x="599" y="205"/>
+<use href="#star" x="436" y="56"/><use href="#star" x="296" y="119"/>
+<path d="M332 78a24 24 0 1 0 27 33 27 27 0 1 1-27-33Z" fill="#ffdf91"/>
+</svg>

@@ -1,0 +1,24 @@
+{
+  "device": "Desktop",
+  "browser": "161.0.8219.4",
+  "at": "2026-12-28T06:57:34.110Z",
+  "source": "Lighthouse via Chromium DevTools, local production preview",
+  "categories": {
+    "Performance": "100",
+    "Accessibility": "100",
+    "Best Practices": "100",
+    "SEO": "100"
+  },
+  "metrics": {
+    "First Contentful Paint": "0.3 s",
+    "Largest Contentful Paint": "0.3 s",
+    "Total Blocking Time": "0 ms",
+    "Cumulative Layout Shift": "0",
+    "Speed Index": "0.8 s"
+  },
+  "environment": [],
+  "findings": [
+    "Network dependency tree",
+    "Page prevented back/forward cache restoration"
+  ]
+}
