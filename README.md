@@ -2,6 +2,8 @@
 
 **VibeIT 2026 · Informatics Expo UII · Landing Page Vibe Coding untuk UMKM**
 
+**[Buka website Rumah Kue](https://rumah-kue-two.vercel.app/) · [Lihat kode di GitHub](https://github.com/klivliverpool/rumah-kue)**
+
 ![Toples Nastar interaktif di halaman awal Rumah Kue](docs/beranda.jpg)
 
 Landing page katalog dan pre-order untuk usaha kue rumahan di Desa Sumbermanjing Kulon. Sejak 2022 pembelinya banyak berasal dari teman kerja dan orang terdekat. Dua pertanyaan utama calon pelanggan menyangkut harga dan kualitas.
@@ -14,6 +16,8 @@ Situs menampilkan delapan harga di katalog. Pengunjung bisa melihat foto dapur, 
 
 ![Paket Nastar dan Putri Salju dengan anggaran Rp150.000](docs/paket.jpg)
 
+Seret satu toples untuk memutarnya. Ketuk toples untuk membuka tampilan detail rasa tersebut. Dengan keyboard, tekan Tab untuk memilih toples, panah kiri atau kanan untuk memutar, Enter untuk membuka, dan Escape untuk menutup. Pilihan paket tetap tersimpan selama pratinjau. Jika WebGL tidak tersedia, ketuk gambar untuk membuka foto.
+
 Di `/#paket`, pengunjung bisa memilih Rp100.000, Rp150.000, Rp200.000 atau mengetik anggaran sendiri. Contoh awal memasangkan Nastar Rp75.000 dengan Putri Salju Rp65.000. Sisa Rp10.000 dihitung sebelum ongkir. Pengunjung bisa mengganti satu rasa atau melihat kombinasi lain. Paket menambah satu toples per rasa ke pesanan. Jumlah per rasa bisa diubah lagi di keranjang.
 
 Pembeli dapat mengisi tanggal, metode pembayaran, permintaan penyerahan dan catatan. Tanggal lampau ditolak mengikuti WIB. Permintaan tetap perlu dikonfirmasi pemilik lewat WhatsApp. Toko belum memiliki data stok langsung.
@@ -24,6 +28,7 @@ Pembeli dapat mengisi tanggal, metode pembayaran, permintaan penyerahan dan cata
 - Jalankan `npm run dev -- --host 127.0.0.1` dan buka URL yang dicetak Vite.
 - `npm run build` memeriksa TypeScript dan membangun situs statis ke `dist/`. Untuk melihat hasil produksi secara lokal jalankan `npm run preview -- --host 127.0.0.1`.
 - `npm test` setelah build menjalankan Playwright dan axe-core terhadap hasil produksi di server sementara. Pengujian membaca isi URL WhatsApp tanpa mengirim pesan.
+- Jalankan `node tests/motion.mjs` dengan Node.js 26 untuk menguji batas gerak dan posisi kontrol paket. Setelah build, `node tests/package-view.mjs` menguji paket di Chromium. Keduanya termasuk dalam `npm test`.
 - Setelah build, `node tests/lighthouse.mjs` membuka panel Lighthouse bawaan Chromium dari Playwright dan menyimpan ringkasan uji lokal di `docs/`. Otomasi panel bergantung pada versi Chromium dan antarmuka berbahasa Inggris.
 - Jalankan `node tests/social.mjs` untuk membuat ulang gambar tautan berbagi dari foto Nastar milik pemilik.
 - Vercel menjalankan npm ci dan npm run build lalu menyajikan dist. Metadata berbagi otomatis memakai domain produksi Vercel. Untuk mengganti alamat atau memasang di hosting lain, isi variabel lingkungan `SITE_ORIGIN` dengan alamat situs lengkap termasuk https sebelum build. Vite menambahkan URL kanonis serta alamat absolut untuk kartu berbagi.
@@ -54,9 +59,9 @@ Codex membantu menerjemahkan masalah pemilik menjadi alur, menyusun teks, membua
 
 **Kontrol.** Geser latar atau ketuk titik untuk memilih. Seret bagian tengah toples untuk memutar. Tekan toples, lalu ketuk salah satu kue. Geser untuk memutar, cubit atau gunakan roda mouse untuk zoom, lalu ketuk lagi untuk membelah atau menyatukan. Alternatif keyboard mencakup Tab, Enter, panah kiri dan kanan, tombol + dan −, serta Escape. Gulir di area model untuk keluar saat toples terbuka atau perkecil kue untuk kembali ke tampilan toples. Di Dapur, tekan salah satu dari delapan gambar kue atau gunakan tombol panah lalu Enter. Gulir untuk mengikuti prosesnya atau tekan nomor tahap untuk berpindah langsung.
 
-**Hasil uji revisi.** Build dan tes otomatis lulus. Uji Chromium mencakup lebar 320–1920 px, delapan pilihan, foto, tap, buka-tutup berulang, klik objek, zoom, belah, balik, rotasi, pemulihan keranjang dan perhitungan draf. Contoh dua Nastar dan satu Kue Kacang berjumlah Rp200.000 di luar ongkir. Axe tidak melaporkan pelanggaran pada tampilan yang diuji. Simulasi tanpa WebGL berpindah ke foto dan berhasil membuat draf. Pengujian perangkat fisik, Safari dan pembeli nyata belum dilakukan.
+**Hasil uji versi sebelum revisi gestur dan paket.** Build dan tes otomatis lulus. Uji Chromium mencakup lebar 320–1920 px, delapan pilihan, foto, tap, buka-tutup berulang, klik objek, zoom, belah, balik, rotasi, pemulihan keranjang dan perhitungan draf. Contoh dua Nastar dan satu Kue Kacang berjumlah Rp200.000 di luar ongkir. Axe tidak melaporkan pelanggaran pada tampilan yang diuji. Simulasi tanpa WebGL berpindah ke foto dan berhasil membuat draf. Pengujian perangkat fisik, Safari dan pembeli nyata belum dilakukan.
 
-## Hasil Lighthouse lokal
+## Hasil Lighthouse lokal sebelum revisi gestur dan paket
 
 Pengukuran beranda pada build produksi tanggal 28 Desember 2026 melalui panel Lighthouse di Chromium. Hasil dapat berubah menurut perangkat, server dan jaringan.
 

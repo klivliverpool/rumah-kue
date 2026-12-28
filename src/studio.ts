@@ -8,7 +8,8 @@ export type Display={move(host:HTMLElement,travel?:Travel):void;close(done:()=>v
 import {biscuit,clamp,ease,pi} from './biscuit'
 export function createStudio(host:HTMLElement,p:Product,reduced:boolean,
   report:(opened:boolean,zoomed:boolean,divided:boolean)=>void,failed:()=>void,
-  exit:()=>void,ready:()=>void):Display{
+  exit:()=>void,ready:()=>void,startYaw=0,fromPackage=false):Display{
+  const initialTurn=Math.atan2(Math.sin(startYaw),Math.cos(startYaw))
   let showcase=host.id==='turntable'
   let travel:Travel|undefined,finishClose:(()=>void)|undefined
   let pixelsPerUnit=0,fullRatio=1,movingRatio=1,slowFrames=0,wasMoving=false
@@ -80,7 +81,7 @@ export function createStudio(host:HTMLElement,p:Product,reduced:boolean,
     // One reversible timeline drives the shell, cookies and page. Let a magnified
     // biscuit return to its position before it travels through the mouth.
     zoom=advance(zoom,detail?1:0,dt*(closed?2.65:1.55))
-    if(!closed||zoom<.25)open=advance(open,closed?0:1,dt/(closed?1.08:1.64))
+    if(!closed||zoom<.25)open=advance(open,closed?0:1,dt/(fromPackage?(closed?1.3:1.93):(closed?1.08:1.64)))
     const follow=(a:number,b:number)=>reduced||Math.abs(a-b)<.001?b:a+(b-a)*(1-Math.exp(-dt*12))
     angle=follow(angle,aimAngle)
     tilt=follow(tilt,aimTilt)
@@ -88,14 +89,16 @@ export function createStudio(host:HTMLElement,p:Product,reduced:boolean,
     const turn=Math.min(flipLeft,reduced?pi:dt*6)
     tilt+=turn;aimTilt+=turn
     flipLeft-=turn
-    const a=settle((open-.095)/.635,.026),z=ease(zoom)
-    const twist=ease((open-.08)/.39),unseat=ease((open-.18)/.42)
-    const lidFade=1-ease((open-.345)/.16)
-    jar.position.y=-.14-1.12*a-4*z
-    jar.rotation.y=jarAngle+.15*Math.sin(a*pi)
+    // Lift the sealed jar first. Reverse the same timeline when returning.
+    const reveal=fromPackage?clamp((open-.25)/.75):open
+    const a=settle((reveal-.095)/.635,.026),z=ease(zoom)
+    const twist=ease((reveal-.08)/.39),unseat=ease((reveal-.18)/.42)
+    const lidFade=1-ease((reveal-.345)/.16)
+    jar.position.y=-.14-1.12*a-4*z+(fromPackage?.14*(1-ease(open/.48)):0)
+    jar.rotation.y=jarAngle+.15*Math.sin(a*pi)+initialTurn*(1-a)
     jar.scale.setScalar(1.74-a*.84)
-    shadow.visible=open>0
-    shadow.material.uniforms.strength.value=ease((open-.14)/.47)
+    shadow.visible=reveal>0
+    shadow.material.uniforms.strength.value=ease((reveal-.14)/.47)
     // Keep the top and rolled lip inside the frustum throughout the twist.
     const capSize=1-.42*(1-lidFade)
     const headroom=(camera.top-.06-jar.position.y)/jar.scale.y
@@ -106,8 +109,8 @@ export function createStudio(host:HTMLElement,p:Product,reduced:boolean,
     lid.rotation.set(.14*unseat,2.05*twist,-.32*unseat)
     lid.visible=lidFade>0
     gold.uniforms.alpha.value=trim.opacity=lidFade
-    contact.visible=open>.38&&open<.97
-    contact.material.uniforms.strength.value=Math.sin(pi*ease((open-.38)/.59))
+    contact.visible=reveal>.38&&reveal<.97
+    contact.material.uniforms.strength.value=Math.sin(pi*ease((reveal-.38)/.59))
     factor=advance(factor,wanted,dt*4)
     separation=advance(separation,divided?1:0,dt*(closed?3.05:detail?1.21:1.88))
     const splitAmount=settle(separation,.037)
@@ -116,7 +119,7 @@ export function createStudio(host:HTMLElement,p:Product,reduced:boolean,
     under.scale.setScalar(.76+splitAmount*.36)
     floating.forEach((item,i)=>{
       const direction=[0,-1,1,-1,1][i]
-      const progress=clamp((open-.35-i*.049)/.45)
+      const progress=clamp((reveal-.35-i*.049)/.45)
       const lift=settle(progress,.039)
       const active=i===chosen
       const focus=active?z:0
@@ -279,6 +282,7 @@ export function createStudio(host:HTMLElement,p:Product,reduced:boolean,
       finishClose=done
       points.clear()
       closed=true;detail=false;reset()
+      if(fromPackage)turnTarget=0
       schedule()
     },
     move(target:HTMLElement,onTravel?:Travel){

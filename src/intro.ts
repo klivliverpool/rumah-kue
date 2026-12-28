@@ -24,7 +24,7 @@ export function intro(host:HTMLElement,products:Product[],started:number){
     return cookie
   })
   function animate(time:number){
-    const t=clamp((time-started)/1500)
+    const t=clamp((time-started)/2500)
     if(t>=1||host.parentElement?.hidden){
       list.forEach(c=>{c.material.map?.dispose();c.geometry.dispose();c.material.dispose()})
       renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove()
@@ -32,9 +32,9 @@ export function intro(host:HTMLElement,products:Product[],started:number){
     }
     const radius=2.1+2*(1-ease(t*3.5))+2*ease((t-.63)*3.5)
     list.forEach((cookie,i)=>{
-      const a=i*pi/4+t*.8
+      const a=i*pi/4+t*1.52
       cookie.position.set(Math.cos(a)*radius*ratio,Math.sin(a)*radius,.6*Math.sin(a*2))
-      cookie.rotation.set(1.3+Math.sin(i+t*4)*.61,t*1.8+i*.26,a,'ZXY')
+      cookie.rotation.set(1.3+Math.sin(i+t*4)*.61,t*2.8+i*.26,a,'ZXY')
     })
     renderer.render(scene,camera)
     requestAnimationFrame(animate)

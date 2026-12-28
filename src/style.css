@@ -129,13 +129,13 @@ details[open] summary:after{content:'−'}
 details p:last-child{padding-bottom:22px}
 footer>div{padding:32px 0;gap:18px;flex-wrap:wrap;font-size:15px}
 
-#welcome{position:fixed;inset:0;z-index:10;background:radial-gradient(ellipse,#af4c17,#5a1f0c);color:var(--cream);display:grid;place-items:center;pointer-events:none;animation:unveil .54s 1.05s both ease}
+#welcome{position:fixed;inset:0;z-index:10;background:radial-gradient(ellipse,#af4c17,#5a1f0c);color:var(--cream);display:grid;place-items:center;pointer-events:none;animation:unveil .54s 2.05s both ease}
 #orbit{position:absolute;inset:0}
 #orbit canvas{width:100%;height:100%}
-.signature{display:grid;justify-items:center;font:clamp(46px,7vw,118px) var(--serif);letter-spacing:-.06em;animation:sign 1.55s both}
+.signature{display:grid;justify-items:center;font:clamp(46px,7vw,118px) var(--serif);letter-spacing:-.06em;animation:sign 2.55s both}
 .signature img{width:1.25em}
 @keyframes unveil{to{opacity:0}}
-@keyframes sign{0%{transform:scale(.6);opacity:0}35%{transform:scale(1.06)}50%,68%{transform:scale(1);opacity:1}100%{transform:translateY(-32svh) scale(.35);opacity:0}}
+@keyframes sign{0%{transform:scale(.6);opacity:0}19%{transform:scale(1.06);opacity:1}32%{transform:scale(1)}83%{transform:scale(1.05);opacity:1}100%{transform:translateY(-32svh) scale(.35);opacity:0}}
 @media(hover:hover){
  #show:hover{scale:1.045}
  #open:hover i{transform:rotate(28deg) scale(1.15)}

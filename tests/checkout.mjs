@@ -27,6 +27,7 @@ try{
   assert.deepEqual(await get('#mix-list li>span').allTextContents(),['Nastar','Putri Salju'])
   await audit()
   await tap('#mix-list button')
+  await get('.substitutes:not([hidden]) button img').first().evaluate(img=>img.decode())
   await tap('.substitutes:not([hidden]) button')
   assert(!(await text('#mix-list')).includes('Nastar'))
   await preset(100000)

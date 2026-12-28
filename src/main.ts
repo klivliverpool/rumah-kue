@@ -1,3 +1,4 @@
+import {packageFlight,exitDistance,swipeDirection,trackPose} from './motion'
 import {chooseBake} from './kitchen'
 import {setupSelection} from './package-selection'
 import {prepareOrder} from './order'
@@ -44,7 +45,7 @@ const spring='cubic-bezier(.22,1.24,.32,1)'
 function enter(el:Element,dist:number,angle:number,duration=650,delay=0){
   if(reduce.matches)return
   el.getAnimations().filter(a=>!(a instanceof CSSTransition)).forEach(a=>a.cancel())
-  el.animate([{opacity:0,transform:'translate3d('+dist+'px,32px,0) rotate('+angle+'deg) scale(.86)'},{opacity:1,offset:.38},{opacity:1,transform:getComputedStyle(el).transform}],{duration,delay,easing:spring,fill:'backwards'})
+  el.animate([{opacity:0,transform:'translate3d('+dist+'px,32px,0) rotate('+angle+'deg) scale(.86)'},{opacity:1,offset:.38},{opacity:1,transform:'none'}],{duration,delay,easing:spring,fill:'backwards'})
 }
 const thumbs=new IntersectionObserver(entries=>{
   if(!entries.some(e=>e.isIntersecting))return
@@ -83,20 +84,60 @@ const dots=products.map((p,i)=>{
   return dot
 })
 const title=$('display-name')
+const titleWidths=new Map<string,number[]>()
 function fitTitle(){
   const narrow=innerWidth<=800
   const children=Array.from(title.children) as HTMLElement[]
-  title.style.fontSize='100px'
-  const widths=children.map(c=>c.getBoundingClientRect().width)
+  let widths=titleWidths.get(current.id)
+  if(!widths){
+    title.style.fontSize='100px'
+    widths=children.map(c=>c.getBoundingClientRect().width)
+    titleWidths.set(current.id,widths)
+  }
   const available=narrow?title.clientWidth-24:(title.clientWidth-show.offsetWidth*.94)/2
   const ratio=available/(narrow?widths[0]+widths[1]:Math.max(...widths))
   title.style.fontSize=Math.min(ratio*100,innerWidth*(narrow?.208:.165),256)+'px'
 }
 new ResizeObserver(fitTitle).observe(scene)
+// Never change the source of a visible image. A browser can keep painting
+// the previous bitmap until a replacement has finished decoding.
+const covers=new Map<string,HTMLImageElement>()
+const firstCover=$<HTMLImageElement>('jar')
+covers.set(products[0].id,firstCover)
+function cover(p:Product){
+  let img=covers.get(p.id)
+  if(!img){
+    img=new Image(490,565)
+    img.draggable=false
+    img.decoding='async'
+    img.src=image('cover-'+p.id)
+    covers.set(p.id,img)
+  }
+  return img
+}
+function prepareSides(){
+  for(const step of [-1,1]){
+    const p=products[(index+step+products.length)%products.length]
+    void cover(p).decode().catch(()=>{})
+  }
+}
+const lowData=(navigator as Navigator & {connection?:{saveData:boolean}}).connection?.saveData
+if(!lowData)setTimeout(prepareSides,2200)
+function offscreen(){
+  // At any angle half the diagonal covers the jar. Leave room for its shadow.
+  return exitDistance(scene.clientWidth,show.offsetWidth,show.offsetHeight)
+}
 type DragPose={x:number;span:number;alpha:number;speed:number}
 function select(i:number,initial=false,drag?:DragPose){
   const dir=i>=index?1:-1
+  if(!initial&&viewer.open)return
   const inc=(i+products.length)%products.length
+  if(!initial&&inc===index)return
+  if(!initial&&track!==-1){
+    track=-1
+    rotating=false
+    clearDrag()
+  }
   if(!initial&&inc!==index&&!reduce.matches&&hero.getBoundingClientRect().bottom>innerHeight*.7){
     // Let the departing canvas keep its exact rotation until it has left the scene.
     const live=studio&&turntable.classList.contains('live')?studio:undefined
@@ -109,11 +150,14 @@ function select(i:number,initial=false,drag?:DragPose){
       outgoing.append(turntable.querySelector('canvas')!)
       studio=undefined
     }
-    const from=drag?pose(drag.x):getComputedStyle(show).transform
-    const leave=Math.max(innerWidth*.77,Math.abs(drag?.x??0)+innerWidth*.28)
+    const from=drag?trackPose(drag.x,drag.span):getComputedStyle(show).transform
+    const leave=Math.max(offscreen(),Math.abs(drag?.x??0)+innerWidth*.18)
     const end='translate3d('+(-dir*leave)+'px,6vh,0) rotate('+(-10-dir*26)+'deg) scale(.84)'
     const motion=outgoing.animate([{transform:from},{transform:end}],{duration:drag?570:690,easing:'cubic-bezier(.24,.65,.27,1)',fill:'forwards'})
-    motion.oncancel=motion.onfinish=()=>{live?.dispose();outgoing.remove()}
+    motion.oncancel=motion.onfinish=()=>{
+      outgoing.remove()
+      if(live)setTimeout(()=>live.dispose(),60)
+    }
   }
   index=inc
   current=products[index]
@@ -140,8 +184,14 @@ function select(i:number,initial=false,drag?:DragPose){
   hero.style.setProperty('--mid',mid)
   hero.style.setProperty('--light',light)
   document.querySelector('meta[name=theme-color]')?.setAttribute('content',edge)
-  const jar=$<HTMLImageElement>('jar')
-  jar.src=image('cover-'+p.id)
+  const jar=cover(p)
+  if(jar!==$('jar')){
+    $('jar').replaceWith(jar)
+    jar.id='jar'
+    jar.className=''
+    jar.removeAttribute('style')
+  }
+  jar.dataset.id=p.id
   jar.alt='Ilustrasi kemasan '+p.name
   const floats=$('garnish')
   floats.replaceChildren()
@@ -159,7 +209,15 @@ function select(i:number,initial=false,drag?:DragPose){
   transition(dir,0,drag)
   dispose()
   const target=ticket
-  setTimeout(()=>{if(ticket===target)void warm()},reduce.matches?0:180)
+  // Avoid compiling a shader or allocating a WebGL context mid-swipe.
+  const settle=()=>{
+    if(ticket!==target)return
+    if(track!==-1&&!rotating){setTimeout(settle,120);return} // let a second gesture finish
+    if(!heroVisible)return
+    void warm()
+    if(!lowData)prepareSides()
+  }
+  setTimeout(settle,reduce.matches?0:770) // after the compositor settles
   chooseBake(p.id)
   const url=new URL(location.href)
   url.searchParams.set('kue',p.id)
@@ -169,8 +227,8 @@ function select(i:number,initial=false,drag?:DragPose){
 function transition(dir:number,delay=0,drag?:DragPose){
   if(!reduce.matches){
     show.getAnimations().forEach(a=>a.cancel())
-    const distance=drag?dir*drag.span+drag.x:dir*innerWidth*.72
-    const from=drag?pose(distance):'translate3d('+distance+'px,0,0) rotate('+(-10+dir*22)+'deg) scale(.87)'
+    const distance=drag?dir*drag.span+drag.x:dir*offscreen()
+    const from=drag?trackPose(distance,drag.span):'translate3d('+distance+'px,0,0) rotate('+(-10+dir*22)+'deg) scale(.87)'
     const duration=drag?Math.round(480+235*Math.abs(distance/drag.span)-Math.min(105,drag.speed*54)):740
     const opacity=drag?Math.min(1,6*Math.abs(drag.x)/drag.span):1
     const ease=drag&&drag.speed>.65?'cubic-bezier(.18,.74,.23,1)':'cubic-bezier(.27,.68,.24,1)'
@@ -213,17 +271,15 @@ rail.onpointerup=rail.onpointercancel=()=>{
 // last rendered poses, even when input arrives faster than the screen refreshes.
 let start=0,dx=0,track=-1,block=false,rotating=false,previousX=0
 let lastMove=0,speed=0,dragFrame=0,lastPaint=0,offset=0,targetX=0,span=1
-const neighbor=new Image()
+let neighbor=new Image()
+const decor=$('garnish')
 neighbor.className='neighbor'
 neighbor.alt=''
 neighbor.draggable=false
 const blend=document.createElement('div')
 blend.className='wash'
 let blendOpacity=0
-function pose(x:number){
-  const t=Math.min(1,Math.abs(x)/span)
-  return 'translate3d('+x+'px,'+(-12*Math.sin(t*Math.PI))+'px,0) rotate('+(-10+Math.sign(x)*t*19)+'deg) scale('+(1-.095*t)+')'
-}
+function pose(x:number){return trackPose(x,span)}
 function paintDrag(now:number){
   dragFrame=0
   const dt=Math.min(58,Math.max(1,now-lastPaint))
@@ -234,8 +290,12 @@ function paintDrag(now:number){
   const n=(index+side+products.length)%products.length
   const other=products[n]
   if(neighbor.dataset.id!==other.id){
+    neighbor.remove()
+    neighbor=cover(other)
+    neighbor.removeAttribute('id')
+    neighbor.className='neighbor'
+    neighbor.alt=''
     neighbor.dataset.id=other.id
-    neighbor.src=image('cover-'+other.id)
     const [edge,mid,light]=themes[n]
     blend.style.setProperty('--edge',edge)
     blend.style.setProperty('--mid',mid)
@@ -248,24 +308,28 @@ function paintDrag(now:number){
   neighbor.style.transform=pose(span*side+offset)
   neighbor.style.opacity=String(Math.min(1,t*6))
   show.style.transform=pose(offset)
-  scene.style.setProperty('--shift',offset+'px')
+  title.style.transform='translate3d('+offset*.29+'px,0,0)'
+  decor.style.transform='translate3d('+offset*.14+'px,0,0)'
   title.style.opacity=String(1-blendOpacity*.92)
   if(offset!==targetX)dragFrame=requestAnimationFrame(paintDrag)
 }
 function clearDrag(){
   cancelAnimationFrame(dragFrame)
   dragFrame=0
-  neighbor.remove()
+  if(neighbor.className==='neighbor')neighbor.remove()
+  neighbor=new Image()
   blend.remove()
   show.style.removeProperty('transform')
   title.style.removeProperty('opacity')
-  scene.style.removeProperty('--shift')
+  title.style.removeProperty('transform')
+  decor.style.removeProperty('transform')
   offset=targetX=blendOpacity=0
 }
 function rebound(){
   if(!neighbor.isConnected){clearDrag();return}
   const timing={duration:460,easing:'cubic-bezier(.2,1.16,.35,1)'}
   const ghost=neighbor.cloneNode() as HTMLImageElement
+  ghost.dataset.returning='true'
   scene.append(ghost)
   const tint=blend.cloneNode() as HTMLElement
   hero.append(tint)
@@ -281,20 +345,23 @@ scene.onpointerdown=e=>{
   start=previousX=e.clientX;track=e.pointerId;dx=speed=0;block=false
   lastMove=e.timeStamp
   span=Math.min(innerWidth*.81,Math.max(show.offsetWidth*1.42,innerWidth*.52))
-  rotating=!!studio&&show.contains(e.target as Node)&&Math.abs(e.clientX-innerWidth/2)<show.offsetWidth*.39
+  rotating=show.contains(e.target as Node)&&Math.abs(e.clientX-innerWidth/2)<show.offsetWidth*.39
+  if(rotating&&!studio)void warm()
+  if(!rotating)prepareSides()
 }
 scene.onpointermove=e=>{
   if(e.pointerId!==track)return
   dx=e.clientX-start
-  if(!block&&Math.abs(dx)<=5)return
+  if(!block&&Math.abs(dx)<=5)return // ignore touch jitter
   if(!block){
+    for(const el of scene.querySelectorAll('[data-returning]'))el.remove()
     scene.setPointerCapture(track)
     block=true
     hideTip()
     if(!rotating&&!reduce.matches){
       const transform=new DOMMatrix(getComputedStyle(show).transform)
       offset=transform.m41
-      for(const el of [show,title,$('garnish')])el.getAnimations().filter(a=>!(a instanceof CSSTransition)).forEach(a=>a.cancel())
+      for(const el of [show,title,decor])el.getAnimations().filter(a=>!(a instanceof CSSTransition)).forEach(a=>a.cancel())
       lastPaint=performance.now()-16
     }
   }
@@ -303,7 +370,8 @@ scene.onpointermove=e=>{
   speed+=(delta/elapsed-speed)*(1-Math.exp(-elapsed/40))
   lastMove=e.timeStamp
   previousX=e.clientX
-  if(rotating){studio?.turn(delta*.015);return}
+  if(rotating&&studio){studio.turn(delta*.015);return}
+  rotating=false
   if(reduce.matches)return
   const raw=Math.abs(dx)
   const travel=raw<span*.8?raw:span*(1-.2*Math.exp(-5*(raw/span-.8)))
@@ -328,9 +396,8 @@ scene.onpointerup=scene.onpointercancel=scene.onlostpointercapture=e=>{
     rotating=false
     return
   }
-  const projected=dx+velocity*85
-  if(block&&released&&Math.abs(dx)>14&&Math.abs(projected)>Math.min(94,span*.16)&&Math.sign(projected)===Math.sign(dx)){
-    const dir=dx<0?1:-1
+  const dir=swipeDirection(dx,velocity,span)
+  if(block&&released&&dir){
     const match=neighbor.isConnected&&offset*dir<0
     const drag=match?{x:offset,span,alpha:blendOpacity,speed:Math.abs(velocity)}:undefined
     clearDrag()
@@ -342,7 +409,7 @@ let wheelReady=0
 scene.addEventListener('wheel',e=>{
   if(Math.abs(e.deltaX)<Math.max(8,Math.abs(e.deltaY)))return
   e.preventDefault()
-  if(performance.now()>wheelReady)select(index+Math.sign(e.deltaX))
+  if(track===-1&&performance.now()>wheelReady)select(index+Math.sign(e.deltaX))
   wheelReady=performance.now()+220
 },{passive:false})
 show.onkeydown=e=>{
@@ -350,13 +417,14 @@ show.onkeydown=e=>{
 }
 select(index,true)
 const tip=$('hint')
+const introPlayed=!reduce.matches&&!location.hash&&!params.has('kue')&&!lowData
 function hideTip(){
   tip.classList.add('learned')
   try{sessionStorage.setItem('rk:gesture','1')}catch{}
 }
 try{if(sessionStorage.getItem('rk:gesture'))tip.classList.add('learned')}catch{}
-setTimeout(()=>{tip.querySelector('span')!.textContent='Geser latar untuk ganti rasa'},5200)
-setTimeout(()=>tip.classList.add('learned'),10300)
+setTimeout(()=>{tip.querySelector('span')!.textContent='Geser latar untuk ganti rasa'},introPlayed?6200:5200)
+setTimeout(()=>tip.classList.add('learned'),introPlayed?11300:10300)
 const album=document.querySelector('.album')!
 const loadPhotos=new IntersectionObserver(entries=>{
   if(!entries.some(e=>e.isIntersecting))return
@@ -366,16 +434,18 @@ const loadPhotos=new IntersectionObserver(entries=>{
 loadPhotos.observe(album)
 const chapter=document.querySelector('.chapters article:last-child')!
 new IntersectionObserver(([entry])=>album.classList.toggle('later',entry.isIntersecting),{threshold:.36}).observe(chapter)
-const reveal=new IntersectionObserver(entries=>{
-  for(const {target,isIntersecting} of entries)if(isIntersecting){
-    if(!reduce.matches)target.animate([{opacity:0,translate:'0 48px'},{opacity:1,translate:'0 0'}],{duration:640,easing:'cubic-bezier(.2,.8,.2,1)'})
-    reveal.unobserve(target)
-  }
-})
-document.querySelectorAll('article,.choice,.choose-heading,.faq').forEach(el=>reveal.observe(el))
+// Animate content only. Sticky tracks and their scroll offsets stay untouched.
+const sections=document.querySelectorAll('.hero,.choose-heading,#products,.mix-intro,.mix-display,.mix-editor,.workbench,.baking,.chapters article,.faq')
+sections.forEach(el=>el.classList.add('flow-in'))
+if(!CSS.supports('animation-timeline: view()')&&!reduce.matches){
+  const reveal=new IntersectionObserver(entries=>{
+    for(const entry of entries)entry.target.classList.toggle('resting',!entry.isIntersecting)
+  },{rootMargin:'-12px 0px'})
+  sections.forEach(el=>reveal.observe(el))
+}
 
 const welcome=$('welcome')
-if(!reduce.matches&&!location.hash&&!params.has('kue')&&!(navigator as Navigator & {connection?:{saveData:boolean}}).connection?.saveData){
+if(introPlayed){
   welcome.hidden=false
   const finish=()=>{
     if(!welcome.hidden){
@@ -383,13 +453,14 @@ if(!reduce.matches&&!location.hash&&!params.has('kue')&&!(navigator as Navigator
       hero.getAnimations({subtree:true}).forEach(a=>{if(a.playState==='running'&&a.effect?.getTiming().delay)a.finish()})
     }
   }
-  window.addEventListener('pointerdown',finish,{once:true,capture:true})
+  window.addEventListener('pointerdown',finish,{once:true,capture:true}) // drag can interrupt the intro
   window.addEventListener('keydown',finish,{once:true})
-  setTimeout(()=>{welcome.hidden=true},1650)
+  window.addEventListener('scroll',finish,{once:true,passive:true})
+  setTimeout(()=>{welcome.hidden=true},2650)
   const startTime=performance.now()
-  import('./intro').then(m=>{if(!welcome.hidden&&performance.now()-startTime<850)m.intro($('orbit'),products,startTime)}).catch(()=>{})
-  transition(1,1110)
-  enter(document.querySelector('.nav')!,0,0,500,1060)
+  import('./intro').then(m=>{if(!welcome.hidden&&performance.now()-startTime<1500)m.intro($('orbit'),products,startTime)}).catch(()=>{})
+  transition(1,2110)
+  enter(document.querySelector('.nav')!,0,0,500,2060)
 }
 function menu(open:boolean){
   $('menu').classList.toggle('shown',open)
@@ -484,20 +555,28 @@ function renderCart(){
   prepareOrder(lines)
   updateCount()
 }
+let packageView:{item:Product;source:HTMLElement}|undefined
+function viewed(){return packageView?.item??current}
 function showCart(add:boolean){
   if(closing)return
-  if(add)cart.set(current,Math.min(99,(cart.get(current)??0)+1))
+  if(add)cart.set(viewed(),Math.min(99,(cart.get(viewed())??0)+1))
   leaveFor(()=>{
     renderCart()
     basket.showModal()
     basket.scrollTop=0
   })
 }
-setupSelection(items=>{
+const liftPackage=setupSelection(items=>{
   if(!items.length||items.some(p=>cart.get(p)===99))return false
   for(const p of items)cart.set(p,(cart.get(p)??0)+1)
   showCart(false)
   return true
+},(item,source)=>{
+  if(viewer.open||closing)return
+  packageView={item,source}
+  viewer.style.setProperty('--tint',item.tint)
+  if(studio||loading)dispose()
+  preview(false)
 })
 $('cart').onclick=()=>showCart(false)
 $('order').onclick=$('add').onclick=()=>showCart(true)
@@ -528,7 +607,17 @@ let origin={x:0,y:0,unit:0,rotation:-10}
 let canvas:HTMLCanvasElement|null=null
 let previousProgress=-1
 function measureHosts(){
-  const from=show.getBoundingClientRect(),to=stage.getBoundingClientRect()
+  const source=packageView?.source??show
+  const from=source.getBoundingClientRect(),to=stage.getBoundingClientRect()
+  if(packageView){
+    origin={
+      x:from.left+from.width/2-to.left-to.width/2,
+      y:from.top+from.height/2-to.top-to.height/2,
+      unit:Math.min(from.width,from.height)/4.42,
+      rotation:Number(source.dataset.tilt??0)
+    }
+    return
+  }
   const style=getComputedStyle(show)
   const transform=new DOMMatrix(style.transform)
   const scale=(parseFloat(style.scale)||1)*Math.hypot(transform.a,transform.b)
@@ -547,6 +636,13 @@ function travel(progress:number,unit:number){
   if(!canvas||!unit)return
   if(progress===1&&previousProgress===1)return
   previousProgress=progress
+  if(packageView){
+    const pose=packageFlight(progress,origin.x,origin.y,origin.unit/unit,origin.rotation)
+    canvas.style.transform=progress>=.62?'none':'translate3d('+pose.x+'px,'+pose.y+'px,0) rotate('+pose.rotation+'deg) scale('+pose.scale+')'
+    viewer.style.setProperty('--veil',String(pose.veil))
+    if(!closing&&progress>=.82&&!viewer.classList.contains('reading'))copyVisible(true)
+    return
+  }
   const glide=smooth(progress/.68)
   const pulse=Math.sin(Math.PI*smooth(progress/.53))
   const settle=Math.sin(Math.PI*smooth((progress-.45)/.34))
@@ -559,7 +655,12 @@ function travel(progress:number,unit:number){
   if(!closing&&progress>=.82&&!viewer.classList.contains('reading'))copyVisible(true)
 }
 function restore(){
-  if(studio&&stage.querySelector('canvas'))studio.move(turntable)
+  if(packageView){
+    liftPackage()
+    packageView=undefined
+    viewer.style.removeProperty('--tint')
+    dispose()
+  }else if(studio&&stage.querySelector('canvas'))studio.move(turntable)
   closing=false
   previousProgress=-1
   photoMode=false
@@ -567,13 +668,13 @@ function restore(){
   viewer.classList.remove('leaving','reading','photo')
   sheet.inert=false
   viewer.style.removeProperty('--veil')
-  if(!studio)void warm()
+  if(!studio&&heroVisible)void warm()
 }
 // When moving straight to another section, let the next view take focus
 // without replaying the whole journey back to the centre of the hero.
 function leaveFor(next:()=>void){
   if(!viewer.open||reduce.matches){
-    viewer.close()
+    if(viewer.open){viewer.close();restore()}
     next()
     return
   }
@@ -623,17 +724,17 @@ function showPhoto(reason='Ketuk foto untuk memperbesar'){
   actual.hidden=false
   actual.classList.remove('magnified')
   const img=$<HTMLImageElement>('real')
-  img.src=image('asli-'+current.id)
-  img.alt='Foto asli '+current.name+' dari Rumah Kue'
+  img.src=image('asli-'+viewed().id)
+  img.alt='Foto asli '+viewed().name+' dari Rumah Kue'
 }
 actual.onclick=()=>{
   const active=actual.classList.toggle('magnified')
   $('status').textContent=active?'Ketuk untuk memperkecil':'Ketuk foto untuk memperbesar'
 }
 function warm(){
-  if(modelId===current.id&&loading)return loading
+  if(modelId===viewed().id&&loading)return loading
   dispose()
-  modelId=current.id
+  modelId=viewed().id
   const id=ticket
   const failed=()=>{
     if(id!==ticket)return
@@ -643,10 +744,11 @@ function warm(){
   }
   loading=import('./studio').then(({createStudio})=>{
     if(id!==ticket)return
-    studio=createStudio($('turntable'),current,reduce.matches,(isOpen,zoomed,split)=>{
+    studio=createStudio($('turntable'),viewed(),reduce.matches,(isOpen,zoomed,split)=>{
       opened=isOpen;focused=zoomed
       $('status').textContent=zoomed?(split?'Ketuk untuk menyatukan · Geser untuk memutar':'Ketuk untuk membelah · '+(matchMedia('(pointer:coarse)').matches?'Cubit untuk zoom':'Gulir untuk zoom')):isOpen?'Ketuk kue untuk melihat isinya · '+(matchMedia('(pointer:coarse)').matches?'Cubit untuk keluar':'Gulir untuk keluar'):'Ketuk toples untuk membuka'
-    },failed,dismiss,()=>{if(id===ticket)$('turntable').classList.add('live')})
+    },failed,dismiss,()=>{if(id===ticket&&!packageView)$('turntable').classList.add('live')},
+      Number(packageView?.source.dataset.angle??0),!!packageView)
   }).catch(failed)
   return loading
 }
@@ -663,6 +765,7 @@ async function showModel(fromPhoto=false){
   canvas=turntable.querySelector('canvas')
   measureHosts()
   previousProgress=-1
+  if(packageView)liftPackage(packageView.item)
   studio.move(stage,(progress,unit)=>{
     if(!fromPhoto||closing)travel(progress,unit)
   })
@@ -671,15 +774,15 @@ async function showModel(fromPhoto=false){
 }
 $('share').onclick=async()=>{
   const url=new URL(location.pathname,location.origin)
-  url.searchParams.set('kue',current.id)
+  url.searchParams.set('kue',viewed().id)
   const status=$('share-result')
   try{
     if(navigator.share){
-      await navigator.share({title:'Rumah Kue',text:current.name+' · '+rupiah(current.price),url:url.href})
+      await navigator.share({title:'Rumah Kue',text:viewed().name+' · '+rupiah(viewed().price),url:url.href})
       return
     }
     await navigator.clipboard.writeText(url.href)
-    status.textContent='Tautan '+current.name+' tersalin.'
+    status.textContent='Tautan '+viewed().name+' tersalin.'
   }catch(e){
     if(e instanceof Error&&e.name==='AbortError')return
     const input=$<HTMLInputElement>('share-url')
@@ -694,8 +797,9 @@ function preview(photo:boolean){
   hideTip()
   $('share-result').textContent=''
   $('share-url').hidden=true
-  $('view-title').textContent=current.name
-  $('view-price').textContent=rupiah(current.price)+' · '+size(current)
+  const item=viewed()
+  $('view-title').textContent=item.name
+  $('view-price').textContent=rupiah(item.price)+' · '+size(item)
   copyVisible(false)
   viewer.style.setProperty('--veil','0')
   viewer.showModal()
@@ -707,8 +811,9 @@ $('show').onclick=$('open').onclick=()=>preview(false)
 $('switch').onclick=()=>{viewer.scrollTop=0;photoMode?void showModel(true):showPhoto()}
 $('how').onclick=e=>{
   e.preventDefault()
+  const id=viewed().id
   leaveFor(()=>{
-    chooseBake(current.id)
+    chooseBake(id)
     if(location.hash!=='#dapur')location.hash='dapur'
     else $('dapur').scrollIntoView()
   })
@@ -735,4 +840,9 @@ viewer.addEventListener('touchstart',e=>{pressY=e.touches[0].clientY},{passive:t
 viewer.addEventListener('touchend',e=>{
   if(!e.touches.length&&viewer.scrollTop<2&&e.changedTouches[0].clientY-pressY>85&&!stage.contains(e.target as Node))dismiss()
 },{passive:true})
-void warm()
+let heroVisible=hero.getBoundingClientRect().bottom>0
+new IntersectionObserver(([entry])=>{
+  heroVisible=entry.isIntersecting
+  if(heroVisible&&!viewer.open&&!studio&&!loading&&track===-1)void warm()
+},{rootMargin:'120px 0px'}).observe(hero)
+if(heroVisible)void warm()

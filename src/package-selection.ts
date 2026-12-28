@@ -11,7 +11,7 @@ const combinations=Array.from({length:2**products.length-1},(_,i)=>{
   return {items,price:total(items)}
 }).sort((a,b)=>Number(b.items.includes(products[0]))-Number(a.items.includes(products[0]))||b.price-a.price)
 
-export function setupSelection(add:(list:Product[])=>boolean){
+export function setupSelection(add:(list:Product[])=>boolean,inspect:(p:Product,source:HTMLElement)=>void){
   const stage=read('mix-stage'),list=read('mix-list')
   const custom=read('limit') as HTMLInputElement
   const presets=Array.from(document.querySelectorAll<HTMLButtonElement>('#budgets button'))
@@ -21,11 +21,17 @@ export function setupSelection(add:(list:Product[])=>boolean){
   function draw(){
     if(!visible)return
     if(art){art.set(items);return}
+    read('mix-tip').textContent='Ketuk toples untuk melihat isinya'
     stage.replaceChildren(...items.map(p=>{
+      const button=document.createElement('button')
+      button.setAttribute('aria-label','Lihat '+p.name)
+      button.dataset.id=p.id
+      button.onclick=()=>inspect(p,button)
       const img=new Image()
       img.src=image('thumb-'+p.id)
       img.alt=''
-      return img
+      button.append(img)
+      return button
     }))
     stage.style.setProperty('--cols',String(items.length>4?Math.ceil(items.length/2):items.length||1))
   }
@@ -42,7 +48,8 @@ export function setupSelection(add:(list:Product[])=>boolean){
       if(!visible||art)return
       art=arrange(stage,()=>{
         art?.dispose();art=undefined;offline=true;draw()
-      })
+      },inspect)
+      read('mix-tip').textContent='Seret untuk memutar · Ketuk toples untuk membuka'
       draw()
     }).catch(()=>{offline=true;art?.dispose();art=undefined;draw()})
   },{rootMargin:'170px'}).observe(read('paket'))
@@ -90,7 +97,16 @@ export function setupSelection(add:(list:Product[])=>boolean){
         }
         for(const q of swaps){
           const option=document.createElement('button')
-          option.textContent=q.name+' · '+rupiah(q.price)
+          const picture=new Image(46,46)
+          picture.alt=''
+          picture.loading='lazy'
+          picture.src=image('mini-'+q.id)
+          const text=document.createElement('span')
+          text.textContent=q.name
+          const cost=document.createElement('small')
+          cost.textContent=rupiah(q.price)
+          text.append(cost)
+          option.append(picture,text)
           option.onclick=()=>{
             show(items.map((r,i)=>index===i?q:r))
             list.children[index].querySelector('button')?.focus({preventScroll:true})
@@ -157,4 +173,5 @@ export function setupSelection(add:(list:Product[])=>boolean){
     }
   }
   pick(presets[1])
+  return (p?:Product)=>art?.lift(p)
 }

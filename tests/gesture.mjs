@@ -47,6 +47,33 @@ try{
   assert.equal(await page.innerText('#total'),'Rp65.000')
   const wa=new URL(await page.locator('#wa').getAttribute('href'))
   assert(wa.searchParams.get('text').includes('Cokelat Mente (750 ml) × 1 = Rp65.000'))
+  await page.keyboard.press('Escape')
+  await page.waitForSelector('#basket',{state:'hidden'})
+  await page.setViewportSize({width:390,height:844})
+  await page.goto('http://127.0.0.1:'+server.httpServer.address().port+'/?kue=nastar')
+  await page.waitForSelector('#turntable.live')
+  for(const dir of [1,-1,1,1,-1]){
+    const x=dir===1?25:365
+    await page.mouse.move(x,355)
+    await page.mouse.down()
+    await page.mouse.move(x+dir*195,355,{steps:7})
+    await page.waitForSelector('img.neighbor')
+    const expected=await page.locator('.neighbor').getAttribute('src')
+    await page.mouse.up()
+    assert.equal(await page.locator('#jar').getAttribute('src'),expected)
+    assert(expected.endsWith('cover-'+new URL(page.url()).searchParams.get('kue')+'.webp'))
+    const clear=await page.evaluate(()=>{
+      const el=document.querySelector('.outgoing')
+      const animation=el.getAnimations()[0]
+      animation.pause()
+      animation.currentTime=animation.effect.getTiming().duration-1
+      const r=el.getBoundingClientRect()
+      return r.right<0||r.left>innerWidth
+    })
+    assert(clear,'Jar clipped before leaving screen')
+    await page.evaluate(()=>document.querySelector('.outgoing').getAnimations()[0].play())
+    await page.waitForTimeout(800)
+  }
   assert.deepEqual(errors,[])
   console.log('Mouse drag both ways, release continuity, rebound and Cokelat Mente order OK')
 }finally{
