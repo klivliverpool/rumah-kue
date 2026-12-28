@@ -1,4 +1,4 @@
-import {packageFlight,exitDistance,swipeDirection,trackPose} from './motion'
+import {flightEnd,packageFlight,exitDistance,swipeDirection,trackPose} from './motion'
 import {chooseBake} from './kitchen'
 import {setupSelection} from './package-selection'
 import {prepareOrder} from './order'
@@ -614,7 +614,8 @@ function measureHosts(){
       x:from.left+from.width/2-to.left-to.width/2,
       y:from.top+from.height/2-to.top-to.height/2,
       unit:Math.min(from.width,from.height)/4.42,
-      rotation:Number(source.dataset.tilt??0)
+      // CSS positive rotations run clockwise, opposite to the Three.js Z axis.
+      rotation:-Number(source.dataset.tilt??0)
     }
     return
   }
@@ -638,7 +639,7 @@ function travel(progress:number,unit:number){
   previousProgress=progress
   if(packageView){
     const pose=packageFlight(progress,origin.x,origin.y,origin.unit/unit,origin.rotation)
-    canvas.style.transform=progress>=.62?'none':'translate3d('+pose.x+'px,'+pose.y+'px,0) rotate('+pose.rotation+'deg) scale('+pose.scale+')'
+    canvas.style.transform=progress>=flightEnd?'none':'translate3d('+pose.x+'px,'+pose.y+'px,0) rotate('+pose.rotation+'deg) scale('+pose.scale+')'
     viewer.style.setProperty('--veil',String(pose.veil))
     if(!closing&&progress>=.82&&!viewer.classList.contains('reading'))copyVisible(true)
     return
@@ -704,7 +705,7 @@ function dismiss(){
     return
   }
   measureHosts()
-  studio.close(end)
+  studio.close(packageView?()=>requestAnimationFrame(end):end)
 }
 window.addEventListener('resize',()=>{if(viewer.open&&canvas)measureHosts()})
 viewer.oncancel=e=>{e.preventDefault();dismiss()}
@@ -760,12 +761,20 @@ async function showModel(fromPhoto=false){
   $('switch').textContent='Foto dapur'
   $('status').textContent='Menyiapkan toples…'
   if(!studio)await warm()
+  if(packageView&&studio){
+    const pending=studio
+    await pending.prepared
+    if(studio!==pending)return
+  }
   if(!viewer.open||photoMode||!studio)return
   if(closing)return
   canvas=turntable.querySelector('canvas')
   measureHosts()
   previousProgress=-1
-  if(packageView)liftPackage(packageView.item)
+  if(packageView){
+    if(canvas)canvas.style.willChange='transform'
+    liftPackage(packageView.item)
+  }
   studio.move(stage,(progress,unit)=>{
     if(!fromPhoto||closing)travel(progress,unit)
   })

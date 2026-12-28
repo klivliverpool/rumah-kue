@@ -1,20 +1,19 @@
 // Follow one reversible path from the selected jar to its detail stage.
+export const flightEnd=.4
 export function packageFlight(t:number,x:number,y:number,scale:number,tilt:number){
-  if(t>=.62)return {x:0,y:0,scale:1,rotation:0,veil:1}
+  if(t>=flightEnd)return {x:0,y:0,scale:1,rotation:0,veil:1}
   const phase=(v:number)=>{
     const u=Math.min(1,Math.max(0,v))
     return u*u*(3-2*u)
   }
-  const path=phase(t/.49)
-  const lift=Math.sin(Math.PI*phase(t/.48))
-  const pulse=Math.sin(Math.PI*phase(t/.52))
-  const settle=Math.sin(Math.PI*phase((t-.37)/.24))
+  const path=phase(t/flightEnd)
+  const lift=Math.sin(Math.PI*path)
   return {
-    x:x*(1-path)-Math.sign(x)*5*settle,
-    y:y*(1-path)-lift*Math.min(64,27+Math.abs(y)*.14)+3*settle,
-    scale:scale+(1-scale)*path+.065*pulse-.016*settle,
+    x:x*(1-path),
+    y:y*(1-path)-lift*Math.min(64,27+Math.abs(y)*.14),
+    scale:scale+(1-scale)*path+.035*lift,
     rotation:tilt*(1-path)-Math.sign(x)*3*lift,
-    veil:phase((t-.07)/.41)
+    veil:phase((path-.05)/.95)
   }
 }
 

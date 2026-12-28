@@ -17,7 +17,7 @@ export function setupSelection(add:(list:Product[])=>boolean,inspect:(p:Product,
   const presets=Array.from(document.querySelectorAll<HTMLButtonElement>('#budgets button'))
   const feedback=read('mix-feedback')
   let cost=150000,amount=2,items:Product[]=[],visible=false
-  let art:Arrangement|undefined,offline=false,photosReady=false
+  let art:Arrangement|undefined,offline=false
   function draw(){
     if(!visible)return
     if(art){art.set(items);return}
@@ -76,8 +76,7 @@ export function setupSelection(add:(list:Product[])=>boolean,inspect:(p:Product,
       const swaps=products.filter(q=>!items.includes(q)&&price-p.price+q.price<=cost)
       row.innerHTML='<img width="38" height="38" alt="" loading="lazy"><span>'+p.name+'</span><b>'+rupiah(p.price)+'</b>'
       const thumb=row.querySelector('img')!
-      thumb.dataset.src=image('mini-'+p.id)
-      if(photosReady||visible)thumb.src=thumb.dataset.src
+      thumb.src=image('mini-'+p.id)
       if(swaps.length){
         const change=document.createElement('button')
         change.textContent='Ganti'
@@ -99,7 +98,7 @@ export function setupSelection(add:(list:Product[])=>boolean,inspect:(p:Product,
           const option=document.createElement('button')
           const picture=new Image(46,46)
           picture.alt=''
-          picture.loading='lazy'
+          picture.decoding='async'
           picture.src=image('mini-'+q.id)
           const text=document.createElement('span')
           text.textContent=q.name
@@ -119,14 +118,6 @@ export function setupSelection(add:(list:Product[])=>boolean,inspect:(p:Product,
     })
     draw()
   }
-  const photos=new IntersectionObserver(entries=>{
-    if(entries.some(e=>e.isIntersecting)){
-      photosReady=true
-      list.querySelectorAll('img').forEach(img=>img.src=img.dataset.src!)
-      photos.disconnect()
-    }
-  },{rootMargin:'260px'})
-  photos.observe(read('paket'))
   function setBudget(value:number){
     cost=value
     // Start at a typical jar price. The count stepper exposes every affordable size.

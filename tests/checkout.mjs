@@ -26,8 +26,15 @@ try{
   assert.equal(await text('#balance'),'Sisa Rp10.000')
   assert.deepEqual(await get('#mix-list li>span').allTextContents(),['Nastar','Putri Salju'])
   await audit()
-  await tap('#mix-list button')
-  await get('.substitutes:not([hidden]) button img').first().evaluate(img=>img.decode())
+  for(const index of [1,0]){
+    await get('#mix-list li>button').nth(index).tap()
+    const sources=await get('.substitutes:not([hidden]) button img').evaluateAll(async images=>{
+      await Promise.all(images.map(img=>img.decode()))
+      return images.map(img=>img.currentSrc)
+    })
+    assert.equal(new Set(sources).size,6)
+    assert(sources.every(src=>src.includes('mini-')))
+  }
   await tap('.substitutes:not([hidden]) button')
   assert(!(await text('#mix-list')).includes('Nastar'))
   await preset(100000)

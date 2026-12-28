@@ -334,6 +334,10 @@ figure img{display:block}
  display:flex;align-items:center;gap:10px;padding:9px;text-decoration:none;
  border-radius:12px;background:#fff5cd0d;min-width:0
 }
+@media(prefers-reduced-motion:no-preference){
+  #mix-list .substitutes:not([hidden]) button{animation:showChoice .34s cubic-bezier(.2,.85,.35,1) both}
+  @keyframes showChoice{from{opacity:0;translate:0 7px}}
+}
 #mix-list .substitutes button:hover,#mix-list .substitutes button:focus-visible{background:#fff5cd20}
 #mix-list .substitutes img{width:44px;height:44px;object-fit:contain;filter:drop-shadow(1px 3px 3px #051e1966)}
 #mix-list .substitutes span{font:18px/1.03 var(--serif);text-wrap:balance}

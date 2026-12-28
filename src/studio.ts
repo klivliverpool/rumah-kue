@@ -1,10 +1,11 @@
+import {flightEnd} from './motion'
 import {lightJar,makeJar} from './jar'
 import {toppings,crossSection} from './crumbs'
 import * as T from 'three'
 import { image, type Product } from './catalog'
 
 type Travel=(progress:number,unit:number)=>void
-export type Display={move(host:HTMLElement,travel?:Travel):void;close(done:()=>void):void;turn(delta:number):void;dispose():void;toggle():void;zoom():void;flip():void;split():void;scale(ratio:number):void;spin(dir:number):void}
+export type Display={prepared:Promise<void>;move(host:HTMLElement,travel?:Travel):void;close(done:()=>void):void;turn(delta:number):void;dispose():void;toggle():void;zoom():void;flip():void;split():void;scale(ratio:number):void;spin(dir:number):void}
 import {biscuit,clamp,ease,pi} from './biscuit'
 export function createStudio(host:HTMLElement,p:Product,reduced:boolean,
   report:(opened:boolean,zoomed:boolean,divided:boolean)=>void,failed:()=>void,
@@ -19,11 +20,14 @@ export function createStudio(host:HTMLElement,p:Product,reduced:boolean,
   canvas.setAttribute('aria-hidden','true')
   const scene=new T.Scene()
   const camera=new T.OrthographicCamera(-3,3,3,-3,.1,30)
-  camera.position.set(0,2.1,10);camera.lookAt(0,0,0)
+  let sealedPainted=false
+  let signalReady!:()=>void
+  const prepared=new Promise<void>(resolve=>{signalReady=resolve})
+  camera.position.set(0,fromPackage?2:2.1,10);camera.lookAt(0,0,0)
   lightJar(scene)
   const {jar,lid,shadow,gold,trim,mark,material}=makeJar(scene,p,schedule,()=>{
-    if(alive){cancelAnimationFrame(frame);draw(performance.now());ready()}
-  })
+    if(alive){cancelAnimationFrame(frame);sealedPainted=false;draw(performance.now());ready();signalReady()}
+  },fromPackage)
   const shape=biscuit(p)
   const upright=p.id==='lidah'
 
@@ -81,7 +85,7 @@ export function createStudio(host:HTMLElement,p:Product,reduced:boolean,
     // One reversible timeline drives the shell, cookies and page. Let a magnified
     // biscuit return to its position before it travels through the mouth.
     zoom=advance(zoom,detail?1:0,dt*(closed?2.65:1.55))
-    if(!closed||zoom<.25)open=advance(open,closed?0:1,dt/(fromPackage?(closed?1.3:1.93):(closed?1.08:1.64)))
+    if(!closed||zoom<.25)open=advance(open,closed?0:1,dt/(fromPackage?(closed?1.75:2.12):(closed?1.08:1.64)))
     const follow=(a:number,b:number)=>reduced||Math.abs(a-b)<.001?b:a+(b-a)*(1-Math.exp(-dt*12))
     angle=follow(angle,aimAngle)
     tilt=follow(tilt,aimTilt)
@@ -90,22 +94,22 @@ export function createStudio(host:HTMLElement,p:Product,reduced:boolean,
     tilt+=turn;aimTilt+=turn
     flipLeft-=turn
     // Lift the sealed jar first. Reverse the same timeline when returning.
-    const reveal=fromPackage?clamp((open-.25)/.75):open
+    const reveal=fromPackage?clamp((open-flightEnd)/(1-flightEnd)):open
     const a=settle((reveal-.095)/.635,.026),z=ease(zoom)
     const twist=ease((reveal-.08)/.39),unseat=ease((reveal-.18)/.42)
     const lidFade=1-ease((reveal-.345)/.16)
-    jar.position.y=-.14-1.12*a-4*z+(fromPackage?.14*(1-ease(open/.48)):0)
+    jar.position.y=-.14-1.12*a-4*z+(fromPackage?.14*(1-ease(reveal/.25)):0)
     jar.rotation.y=jarAngle+.15*Math.sin(a*pi)+initialTurn*(1-a)
     jar.scale.setScalar(1.74-a*.84)
-    shadow.visible=reveal>0
-    shadow.material.uniforms.strength.value=ease((reveal-.14)/.47)
+    shadow.visible=fromPackage||reveal>0
+    shadow.material.uniforms.strength.value=fromPackage?1-.65*Math.sin(pi*ease(reveal/.61)):ease((reveal-.14)/.47)
     // Keep the top and rolled lip inside the frustum throughout the twist.
     const capSize=1-.42*(1-lidFade)
     const headroom=(camera.top-.06-jar.position.y)/jar.scale.y
     const sideRoom=(camera.right-.04)/jar.scale.y
     lid.scale.setScalar(capSize)
     lid.position.set(Math.min(unseat*1.32,sideRoom-capSize*1.29),
-      Math.min(1.22+1.98*unseat,headroom-(.44+.39*unseat)*capSize),0)
+      Math.min(1.22+1.98*unseat,headroom-((fromPackage?.36:.44)+.39*unseat)*capSize),0)
     lid.rotation.set(.14*unseat,2.05*twist,-.32*unseat)
     lid.visible=lidFade>0
     gold.uniforms.alpha.value=trim.opacity=lidFade
@@ -151,10 +155,13 @@ export function createStudio(host:HTMLElement,p:Product,reduced:boolean,
     // slow frames, so quick taps and fast GPUs keep native resolution.
     if(moving&&wasMoving&&dt>.024)slowFrames++
     if(!moving)slowFrames=0
-    const ratio=slowFrames>=3?movingRatio:fullRatio
+    const ratio=!fromPackage&&slowFrames>=3?movingRatio:fullRatio
     if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio)
     wasMoving=moving
-    renderer.render(scene,camera)
+    // Only the CSS transform moves while the sealed jar travels between hosts.
+    const sealed=fromPackage&&!showcase&&reveal===0&&zoom===0&&jarAngle===turnTarget
+    if(!sealed||!sealedPainted)renderer.render(scene,camera)
+    sealedPainted=sealed
     travel?.(open,pixelsPerUnit)
     if(finishClose&&open===0&&zoom===0){
       const done=finishClose
@@ -167,10 +174,11 @@ export function createStudio(host:HTMLElement,p:Product,reduced:boolean,
   function resize(){
     const w=host.clientWidth,h=host.clientHeight
     if(!w||!h)return
-    fullRatio=Math.min(devicePixelRatio,1.5,Math.sqrt(940000/(w*h)))
+    fullRatio=Math.min(devicePixelRatio,1.5,Math.sqrt((fromPackage?500000:940000)/(w*h)))
     movingRatio=Math.min(fullRatio*.78,Math.sqrt(270000/(w*h)))
     wasMoving=false;slowFrames=0
     renderer.setPixelRatio(fullRatio)
+    sealedPainted=false
     renderer.setSize(w,h,false)
     const size=showcase?Math.max(2.83,2.4*h/w):Math.max(2.82,2.36*h/w)
     pixelsPerUnit=h/(size*2)
@@ -276,7 +284,7 @@ export function createStudio(host:HTMLElement,p:Product,reduced:boolean,
   canvas.addEventListener('webglcontextlost',failed)
   document.addEventListener('visibilitychange',schedule)
   resize();notify()
-  return {toggle,zoom:enlarge,spin,flip,split,scale,
+  return {prepared,toggle,zoom:enlarge,spin,flip,split,scale,
     turn(delta:number){turnTarget+=delta;schedule()},
     close(done:()=>void){
       finishClose=done
@@ -302,6 +310,7 @@ export function createStudio(host:HTMLElement,p:Product,reduced:boolean,
       last=performance.now();draw(last)
     },
     dispose(){
+    signalReady()
     alive=false
     cancelAnimationFrame(frame)
     observer.disconnect()
