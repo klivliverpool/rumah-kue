@@ -56,11 +56,11 @@ try{
     assert(page.url().endsWith('#paket'))
     assert(await get(second).evaluate(el=>el.getBoundingClientRect().bottom>0&&el.getBoundingClientRect().top<innerHeight))
     await tap('[data-limit=custom]')
-    await get('#limit').fill('490000')
+    await get('#limit').fill('625000')
     await get('#limit').blur()
     await page.waitForSelector('.mix-jar[data-id=thumbprint]')
     await page.waitForTimeout(1100)
-    assert.equal(await get('.mix-jar').count(),8)
+    assert.equal(await get('.mix-jar').count(),10)
     assert(await get('.mix-jar').evaluateAll(nodes=>nodes.every(el=>{
       const r=el.getBoundingClientRect()
       return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===el
@@ -78,6 +78,6 @@ try{
     assert.equal(await get('#total').innerText(),'Rp65.000')
     assert.deepEqual(errors,[])
     await page.close()
-    console.log(mobile?'Mobile':'Desktop','package rotation, correct detail, split, return, eight tap targets, photo and cart OK')
+    console.log(mobile?'Mobile':'Desktop','package rotation, correct detail, split, return, ten tap targets, photo and cart OK')
   }
 }finally{await browser.close();await server.close()}

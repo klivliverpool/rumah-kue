@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#fff3da">
-<meta name="description" content="Pilih delapan macam kue kering rumahan dari Sumbermanjing Kulon. Lihat isi toples, cek harga dan pesan langsung ke Rumah Kue.">
+<meta name="description" content="Pilih sepuluh macam kue kering rumahan dari Sumbermanjing Kulon. Lihat isi toples, cek harga dan pesan langsung ke Rumah Kue.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="id_ID">
 <meta property="og:site_name" content="Rumah Kue">
 <meta property="og:title" content="Rumah Kue · Kue kering Sumbermanjing Kulon">
-<meta property="og:description" content="Buka toples, pilih delapan rasa kue rumahan tanpa pengawet, lalu susun suguhan Lebaran sesuai anggaran.">
+<meta property="og:description" content="Buka toples, pilih sepuluh rasa kue rumahan tanpa pengawet, lalu susun suguhan Lebaran sesuai anggaran.">
 <meta property="og:image" content="/img/berbagi.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -57,7 +57,7 @@
  </div>
  <button id="open"><i data-icon="cube"></i>Buka toples</button>
  <div class="arrows">
-  <span id="sequence">01 / 08</span>
+  <span id="sequence">01 / 10</span>
   <div id="dots" aria-label="Ganti rasa"></div>
  </div>
 </section>
@@ -65,7 +65,7 @@
 </div>
 <section id="pilihan" class="picker" aria-label="Pilihan kue">
  <div class="wrap choose-heading">
-   <div><h2>Delapan <em>rasa.</em></h2></div>
+   <div><h2>Sepuluh <em>rasa.</em></h2></div>
    <span class="scroll-note"><i data-icon="gesture"></i> Geser untuk melihat semua</span>
  </div>
  <div id="products"></div>
@@ -137,7 +137,7 @@
     <article><img class="tray-photo" loading="lazy" src="/img/cerita-choconut.webp" alt="Choconut yang baru ditata di loyang Rumah Kue" width="475" height="633">
      <h2>Dari teman kerja <em>ke meja Lebaran.</em></h2>
      <p>Yang pertama mencicipi dan memesan adalah teman kerja dan orang-orang terdekat. Dari semua kue yang kami buat, nastar yang paling sering mereka minta.</p>
-     <p>Kini ada delapan rasa, semuanya kami buat tanpa bahan pengawet. Kalau ini pertama kalinya kamu mampir, coba buka satu toples. Siapa tahu ada yang cocok untuk disuguhkan di rumah.</p>
+     <p>Kini ada sepuluh rasa, semuanya kami buat tanpa bahan pengawet. Kalau ini pertama kalinya kamu mampir, coba buka satu toples. Siapa tahu ada yang cocok untuk disuguhkan di rumah.</p>
      <a class="textlink" href="#pilihan">Lihat pilihan kue</a>
     </article>
    </div>
@@ -152,7 +152,7 @@
  <details><summary>Berapa lama menunggu pesanan?</summary><p>Kami menerima pre-order. Kalau ada stok, tanyakan apakah kue bisa diterima hari ini. Sebagai gambaran, sisihkan 2–3 hari untuk pembuatan. Waktu ini masih perkiraan. Tuliskan tanggal yang kamu butuhkan di Pesanan supaya kami bisa mengecek jadwalnya.</p></details>
  <details><summary>Bisa diantar dan bayar dengan apa?</summary><p>Kami melayani pengantaran langsung di sekitar Desa Sumbermanjing Kulon. Tanyakan jangkauan dan ongkir sebelum membayar. Bisa tunai atau transfer sesuai kesepakatan.</p></details>
  <details><summary>Berapa lama kuenya bisa disimpan?</summary><p>Untuk suguhan Lebaran, pilih jadwal terima mendekati hari penyajian. Daya simpan berbeda menurut isian dan tanggal pembuatan. Tanyakan batas konsumsi pesananmu saat memesan.</p><p>Tutup toples rapat, simpan di tempat sejuk dan kering, jauh dari matahari. Ambil secukupnya dengan penjepit bersih dan kering.</p></details>
- <details><summary>Apakah kemasannya sama dengan di layar?</summary><p>Tampilan toples dan model kue adalah ilustrasi. Buka toples dan pilih “Foto dapur” untuk melihat hasil dari dapur kami. Setiap rasa dikemas dalam toples berkapasitas 750 ml.</p></details>
+ <details><summary>Apakah kemasannya sama dengan di layar?</summary><p>Tampilan toples dan model kue adalah ilustrasi. Lidah Kucing dan Kue Kacang dikemas dalam toples 500 ml. Delapan rasa lain, termasuk Kue Kacang Topping Mente, memakai toples 750 ml. Pilih “Foto dapur” jika tersedia untuk melihat kue asli.</p></details>
  </div>
 </section>
 <footer><div class="wrap"><a class="brand" href="#beranda"><img width="44" height="43" src="/img/logo.webp" alt="">Rumah Kue</a><span>Desa Sumbermanjing Kulon</span><a href="tel:+6285895706690">0858 9570 6690</a></div></footer>
@@ -188,8 +188,9 @@
   <div class="subtotal">Subtotal <strong id="total" aria-live="polite"></strong></div>
   <p>Belum termasuk ongkir. Konfirmasi stok, ukuran, dan waktu pengantaran lewat chat.</p>
   <details id="preferences">
-   <summary>Atur waktu &amp; pembayaran</summary>
+   <summary>Nama, waktu &amp; pembayaran</summary>
    <div class="extras">
+    <label>Nama pemesan (opsional)<input type="text" id="customer" autocomplete="given-name" maxlength="60" placeholder="Nama panggilan"></label>
     <label>Tanggal dibutuhkan <input type="date" id="when"></label>
     <fieldset><legend>Pembayaran</legend>
      <label><input type="radio" name="pay" value="Tunai">Tunai</label>

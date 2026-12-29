@@ -5,7 +5,7 @@ const total=(list:Product[])=>list.reduce((n,p)=>n+p.price,0)
 const read=(id:string)=>document.getElementById(id)!
 const btn=(id:string)=>read(id) as HTMLButtonElement
 const cheapest=Math.min(...products.map(p=>p.price))
-// Eight flavours give 255 possible non-empty subsets, with no repeated jars.
+// Ten flavours give 1,023 possible non-empty subsets, with no repeated jars.
 const combinations=Array.from({length:2**products.length-1},(_,i)=>{
   const items=products.filter((_,j)=>(i+1)&(1<<j))
   return {items,price:total(items)}
@@ -74,7 +74,7 @@ export function setupSelection(add:(list:Product[])=>boolean,inspect:(p:Product,
     items.forEach((p,index)=>{
       const row=document.createElement('li')
       const swaps=products.filter(q=>!items.includes(q)&&price-p.price+q.price<=cost)
-      row.innerHTML='<img width="38" height="38" alt="" loading="lazy"><span>'+p.name+'</span><b>'+rupiah(p.price)+'</b>'
+      row.innerHTML='<img width="38" height="38" alt="" loading="lazy"><span>'+p.name+'<small>'+p.ml+' ml</small></span><b>'+rupiah(p.price)+'</b>'
       const thumb=row.querySelector('img')!
       thumb.src=image('mini-'+p.id)
       if(swaps.length){
@@ -103,7 +103,7 @@ export function setupSelection(add:(list:Product[])=>boolean,inspect:(p:Product,
           const text=document.createElement('span')
           text.textContent=q.name
           const cost=document.createElement('small')
-          cost.textContent=rupiah(q.price)
+          cost.textContent=rupiah(q.price)+' · '+q.ml+' ml'
           text.append(cost)
           option.append(picture,text)
           option.onclick=()=>{

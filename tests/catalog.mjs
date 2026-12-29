@@ -1,0 +1,65 @@
+import {registerHooks} from 'node:module'
+import assert from 'node:assert/strict'
+import {MeshStandardMaterial} from 'three'
+import sharp from 'sharp'
+import {products,phone,size,rupiah,jarScale} from '../src/catalog.ts'
+
+// Resolve the same extensionless TypeScript imports as Vite.
+registerHooks({resolve(spec,context,next){
+  return next(spec.startsWith('./')&&!spec.endsWith('.ts')&&context.parentURL?.endsWith('.ts')?spec+'.ts':spec,context)
+}})
+const {biscuit}=await import('../src/biscuit.ts')
+const {fillJar}=await import('../src/stack.ts')
+const {toppings,crossSection}=await import('../src/crumbs.ts')
+assert.equal(new Set(products.map(p=>p.id)).size,10)
+assert.equal(products.reduce((n,p)=>n+p.price,0),625000)
+const id=name=>products.find(p=>p.id===name)
+assert.equal(id('kastengel').price,85000)
+assert.equal(id('chococips').price,50000)
+assert.equal(id('mente').name,'Kue Kacang Topping Mente')
+for(const p of products){
+  assert.equal(p.ml,['kacang','lidah'].includes(p.id)?500:750)
+  assert.equal(Math.round(jarScale(p)**3*750),p.ml)
+  const geometry=biscuit(p)
+  for(const mesh of [crossSection(geometry,p),toppings(p,-1,726),toppings(p,1,726),fillJar(p,new MeshStandardMaterial())]){
+    mesh.traverse(obj=>{
+      if(obj.isMesh)assert(obj.geometry.attributes.position.array.every(Number.isFinite))
+      if(obj.isInstancedMesh)assert(obj.instanceMatrix.array.every(Number.isFinite))
+    })
+  }
+  for(const prefix of ['cover-','thumb-','mini-','',...p.illustration?[]:['asli-']]){
+    const data=await sharp('public/img/'+prefix+p.id+'.webp').raw().toBuffer()
+    assert(data.length>0)
+  }
+}
+for(const small of [false,true]){
+  const shape=name=>biscuit(id(name),small).attributes.position
+  const dark=shape('choconut')
+  assert.deepEqual(dark.array,shape('thumbprint').array)
+  assert(dark.getY(0)<.3&&dark.getY(0)>0)
+  assert(Math.max(...Array.from({length:dark.count},(_,i)=>dark.getY(i)))>.39)
+}
+const controls={}
+globalThis.document={getElementById:key=>controls[key]??={
+  value:'',validity:{valid:true},querySelector(){return null},setAttribute(){},addEventListener(){},removeAttribute(k){delete this[k]}
+}}
+const {prepareOrder}=await import('../src/order.ts')
+const order=['Halo Bu, saya ingin memesan kue berikut.','',...products.map(p=>'• '+p.name+' ('+size(p)+') × 1 = '+rupiah(p.price)),'','Subtotal Rp625.000 di luar ongkir.']
+controls.customer.value='Uji'
+prepareOrder(order)
+const link=new URL(controls.wa.href)
+assert.equal(link.pathname,'/'+phone)
+const text=link.searchParams.get('text')
+assert(text.includes('Nama pemesan — Uji'))
+assert.match(text,/Kode pesanan — RK-\d{8}-[A-Z0-9]{7}/)
+assert.equal(text,controls.draft.value)
+controls.wa.onclick({})
+assert.equal(controls.wa.href,link.href)
+controls.customer.value=''
+prepareOrder(order)
+assert.notEqual(controls.wa.href,link.href)
+controls.when.validity.valid=false
+prepareOrder(order)
+assert(!controls.wa.href)
+if(process.argv.includes('--sample'))console.log(text)
+else console.log('PASS 10 products, 48 decoded assets, 3D meshes, Nutella centres and WhatsApp draft')

@@ -3,7 +3,7 @@ import {flightEnd} from './motion'
 import {lightJar,makeJar} from './jar'
 import {toppings,crossSection} from './crumbs'
 import * as T from 'three'
-import { image, type Product } from './catalog'
+import { image, jarScale, type Product } from './catalog'
 
 type Travel=(progress:number,unit:number)=>void
 export type Display={prepared:Promise<void>;move(host:HTMLElement,travel?:Travel):void;close(done:()=>void):void;turn(delta:number):void;dispose():void;toggle():void;zoom():void;flip():void;split():void;scale(ratio:number):void;spin(dir:number):void}
@@ -108,7 +108,7 @@ export function createStudio(host:HTMLElement,p:Product,reduced:boolean,
     jar.position.y=-.14-1.12*a-4*z+(fromPackage?.14*(1-ease(reveal/.25)):0)
     jar.rotation.y=jarAngle+.15*Math.sin(a*pi)+initialTurn*(fromPackage?1:1-a)
     jar.rotation.z=startRoll*(1-ease(reveal/.35))
-    jar.scale.setScalar(1.74-a*.84)
+    jar.scale.setScalar((1.74-a*.84)*jarScale(p))
     shadow.visible=fromPackage||reveal>0
     shadow.material.uniforms.strength.value=fromPackage?1-.65*Math.sin(pi*ease(reveal/.61)):ease((reveal-.14)/.47)
     // Keep the top and rolled lip inside the frustum throughout the twist.

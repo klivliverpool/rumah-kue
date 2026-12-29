@@ -17,3 +17,5 @@ dist/
 *.bundle
 /PUBLIKASI.cmd
 /private/
+*.xlsx
+*.csv

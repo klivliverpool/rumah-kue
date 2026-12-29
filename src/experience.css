@@ -83,8 +83,8 @@ figure{border-radius:3px}
 .kitchen{position:sticky;top:0;width:min(88%,1430px);margin:auto;height:100svh;display:grid;grid-template-columns:42% 53%;gap:5%;align-items:center}
 .kitchen .eyebrow{color:#763812}
 .workbench h2{font-size:clamp(44px,min(5.25vw,8.3svh),87px);margin:15px 0 5svh}
-#bake-choice{--cookie:min(6.3vw,10svh,108px);width:min(100%,570px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:clamp(14px,3.5svh,42px);margin-left:-4%}
-#bake-choice button{font:500 clamp(12px,1.02vw,16px)/1.35 Montserrat,Arial,sans-serif;display:flex;flex-direction:column;align-items:center;text-wrap:balance;gap:11px;min-height:44px;position:relative;border-radius:20px}
+#bake-choice{--cookie:min(6.3vw,10svh,108px);width:min(100%,570px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));row-gap:clamp(14px,3.5svh,42px);margin-left:-4%}
+#bake-choice button{overflow-wrap:anywhere;min-width:0;font:500 clamp(12px,1.02vw,16px)/1.35 Montserrat,Arial,sans-serif;display:flex;flex-direction:column;align-items:center;text-wrap:balance;gap:11px;min-height:44px;position:relative;border-radius:20px}
 #bake-choice button[aria-pressed=true]{-webkit-text-stroke:.52px}
 #bake-choice span{display:grid;place-items:center;width:var(--cookie);aspect-ratio:1;position:relative;isolation:isolate}
 #bake-choice span:before{content:'';position:absolute;inset:-4%;background:radial-gradient(circle,#f6d7a8 30%,#ecd2a5 55%,#fffaf1 58%,#fff4d9 66%,#b58256 67%,#fff8e3 69%);border-radius:50%;box-shadow:0 3px 1px #bd8e58,0 10px 12px -5px #6e2e0e62;scale:.55;opacity:0;transition:scale .55s var(--spring),opacity .27s;z-index:-1}

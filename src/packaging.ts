@@ -10,7 +10,9 @@ const paper:Record<string,[string,string]>={
   kacang:['#313419','#56582c'],
   lidah:['#613411','#97591f'],
   choconut:['#26151a','#48242a'],
-  thumbprint:['#531628','#842e42']
+  thumbprint:['#531628','#842e42'],
+  kastengel:['#48240d','#92511a'],
+  chococips:['#231c26','#543744']
 }
 
 export function wrapping(p:Product,ready:()=>void,compact=false){

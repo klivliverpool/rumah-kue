@@ -18,7 +18,7 @@ const stories:Record<string,[string,string][]>={
     ['Berselimut gula palem','Butiran gula menempel di seluruh permukaan sebelum masuk oven.'],
     ['Panggang hingga harum','Panas membuat lapisan gula berubah kecokelatan dan beraroma karamel.']],
   mente:[
-    ['Adonan cokelat','Adonan berwarna cokelat diratakan.'],
+    ['Adonan kacang','Kacang halus dicampurkan ke adonan lalu diratakan.'],
     ['Dicetak bundar','Potongan bundar dipindahkan ke loyang.'],
     ['Sentuhan mente','Sepotong mente menempel pada bagian atas setiap kue.'],
     ['Satu kali panggang','Kue dan mente dipanggang bersama hingga aromanya keluar.']],
@@ -37,6 +37,16 @@ const stories:Record<string,[string,string][]>={
     ['Kacang cincang','Bulatan bergulir di atas kacang sehingga potongannya menempel.'],
     ['Cekungan kecil','Bagian tengah ditekan dan bentuknya mengeras saat dipanggang.'],
     ['Titik cokelat','Nutella mengisi cekungan di antara potongan kacang.']],
+  kastengel:[
+    ['Adonan keju','Keju parut dicampur ke dalam adonan.'],
+    ['Potongan memanjang','Adonan diratakan lalu dipotong menjadi batang kecil.'],
+    ['Taburan keju','Setelah dioles, permukaannya ditaburi keju parut.'],
+    ['Ujung keemasan','Taburan keju menjadi renyah dan kecokelatan di oven.']],
+  chococips:[
+    ['Adonan kukis','Adonan lembut disiapkan untuk butiran cokelat.'],
+    ['Butiran cokelat','Cokelat tersebar di antara remah adonan.'],
+    ['Keping kecil','Setiap bagian dipipihkan dan diberi jarak di loyang.'],
+    ['Tepi renyah','Keping kukis dipanggang sampai tepinya berwarna keemasan.']],
   thumbprint:[
     ['Bulatan kecil','Adonan dibulatkan hingga permukaannya rata.'],
     ['Jejak ibu jari','Tekanan di tengah membentuk lekuk khas thumbprint.'],
@@ -64,7 +74,7 @@ const options=products.map((p,i)=>{
     sync()
   }
   button.onkeydown=e=>{
-    const direction:Record<string,number>={ArrowLeft:-1,ArrowRight:1,ArrowUp:-4,ArrowDown:4}
+    const direction:Record<string,number>={ArrowLeft:-1,ArrowRight:1,ArrowUp:-5,ArrowDown:5}
     if(!(e.key in direction))return
     e.preventDefault()
     options[(i+direction[e.key]+products.length)%products.length].focus({preventScroll:true})

@@ -2,6 +2,7 @@ import {defineConfig} from 'vite'
 
 // Set SITE_ORIGIN at publish time. Local previews share portable root-relative paths.
 export default defineConfig({
+  server:{fs:{deny:['.env','.env.*','*.{crt,pem,key}','**/.git/**','**/private/**','**/*.xlsx']}},
   plugins:[{
     name:'social-preview-origin',
     transformIndexHtml(html){

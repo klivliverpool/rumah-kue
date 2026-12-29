@@ -8,7 +8,7 @@
 
 Landing page katalog dan pre-order untuk usaha kue rumahan di Desa Sumbermanjing Kulon. Sejak 2022 pembelinya banyak berasal dari teman kerja dan orang terdekat. Dua pertanyaan utama calon pelanggan menyangkut harga dan kualitas.
 
-Situs menampilkan delapan harga di katalog. Pengunjung bisa melihat foto dapur, membuka ilustrasi toples 3D, memilih satu dari lima kue, memutar, membalik, mencubit untuk zoom dan membelah kue, membaca cara membuat secara umum, lalu menyusun draf pesanan WhatsApp. Setiap pilihan memiliki URL sendiri, misalnya `/?kue=salju`. Tautan lokal hanya berfungsi pada komputer yang menjalankan server. Pengiriman pesan tetap dilakukan oleh pembeli.
+Situs menampilkan sepuluh harga di katalog. Pengunjung bisa melihat foto dapur, membuka ilustrasi toples 3D, memilih satu dari lima kue, memutar, membalik, mencubit untuk zoom dan membelah kue, membaca cara membuat secara umum, lalu menyusun draf pesanan WhatsApp. Setiap pilihan memiliki URL sendiri, misalnya `/?kue=salju`. Tautan lokal hanya berfungsi pada komputer yang menjalankan server. Pengiriman pesan tetap dilakukan oleh pembeli.
 
 [Proses dan bukti penggunaan AI](AI_PROCESS.md) · [Asal aset](ASSETS.md) · [Data dari pemilik](PRODUCT.md) · [Pemeriksaan rilis](RELEASE.md)
 
@@ -20,7 +20,9 @@ Seret satu toples untuk memutarnya. Ketuk toples untuk membuka tampilan detail r
 
 Di `/#paket`, pengunjung bisa memilih Rp100.000, Rp150.000, Rp200.000 atau mengetik anggaran sendiri. Contoh awal memasangkan Nastar Rp75.000 dengan Putri Salju Rp65.000. Sisa Rp10.000 dihitung sebelum ongkir. Pengunjung bisa mengganti satu rasa atau melihat kombinasi lain. Paket menambah satu toples per rasa ke pesanan. Jumlah per rasa bisa diubah lagi di keranjang.
 
-Pembeli dapat mengisi tanggal, metode pembayaran, permintaan penyerahan dan catatan. Tanggal lampau ditolak mengikuti WIB. Permintaan tetap perlu dikonfirmasi pemilik lewat WhatsApp. Toko belum memiliki data stok langsung.
+Pembeli dapat mengisi nama opsional, tanggal, metode pembayaran, permintaan penyerahan dan catatan. Tanggal lampau ditolak mengikuti WIB. Permintaan tetap perlu dikonfirmasi pemilik lewat WhatsApp. Toko belum memiliki data stok langsung.
+
+Setiap draf berisi kode pesanan untuk dicocokkan dengan pesan yang diterima. Pemilik dapat menempelkan pesan WhatsApp ke lembar rekap pribadi. Nomor pelanggan dan status diisi pemilik. Situs tidak mengirim data ke spreadsheet dan tidak menganggap pembukaan WhatsApp sebagai transaksi. Berkas rekap disimpan di luar repositori publik.
 
 ## Pengembangan lokal
 
@@ -36,7 +38,7 @@ Pembeli dapat mengisi tanggal, metode pembayaran, permintaan penyerahan dan cata
 
 ## Mengubah konten
 
-- `src/catalog.ts` menyimpan urutan, ID, harga per toples, kapasitas, informasi rasa, dan proses umum. Semua toples berkapasitas 750 ml. Harga Cokelat Mente Rp65.000 mengikuti koreksi terbaru dari tim.
+- `src/catalog.ts` menyimpan urutan, ID, harga per toples, kapasitas, informasi rasa, dan proses umum. Lidah Kucing dan Kue Kacang memakai toples 500 ml. Delapan produk lainnya memakai 750 ml, termasuk Kue Kacang Topping Mente Rp65.000, Kastengel Rp85.000 dan Chococips Cookies Rp50.000.
 - `index.html` menyimpan FAQ, teks usaha, tautan kontak, dan konten awal Nastar. Rencana PO 2–3 hari merupakan perkiraan. Umur simpan spesifik belum diuji dan perlu mengikuti informasi dapur. Tidak ada tanggal kedaluwarsa rekaan.
 - `src/main.ts` mengatur katalog, pratinjau, tautan per kue, keranjang lokal dan draf. Keranjang menyimpan ID dan jumlah di perangkat. Nomor tujuan mengikuti informasi pemilik.
 - `src/package-selection.ts` memilih kombinasi rasa, `src/arrangement.ts` mengatur adegan paket dengan model dari `src/jar.ts`, dan `src/order.ts` menyiapkan rincian pesanan.
@@ -57,7 +59,7 @@ Codex membantu menerjemahkan masalah pemilik menjadi alur, menyusun teks, membua
 
 **Perpindahan rasa.** Seret latar untuk menggeser kedua toples dan memadukan warna latar. Lepaskan untuk melanjutkan gerakan. Tarikan pendek yang dilepas pelan mengembalikan pilihan semula. [Uji geser](tests/gesture.mjs) membandingkan posisi dan rotasi kedua toples pada batas perpindahan animasi.
 
-**Kontrol.** Geser latar atau ketuk titik untuk memilih. Seret bagian tengah toples untuk memutar. Tekan toples, lalu ketuk salah satu kue. Geser untuk memutar, cubit atau gunakan roda mouse untuk zoom, lalu ketuk lagi untuk membelah atau menyatukan. Alternatif keyboard mencakup Tab, Enter, panah kiri dan kanan, tombol + dan −, serta Escape. Gulir di area model untuk keluar saat toples terbuka atau perkecil kue untuk kembali ke tampilan toples. Di Dapur, tekan salah satu dari delapan gambar kue atau gunakan tombol panah lalu Enter. Gulir untuk mengikuti prosesnya atau tekan nomor tahap untuk berpindah langsung.
+**Kontrol.** Geser latar atau ketuk titik untuk memilih. Seret bagian tengah toples untuk memutar. Tekan toples, lalu ketuk salah satu kue. Geser untuk memutar, cubit atau gunakan roda mouse untuk zoom, lalu ketuk lagi untuk membelah atau menyatukan. Alternatif keyboard mencakup Tab, Enter, panah kiri dan kanan, tombol + dan −, serta Escape. Gulir di area model untuk keluar saat toples terbuka atau perkecil kue untuk kembali ke tampilan toples. Di Dapur, tekan salah satu dari sepuluh gambar kue atau gunakan tombol panah lalu Enter. Gulir untuk mengikuti prosesnya atau tekan nomor tahap untuk berpindah langsung.
 
 **Hasil uji versi sebelum revisi gestur dan paket.** Build dan tes otomatis lulus. Uji Chromium mencakup lebar 320–1920 px, delapan pilihan, foto, tap, buka-tutup berulang, klik objek, zoom, belah, balik, rotasi, pemulihan keranjang dan perhitungan draf. Contoh dua Nastar dan satu Kue Kacang berjumlah Rp200.000 di luar ongkir. Axe tidak melaporkan pelanggaran pada tampilan yang diuji. Simulasi tanpa WebGL berpindah ke foto dan berhasil membuat draf. Pengujian perangkat fisik, Safari dan pembeli nyata belum dilakukan.
 
@@ -74,7 +76,7 @@ Vite memberi peringatan ukuran modul grafis bersama sekitar 503 kB sebelum kompr
 
 ## Referensi visual proses dapur
 
-Visual di situs bersifat ilustratif. Empat tahap per produk merangkum teknik umum tanpa menyertakan resep, takaran atau detail produksi khusus pemilik. Bentuk akhir mengikuti foto produk. Rujukan tim untuk memeriksa urutan proses mencakup [Nastar](https://food.detik.com/kue/d-7806176/resep-nastar-bulat-anti-retak-lumer-dan-lembut), [Putri Salju](https://food.detik.com/kue/d-4828851/resep-kue-kue-putri-salju), [Palm Cheese](https://www.fimela.com/food/read/4542077/resep-palm-cheese-cookies-lumer), [Cokelat Mente](https://cookpad.com/id/resep/24646243), [Kue Kacang](https://www.detik.com/sumut/kuliner/d-7686936/8-resep-kue-natal-kering-sederhana-dan-terbaru-wajib-dicoba), [Lidah Kucing](https://rosebrand.co.id/artikel/download/135), [Choconut](https://cookpad.com/id/resep/16216953) dan [Thumbprint Nutella](https://www.amalinaghaisani.com/2020/05/nutella-thumbrint-cookies.html).
+Visual di situs bersifat ilustratif. Empat tahap per produk merangkum teknik umum tanpa menyertakan resep, takaran atau detail produksi khusus pemilik. Kastengel dan Chococips Cookies masih berupa ilustrasi sambil menunggu foto pemilik. Rujukan tim untuk memeriksa urutan proses mencakup [Nastar](https://food.detik.com/kue/d-7806176/resep-nastar-bulat-anti-retak-lumer-dan-lembut), [Putri Salju](https://food.detik.com/kue/d-4828851/resep-kue-kue-putri-salju), [Palm Cheese](https://www.fimela.com/food/read/4542077/resep-palm-cheese-cookies-lumer), [Kue Kacang](https://www.detik.com/sumut/kuliner/d-7686936/8-resep-kue-natal-kering-sederhana-dan-terbaru-wajib-dicoba), [Lidah Kucing](https://rosebrand.co.id/artikel/download/135), [Choconut](https://cookpad.com/id/resep/16216953) dan [Thumbprint Nutella](https://www.amalinaghaisani.com/2020/05/nutella-thumbrint-cookies.html).
 
 ## Sumber teknis
 

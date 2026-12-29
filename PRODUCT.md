@@ -8,7 +8,7 @@ Pengunjung yang belum mengenal usaha bisa memeriksa harga per toples dan memband
 
 ## Data dan batas representasi
 
-- Semua kemasan 750 ml. Cokelat Mente Rp65.000 sesuai koreksi tim terbaru. Tujuh harga lain mengikuti foto pemilik. “Nastar” merupakan nama varian pada logo contoh.
+- Lidah Kucing Rp45.000 dan Kue Kacang Rp50.000 memakai kemasan 500 ml. Delapan varian lain memakai 750 ml, termasuk Kue Kacang Topping Mente Rp65.000, Kastengel Rp85.000 dan Chococips Cookies Rp50.000. Nutella Choconut berbentuk pipih dengan Nutella di tengah.
 - Pemilik menyampaikan semua kue tanpa pengawet, Nastar paling laris, menggunakan sistem pre-order dan menerima tunai atau transfer. Jangkauan pengantaran masih lokal.
 - Dua sampai tiga hari adalah perkiraan. Pengambilan sendiri berupa pertanyaan untuk pemilik. Belum ada hasil pengujian masa simpan. Ketersediaan bukan data langsung.
 - Proses di Dapur memperlihatkan teknik umum. Jangan mengubahnya menjadi klaim praktik dapur sebenarnya tanpa persetujuan pemilik. Pertahankan pemisahan foto pemilik dan ilustrasi AI.

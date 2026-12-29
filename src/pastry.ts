@@ -128,11 +128,11 @@ const pastryFragment=`
 
 
 export function makePastry(p:Product,redraw:()=>void){
-  const tile=tileOrder.indexOf(p.id)
+  const tile=tileOrder.indexOf(p.illustration||p.id==='mente'?'kacang':p.id)
   const material=new T.ShaderMaterial({
     vertexColors:true,vertexShader:pastryVertex,fragmentShader:pastryFragment,
-    uniforms:{bakedAmount:{value:1},doughColor:{value:new T.Color(['choconut','mente'].includes(p.id)?0x623220:0xffda93)},
-      sideCut:{value:0},tile:{value:new T.Vector2(tile%4,1-Math.floor(tile/4))},glaze:{value:p.id==='nastar'?1:0},powder:{value:p.id==='salju'?1:0},
+    uniforms:{bakedAmount:{value:1},doughColor:{value:new T.Color(p.id==='choconut'?0x623220:0xffda93)},
+      sideCut:{value:0},tile:{value:new T.Vector2(tile%4,1-Math.floor(tile/4))},glaze:{value:p.id==='nastar'?1:p.id==='kastengel'?.65:0},powder:{value:p.id==='salju'?1:0},
       crumb:{value:null},hasCrumb:{value:0},gloss:{value:p.id==='nastar'?.076:.026}}
   })
   let live=true

@@ -60,7 +60,7 @@
 #preferences{margin-top:10px}
 #preferences summary{font-size:15px;padding-block:12px}
 .extras{display:grid;gap:14px;font-size:14px;padding:0 2px 15px}
-.extras input[type=date],.extras textarea{display:block;min-height:44px;margin-top:5px;width:100%;min-width:0;padding:9px 12px;background:#fffcf5;border:1px solid #976949;border-radius:12px;color:var(--ink);font:16px Montserrat,Arial,sans-serif;resize:vertical}
+.extras input[type=date],.extras input[type=text],.extras textarea{display:block;min-height:44px;margin-top:5px;width:100%;min-width:0;padding:9px 12px;background:#fffcf5;border:1px solid #976949;border-radius:12px;color:var(--ink);font:16px Montserrat,Arial,sans-serif;resize:vertical}
 .extras fieldset{margin:0;padding:0;border:0;display:flex;gap:6px 18px;flex-wrap:wrap;min-width:0}
 .extras legend{font-weight:bold;margin-bottom:4px}
 .extras fieldset label{display:flex;align-items:center;gap:7px;cursor:pointer;min-height:40px}
@@ -134,6 +134,9 @@
 .mix-count button{width:42px;height:42px;display:grid;place-items:center;font:23px Arial,sans-serif;background:#ffebc619;border-radius:50%}
 #jar-count{min-width:19px;text-align:center}
 #mix-list{list-style:none;margin:0;padding:0}
+#mix-list li>span small{display:block;text-align:left;margin-top:2px;font:12px/1.45 Montserrat,Arial,sans-serif;letter-spacing:0;color:#ffe1a7}
+#mix-list li>span{padding-block:6px}
+#mix-list .substitutes span,#mix-list li>span,#viewer h2{overflow-wrap:anywhere}
 #mix-list li{display:grid;align-items:center;grid-template-columns:38px 1fr auto 52px;gap:0 12px;min-height:54px}
 #mix-list span{font:clamp(20px,1.67vw,29px)/1.1 var(--serif);letter-spacing:-.025em}
 #mix-list b{font-size:15px;font-weight:500}
@@ -232,6 +235,7 @@ figure img{display:block}
  box-shadow:0 2px 3px #59231025,0 18px 34px -12px #59231050;
  transition:rotate .52s var(--spring),scale .56s var(--spring)
 }
+#actual.illustrated #real{object-fit:contain;padding:4%}
 #actual .print-window{display:block;width:100%;height:100%;overflow:hidden}
 #real{display:block;transition:transform .59s cubic-bezier(.22,.78,.22,1)}
 .print:before,.print:after,.tape,.print-seal{position:absolute;pointer-events:none;transition:opacity .25s,translate .6s var(--spring)}
@@ -325,7 +329,20 @@ figure img{display:block}
  #dots button{height:36px}
 }
 
-/* Replacement flavours use the same photographed textures as the kitchen selector. */
+/* Match the static preview to the physical scale during the WebGL hand-off. */
+.scene img[data-ml="500"]{scale:.87358}
+.choice img{scale:var(--volume,1)}
+.buy h1.long-name{font-size:clamp(28px,3vw,50px);text-wrap:balance}
+@media(max-width:800px){
+  .buy h1.long-name{font-size:clamp(19px,4.6vw,30px)}
+  #bake-choice button{font-size:clamp(10px,2.54vw,13px)}
+  #bake-choice{--cookie:min(13.5vw,6.5svh)}
+}
+@media(max-width:375px){
+  #dots button{width:clamp(24px,7.6vw,28px)}
+  #mix-list .substitutes button{flex-wrap:wrap}
+}
+
 #mix-list .substitutes:not([hidden]){
  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr));
  gap:6px;padding:8px;margin:6px 0 14px;border-radius:18px

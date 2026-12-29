@@ -2,7 +2,7 @@ import * as T from 'three'
 import {layout} from './motion'
 import {makeJar,lightJar} from './jar'
 import {clamp,ease,pi} from './biscuit'
-import type {Product} from './catalog'
+import {jarScale,type Product} from './catalog'
 
 export type JarLoan={
   renderer:T.WebGLRenderer
@@ -113,9 +113,9 @@ export function arrange(host:HTMLElement,failed:()=>void,inspect:(p:Product,sour
       }
       button.dataset.angle=String(jar.rotation.y)
       moving ||= control.angle!==control.target
-      jar.scale.setScalar(1-a+.036*bounce)
+      jar.scale.setScalar((1-a+.036*bounce)*jarScale(p))
       jar.visible=t>0
-      button.dataset.scale=String(jar.scale.x)
+      button.dataset.scale=String(1-a+.036*bounce)
       moving ||= t<1
     })
     renderer.render(scene,camera) // on demand

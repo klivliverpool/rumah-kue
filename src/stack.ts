@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {biscuit,pi} from './biscuit'
+import {accents,biscuit,pi} from './biscuit'
 import type {Product} from './catalog'
 
 // Fit pieces inside the clear wall (inner radius 1.22). The rings are staggered
@@ -11,7 +11,8 @@ export function fillJar(p:Product,material:T.ShaderMaterial,compact=false){
   const jitter=()=>random()-.5
   const upright=p.id==='lidah',nut=p.id==='choconut',thumb=p.id==='thumbprint'
   const withNut=p.id==='mente'||p.id==='kacang'
-  const layers=upright?1:withNut?9:thumb?6:p.id==='salju'?8:4
+  const extras=accents(p)
+  const layers=upright?1:withNut||extras.length?9:thumb||nut?6:p.id==='salju'?8:4
   const rings=upright?[[39,.91],[17,.39]]:[[9,.906],[3,.347]]
   const count=layers*rings.reduce((n,[number])=>n+number,0)
   const dough=new T.InstancedMesh(biscuit(p,true),material,count)
@@ -20,8 +21,8 @@ export function fillJar(p:Product,material:T.ShaderMaterial,compact=false){
   // Separate lightweight batches for raised chocolate centres and chopped nuts.
   const chocolate=nut||thumb?new T.InstancedMesh(new T.SphereGeometry(1,12,7),
     new T.MeshStandardMaterial({color:0x572411,roughness:.35}),count):null
-  const nutsPerCookie=nut?(compact?42:76):withNut?4:0
-  const nuts=nutsPerCookie?new T.InstancedMesh(new T.IcosahedronGeometry(1,0),
+  const nutsPerCookie=nut?(compact?24:40):withNut?4:extras.length
+  const nuts=nutsPerCookie?new T.InstancedMesh(extras.length&&p.id==='kastengel'?new T.BoxGeometry(2,2,2):new T.IcosahedronGeometry(1,0),
     new T.MeshStandardMaterial({roughness:.86}),count*nutsPerCookie):null
   if(chocolate)root.add(chocolate)
   if(nuts)root.add(nuts)
@@ -49,21 +50,28 @@ export function fillJar(p:Product,material:T.ShaderMaterial,compact=false){
         piece.updateMatrix()
         dough.setMatrixAt(n,piece.matrix)
         if(chocolate){
-          bits.position.set(0,nut?.68:.36,0)
-          bits.scale.set(nut?.41:.46,nut?.21:.14,nut?.41:.46)
+          bits.position.set(0,.36,0)
+          bits.scale.set(.46,.14,.46)
           bits.rotation.set(0,0,0)
           bits.updateMatrix()
           chocolate.setMatrixAt(n,transform.multiplyMatrices(piece.matrix,bits.matrix))
         }
         if(nuts){
           for(let h=0;h<nutsPerCookie;h++){
-            if(nut){
+            if(extras.length){
+              const {x,y,z,w,h:height,d,angle}=extras[h]
+              bits.position.set(x,y,z);bits.scale.set(w,height,d);bits.rotation.set(0,angle,0)
+            }else if(nut){
               const theta=h*2.39996+.48*jitter()
-              const v=.88-1.65*(h+.5)/nutsPerCookie,rad=Math.sqrt(1-v*v)
-              bits.position.set(Math.sin(theta)*rad*.97,v*.75,Math.cos(theta)*rad*.97)
-              const scale=.124+.097*jitter()
+              const v=.78-1.1*(h+.5)/nutsPerCookie,rad=Math.sqrt(1-v*v)
+              bits.position.set(Math.sin(theta)*rad*.97,Math.sign(v)*Math.abs(v)**.46*.45,Math.cos(theta)*rad*.97)
+              const scale=.091+.062*jitter()
               bits.scale.set(scale*(1.21+.47*jitter()),scale*(.98+.43*jitter()),scale*.89)
               bits.rotation.set(random()*pi,random()*pi,random()*pi)
+            }else if(p.id==='kacang'){
+              bits.position.set(h%2?.15:-.15,.29,h<2?.09:-.09)
+              bits.rotation.set(0,0,0)
+              bits.scale.set(.129,.085,.162)
             }else{
               const theta=h*.79-.6
               bits.position.set(.32*Math.sin(theta),.289,.35*Math.cos(theta)-.14)
@@ -72,7 +80,7 @@ export function fillJar(p:Product,material:T.ShaderMaterial,compact=false){
             }
             bits.updateMatrix()
             nuts.setMatrixAt(crumb,transform.multiplyMatrices(piece.matrix,bits.matrix))
-            nuts.setColorAt(crumb++,toasted.setHex(withNut?0xffe1af:0xf6bc6d).multiplyScalar(.83+jitter()*.54))
+            nuts.setColorAt(crumb++,toasted.setHex(p.id==='chococips'?0x45190c:withNut?0xffe1af:0xf6bc6d).multiplyScalar(.83+jitter()*.54))
           }
         }
         n++

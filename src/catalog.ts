@@ -1,5 +1,6 @@
 export type Product = {
   id: string
+  illustration?: boolean
   name: string
   price: number
   ml: number
@@ -18,23 +19,31 @@ export const products: Product[] = [
   {id:'palm',name:'Palm Cheese',price:60000,ml:750,tint:'#ffd1ab',color:'#c66d2a',
    description:'Gurih keju berpadu dengan manisnya gula palem. Lapisan luarnya berbutir halus dan renyah.',
    method:'Adonan keju dibulatkan lalu digulingkan dalam gula palem. Saat dipanggang, bagian luarnya berubah kecokelatan.'},
-  {id:'mente',name:'Cokelat Mente',price:65000,ml:750,tint:'#eab89a',color:'#69381e',
-   description:'Kue cokelat dengan sepotong kacang mente di atasnya. Ada rasa gurih di setiap gigitan.',
-   method:'Adonan cokelat dibentuk pipih, diberi potongan mente di tengah, lalu dipanggang bersama.'},
-  {id:'kacang',name:'Kue Kacang',price:50000,ml:750,tint:'#f6ce8e',color:'#db892f',
+  {id:'mente',name:'Kue Kacang Topping Mente',price:65000,ml:750,tint:'#eab89a',color:'#b46a31',
+   description:'Kue kacang dengan potongan mente di atasnya. Remahnya lembut, dengan gigitan renyah dari mente panggang.',
+   method:'Adonan kacang dibentuk pipih, diberi potongan mente di tengah, lalu dipanggang bersama.'},
+  {id:'kacang',name:'Kue Kacang',price:50000,ml:500,tint:'#f6ce8e',color:'#db892f',
    description:'Wangi kacang panggang, bagian atas mengilap, dan remah yang lumer. Pas untuk teman teh sore.',
    method:'Kacang halus dicampur dalam adonan, kemudian dicetak, diberi olesan dan kacang di atasnya sebelum dipanggang.'},
-  {id:'lidah',name:'Lidah Kucing',price:45000,ml:750,tint:'#fff2c4',color:'#ebb05d',
+  {id:'lidah',name:'Lidah Kucing',price:45000,ml:500,tint:'#fff2c4',color:'#ebb05d',
    description:'Tipis, ringan, dan renyah sampai ke pinggirnya. Kue klasik yang enak dicelup sebentar ke teh hangat.',
    method:'Adonan disemprotkan memanjang di loyang. Panas oven meratakan adonan hingga tipis dengan pinggiran keemasan.'},
   {id:'choconut',name:'Nutella Choconut',price:65000,ml:750,tint:'#e2b399',color:'#542709',
-   description:'Cokelat dan Nutella bertemu potongan kacang renyah dalam satu bulatan kecil.',
-   method:'Kue dibentuk bulat dan dipanggang. Lapisan cokelat dan taburan kacang memberi permukaan yang bertekstur.'},
+   description:'Kue cokelat pipih dengan tepi bertabur kacang cincang dan Nutella lembut di tengah.',
+   method:'Adonan cokelat dibalut kacang, dipipihkan dan ditekan di tengah. Setelah dipanggang, cekungannya diisi Nutella.'},
   {id:'thumbprint',name:'Thumbprint Nutella',price:65000,ml:750,tint:'#f6d4aa',color:'#e1a350',
    description:'Kue berpinggir renyah dengan Nutella di tengah. Cokelatnya lembut di antara remah keemasan.',
-   method:'Adonan dibulatkan, bagian tengahnya ditekan hingga cekung. Cekungan ini menjadi tempat Nutella pada kue panggang.'}
+   method:'Adonan dibulatkan, bagian tengahnya ditekan hingga cekung. Cekungan ini menjadi tempat Nutella pada kue panggang.'},
+  {id:'kastengel',name:'Kastengel',price:85000,ml:750,illustration:true,tint:'#ffe5af',color:'#eca345',
+   description:'Batang kue keju dengan taburan keju panggang. Gurih, renyah, dan pas untuk menyelingi kue manis.',
+   method:'Adonan keju diratakan, dipotong memanjang, lalu dioles dan diberi parutan keju sebelum dipanggang.'},
+  {id:'chococips',name:'Chococips Cookies',price:50000,ml:750,illustration:true,tint:'#f7cfac',color:'#bd7638',
+   description:'Keping kue keemasan dengan butiran cokelat di sela remahnya. Teman segelas susu atau teh hangat.',
+   method:'Butiran cokelat dicampurkan ke adonan. Setiap bagian dipipihkan dan dipanggang hingga tepinya keemasan.'}
 ]
 export const rupiah = (value:number) => 'Rp'+value.toLocaleString('id-ID')
+// Preserve the jar proportions while scaling the illustrated volume.
+export const jarScale = (p:Product) => Math.cbrt(p.ml/750)
 export const size = (p:Product) => p.ml+' ml'
 export const phone = '6285895706690'
 export const image = (id:string) => '/img/'+id+'.webp'

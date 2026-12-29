@@ -66,7 +66,7 @@ export function createOven(host:HTMLElement,p:Product,
   let bottom=0
   function draw(t:number){
     const shape=lidah?ease(t/.48):ease((t-.19)/.33)
-    const heat=ease((t-(['palm','mente','kacang'].includes(p.id)?.65:.48))/.24)
+    const heat=ease((t-(['palm','mente','kacang','kastengel','chococips'].includes(p.id)?.65:.48))/.24)
     const support=moveTools(t)
     const finish=ease((t-.74)/.175)
     const flatten=nastar?ease(t/.16):1

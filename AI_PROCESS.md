@@ -66,3 +66,7 @@ Foto produk yang dapat dibuka melalui Foto dapur berasal dari pemilik. Kemasan 3
 ## Hal yang belum bisa dibuktikan dengan simulasi
 
 Waktu produksi masih perkiraan. Tanggal, metode pembayaran, cara penerimaan, ongkir serta ketersediaan perlu disetujui pemilik. Emulasi perangkat tidak menggantikan pengujian dengan pembeli nyata, Safari dan HP fisik. Tidak ada klaim penjualan, testimoni pelanggan atau skor juri yang dibuat oleh asisten.
+
+## Revisi pemilik · 29 Desember 2026
+
+Pemilik mengoreksi kapasitas dua toples, nama kue kacang dengan topping mente dan bentuk Nutella Choconut. Kastengel dan Chococips Cookies memakai ilustrasi prosedural sementara. Model dan gambar pratinjau menggunakan geometri yang sama. Draf WhatsApp menyertakan kode untuk membantu rekap pesan yang sudah diterima. Berkas rekap tetap terpisah dari situs dan GitHub.

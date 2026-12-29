@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {accents} from './biscuit'
 import type {Product} from './catalog'
 
 // Build geometry once, then share the buffers across the floating biscuits.
@@ -9,7 +10,7 @@ export function toppings(p:Product,side:number,seed:number){
   const nut=p.id==='choconut'
   const sugar=p.id==='salju'
   const palm=p.id==='palm'
-  const count=nut?175:sugar?590:palm?475:p.id==='thumbprint'?240:0
+  const count=nut?249:sugar?590:palm?475:p.id==='thumbprint'?240:0
   const bits=new T.DodecahedronGeometry(1,0)
   const verts=bits.getAttribute('position')
   for(let i=0;i<verts.count;i++){
@@ -40,8 +41,8 @@ export function toppings(p:Product,side:number,seed:number){
     if(x*side<(nut?.103:p.id==='thumbprint'?.053:.018))continue
     let X=x,Y=y,Z=z
     if(nut){
-      if(y>.89)continue
-      Y*=.78
+      if(y<-.36||r<.59)continue
+      Y=Math.sign(y)*Math.pow(Math.abs(y),.46)*.46
     }else if(sugar){
       const bend=x*1.39
       X=(.94-z*.29)*Math.sin(bend)
@@ -56,7 +57,7 @@ export function toppings(p:Product,side:number,seed:number){
       if(r<.53&&y>0)continue
       Y=Math.sign(y)*Math.pow(Math.abs(y),.46)*(p.id==='thumbprint'?.46:.29)
     }
-    const scale=(nut?.126:sugar?.017:palm?.033:p.id==='thumbprint'?.064:.018)*(.45+.68*rand())
+    const scale=(nut?.092:sugar?.017:palm?.033:p.id==='thumbprint'?.064:.018)*(.45+.68*rand())
     const inset=nut?.969:palm||sugar||p.id==='thumbprint'?.995:.997
     matrix.position.set(X*inset,Y*inset,Z*inset)
     matrix.rotation.set(rand()*6,rand()*6,rand()*6)
@@ -68,7 +69,27 @@ export function toppings(p:Product,side:number,seed:number){
   }
   specs.count=drawn
   root.add(specs)
-  if(p.id==='mente'||p.id==='kacang'){
+  const extras=accents(p).filter(v=>v.x*side>0)
+  if(extras.length){
+    const cheese=p.id==='kastengel'
+    const shape=cheese?new T.BoxGeometry(2,2,2):new T.CylinderGeometry(.28,1.1,1.7,12)
+    const topping=new T.InstancedMesh(shape,new T.MeshStandardMaterial({roughness:cheese?.73:.43}),extras.length)
+    extras.forEach(({x,y,z,w,h,d,angle},i)=>{
+      matrix.position.set(x,y,z);matrix.rotation.set(.09*Math.cos(i),angle,.12*Math.sin(i))
+      matrix.scale.set(w,h,d);matrix.updateMatrix()
+      topping.setMatrixAt(i,matrix.matrix)
+      topping.setColorAt(i,new T.Color(cheese?0xffc45a:0x421d11).multiplyScalar(.78+.34*rand()))
+    })
+    root.add(topping)
+  }
+  if(p.id==='kacang'){
+    const half=new T.Mesh(new T.SphereGeometry(1,16,10),new T.MeshStandardMaterial({color:0xedb471,roughness:.78}))
+    half.scale.set(.123,.093,.231)
+    half.position.set(side*.153,.295,.024)
+    half.rotation.y=side*.18
+    root.add(half)
+  }
+  if(p.id==='mente'){
     const path=new T.CatmullRomCurve3(Array.from({length:12},(_,i)=>{
       const t=i/11*1.98
       return new T.Vector3(side*.344*Math.sin(t),.322-.026*t,.14-.32*Math.cos(t))
@@ -96,8 +117,8 @@ export function toppings(p:Product,side:number,seed:number){
     }
     cream.computeVertexNormals()
     const chip=new T.Mesh(cream,new T.MeshStandardMaterial({color:0x512011,roughness:.34,side:T.DoubleSide}))
-    chip.scale.set(nut?.4:.46,nut?.215:.135,nut?.4:.46)
-    chip.position.y=nut?.68:.36
+    chip.scale.set(.46,.135,.46)
+    chip.position.y=.36
     root.add(chip)
     const center=new T.Mesh(new T.CircleGeometry(1,36),chip.material)
     center.rotation.y=Math.PI/2
@@ -137,7 +158,7 @@ export function crossSection(shape:T.SphereGeometry,p:Product){
   const cap=new T.BufferGeometry()
   cap.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
   cap.setIndex(faces)
-  const dark=['mente','choconut'].includes(p.id)
+  const dark=p.id==='choconut'
   const mat=new T.ShaderMaterial({
     side:T.DoubleSide,
     uniforms:{toasted:{value:['palm','kacang','choconut'].includes(p.id)?1:0},filling:{value:null as T.Texture|null},loaded:{value:0},pineapple:{value:p.id==='nastar'?1:0},base:{value:dark?new T.Vector3(.42,.22,.13):new T.Vector3(1,.81,.49)}},

@@ -2,7 +2,7 @@ import {flightEnd,packageFlight,exitDistance,swipeDirection,trackPose} from './m
 import {chooseBake} from './kitchen'
 import {setupSelection} from './package-selection'
 import {prepareOrder} from './order'
-import {products, image, rupiah, size, type Product} from './catalog'
+import {products, image, jarScale, rupiah, size, type Product} from './catalog'
 import type {Display} from './studio'
 
 const $ = <T extends HTMLElement=HTMLElement>(id:string) => document.getElementById(id) as T
@@ -39,7 +39,9 @@ const themes=[
  ['#534112','#887023','#eab848',5,2],
  ['#8d4d0e','#c48222','#ffe193',4,1],
  ['#301214','#733427','#bb7645',3,5],
- ['#59212b','#a44442','#f6aa76',3,4]
+ ['#59212b','#a44442','#f6aa76',3,4],
+ ['#773812','#bd641e','#ffcf60',4,6],
+ ['#402218','#935335','#efb477',3,2]
 ] as const
 const spring='cubic-bezier(.22,1.24,.32,1)'
 function enter(el:Element,dist:number,angle:number,duration=650,delay=0){
@@ -56,9 +58,10 @@ thumbs.observe(rail)
 const choices=products.map((p,i)=>{
   const btn=document.createElement('button')
   btn.className='choice'
+  btn.style.setProperty('--volume',String(jarScale(p)))
   btn.style.setProperty('--a',themes[i][1])
   btn.style.setProperty('--b',themes[i][2])
-  btn.innerHTML='<div><em>0'+(i+1)+'</em><img loading="lazy" draggable="false" width="210" height="242" alt="" data-src="'+image('thumb-'+p.id)+'"></div><span>'+p.name+'</span><small>'+rupiah(p.price)+' · '+size(p)+'</small>'
+  btn.innerHTML='<div><em>'+String(i+1).padStart(2,'0')+'</em><img loading="lazy" draggable="false" width="210" height="242" alt="" data-src="'+image('thumb-'+p.id)+'"></div><span>'+p.name+'</span><small>'+rupiah(p.price)+' · '+size(p)+'</small>'
   btn.onclick=()=>{
     const rect=btn.querySelector('img')!.getBoundingClientRect()
     select(i)
@@ -109,6 +112,7 @@ function cover(p:Product){
   if(!img){
     img=new Image(490,565)
     img.draggable=false
+    img.dataset.ml=String(p.ml)
     img.decoding='async'
     img.src=image('cover-'+p.id)
     covers.set(p.id,img)
@@ -162,15 +166,16 @@ function select(i:number,initial=false,drag?:DragPose){
   index=inc
   current=products[index]
   const p=current, [edge,mid,light,fruit,leaf]=themes[index]
-  const pieces=index===0?['Nas','tar']:p.name.split(' ')
+  const pieces=index===0?['Nas','tar']:p.id==='kastengel'?['Kas','tengel']:p.id==='mente'?['Kue Kacang','Topping Mente']:p.name.split(' ')
   title.classList.toggle('words',index!==0)
   title.getAnimations().forEach(a=>a.cancel())
   pieces.forEach((part,k)=>title.children[k].textContent=part)
   $('name').textContent=p.name
+  $('name').classList.toggle('long-name',p.name.length>19)
   $('description').textContent=p.description
   $('cost').textContent=rupiah(p.price)
   $('size').textContent=size(p)
-  $('sequence').textContent='0'+(index+1)+' / 08'
+  $('sequence').textContent=String(index+1).padStart(2,'0')+' / '+products.length
   show.setAttribute('aria-label','Buka toples '+p.name)
   document.documentElement.style.setProperty('--tint',p.tint)
   if(!initial&&!reduce.matches){
@@ -723,8 +728,12 @@ function showPhoto(reason='Ketuk foto untuk memperbesar'){
   actual.hidden=false
   actual.classList.remove('magnified')
   const img=$<HTMLImageElement>('real')
-  img.src=image('asli-'+viewed().id)
-  img.alt='Foto asli '+viewed().name+' dari Rumah Kue'
+  const product=viewed()
+  actual.classList.toggle('illustrated',!!product.illustration)
+  actual.setAttribute('aria-label','Perbesar atau perkecil '+(product.illustration?'ilustrasi ':'foto ')+product.name)
+  img.src=image((product.illustration?'':'asli-')+product.id)
+  img.alt=product.illustration?'Ilustrasi '+product.name:'Foto asli '+product.name+' dari Rumah Kue'
+  if(product.illustration)$('status').textContent='Ilustrasi produk · Ketuk untuk memperbesar'
 }
 actual.onclick=()=>{
   const active=actual.classList.toggle('magnified')
@@ -762,7 +771,7 @@ async function showModel(fromPhoto=false){
   actual.hidden=true
   stage.hidden=false
   viewer.classList.remove('photo')
-  $('switch').textContent='Foto dapur'
+  $('switch').textContent=viewed().illustration?'Lihat ilustrasi':'Foto dapur'
   $('status').textContent='Menyiapkan toples…'
   if(!studio)await warm()
   if(packageView&&studio){

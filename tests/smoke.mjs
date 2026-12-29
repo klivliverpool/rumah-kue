@@ -38,8 +38,8 @@ assert.equal(await text('#name'),'Nastar')
 assert.equal(await text('.nav .brand'),'Rumah Kue')
 assert.equal(await page.locator('.provenance').count(),0)
 const sizes=await page.locator('.choice small').allTextContents()
-assert.equal(sizes.length,8)
-assert(sizes.every(s=>s.endsWith(' · 750 ml')))
+assert.equal(sizes.length,10)
+assert(sizes.every((s,i)=>s.endsWith([4,5].includes(i)?' · 500 ml':' · 750 ml')))
 assert.equal(sizes[3],'Rp65.000 · 750 ml')
 await click('#open')
 await page.waitForSelector('#stage canvas')
@@ -98,7 +98,7 @@ assert.equal(await text('#total'),'Rp200.000')
 const wa=new URL(await page.locator('#wa').getAttribute('href'))
 assert.equal(wa.pathname,'/6285895706690')
 assert.match(wa.searchParams.get('text'),/Nastar \(750 ml\) × 2 = Rp150.000/)
-assert.match(wa.searchParams.get('text'),/Kue Kacang \(750 ml\) × 1 = Rp50.000/)
+assert.match(wa.searchParams.get('text'),/Kue Kacang \(500 ml\) × 1 = Rp50.000/)
 await click('#nastar-0')
 assert.equal(await text('#total'),'Rp50.000')
 await click('#undo')
@@ -116,7 +116,7 @@ await page.locator('summary').nth(1).click()
 await page.evaluate(()=>scrollTo(0,0))
 for(const width of [320,360,390,480,600,768,820,1024,1366,1920]){
   await page.setViewportSize({width,height:800})
-  for(let i=0;i<8;i++){
+  for(let i=0;i<10;i++){
     await page.locator('.choice').nth(i).evaluate(b=>b.click())
     const measurements=await page.evaluate(()=>{
       const hero=document.querySelector('#name').getBoundingClientRect()
@@ -129,7 +129,7 @@ for(const width of [320,360,390,480,600,768,820,1024,1366,1920]){
   }
 }
 await page.setViewportSize({width:320,height:720})
-for(let i=0;i<8;i++){
+for(let i=0;i<10;i++){
   await page.locator('.choice').nth(i).click()
   await click('#open')
   await page.waitForSelector('#stage canvas')
@@ -188,7 +188,7 @@ assert.match(await phone.innerText('#status'),/menyatukan/)
 await phone.waitForTimeout(980)
 await phone.tap('#how')
 await phone.waitForSelector('#bake-stage canvas')
-for(const id of ['nastar','salju','palm','kacang','lidah','mente','choconut','thumbprint']){
+for(const id of ['nastar','salju','palm','kacang','lidah','mente','choconut','thumbprint','kastengel','chococips']){
   const flavor=phone.locator('#bake-choice button[data-id="'+id+'"]')
   await flavor.tap()
   assert.equal(await flavor.getAttribute('aria-pressed'),'true')

@@ -58,7 +58,7 @@ export function worktop(scene:T.Scene,plate:T.Group,p:Product){
   glow.rotation.x=-.76
   glow.position.set(0,-1.7,-1.8)
   scene.add(board,pan,glow)
-  const late=['mente','kacang','palm'].includes(p.id)
+  const late=['mente','kacang','palm','kastengel','chococips'].includes(p.id)
   const start=late?.54:.37
   const end=late?.785:.677
   return (t:number)=>{

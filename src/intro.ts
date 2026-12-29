@@ -32,7 +32,7 @@ export function intro(host:HTMLElement,products:Product[],started:number){
     }
     const radius=2.1+2*(1-ease(t*3.5))+2*ease((t-.63)*3.5)
     list.forEach((cookie,i)=>{
-      const a=i*pi/4+t*1.52
+      const a=i*2*pi/list.length+t*1.52
       cookie.position.set(Math.cos(a)*radius*ratio,Math.sin(a)*radius,.6*Math.sin(a*2))
       cookie.rotation.set(1.3+Math.sin(i+t*4)*.61,t*2.8+i*.26,a,'ZXY')
     })
