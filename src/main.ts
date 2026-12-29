@@ -1,4 +1,4 @@
-import {flightEnd,packageFlight,exitDistance,swipeDirection,trackPose} from './motion'
+import {flightEnd,packageFlight,exitDistance,swipeDirection,trackPose,wheelGesture} from './motion'
 import {chooseBake} from './kitchen'
 import {setupSelection} from './package-selection'
 import {prepareOrder} from './order'
@@ -63,18 +63,9 @@ const choices=products.map((p,i)=>{
   btn.style.setProperty('--b',themes[i][2])
   btn.innerHTML='<div><em>'+String(i+1).padStart(2,'0')+'</em><img loading="lazy" draggable="false" width="210" height="242" alt="" data-src="'+image('thumb-'+p.id)+'"></div><span>'+p.name+'</span><small>'+rupiah(p.price)+' · '+size(p)+'</small>'
   btn.onclick=()=>{
-    const rect=btn.querySelector('img')!.getBoundingClientRect()
     select(i)
     hero.scrollIntoView({behavior:'instant'})
     show.focus({preventScroll:true})
-    if(!reduce.matches){
-      show.getAnimations().forEach(a=>a.cancel())
-      const dest=show.getBoundingClientRect()
-      const dx=rect.x+rect.width/2-dest.x-dest.width/2
-      const dy=rect.y+rect.height/2-dest.y-dest.height/2
-      show.animate([{transform:'translate('+dx+'px,'+dy+'px) rotate('+(i%2?8:-9)+'deg) scale('+rect.width/dest.width+')'},
-        {transform:'rotate(-10deg)'}],{duration:760,easing:'cubic-bezier(.22,.92,.27,1.05)'})
-    }
   }
   rail.append(btn)
   return btn
@@ -134,17 +125,19 @@ function offscreen(){
 type DragPose={x:number;span:number;alpha:number;speed:number}
 function select(i:number,initial=false,drag?:DragPose){
   const dir=i>=index?1:-1
+  const inView=hero.getBoundingClientRect().bottom>innerHeight*.7
   if(!initial&&viewer.open)return
   const inc=(i+products.length)%products.length
   if(!initial&&inc===index)return
+  if(!initial)queuedTurn=0
   if(!initial&&track!==-1){
     track=-1
     rotating=false
     clearDrag()
   }
-  if(!initial&&inc!==index&&!reduce.matches&&hero.getBoundingClientRect().bottom>innerHeight*.7){
+  if(!initial&&!reduce.matches&&(inView||drag)){
     // Let the departing canvas keep its exact rotation until it has left the scene.
-    const live=studio&&turntable.classList.contains('live')?studio:undefined
+    const live=studio&&!holdCover&&turntable.classList.contains('live')?studio:undefined
     const outgoing=live?document.createElement('div'):$('jar').cloneNode(true) as HTMLElement
     outgoing.removeAttribute('id')
     outgoing.className='outgoing'
@@ -172,7 +165,6 @@ function select(i:number,initial=false,drag?:DragPose){
   pieces.forEach((part,k)=>title.children[k].textContent=part)
   $('name').textContent=p.name
   $('name').classList.toggle('long-name',p.name.length>19)
-  $('description').textContent=p.description
   $('cost').textContent=rupiah(p.price)
   $('size').textContent=size(p)
   $('sequence').textContent=String(index+1).padStart(2,'0')+' / '+products.length
@@ -211,18 +203,22 @@ function select(i:number,initial=false,drag?:DragPose){
   fitTitle()
   if(initial)return
   hideTip()
-  transition(dir,0,drag)
+  // A single incoming animation owns the jar, including catalogue jumps.
+  holdCover=true
+  turntable.classList.add('held')
   dispose()
+  const incoming=transition(dir,0,drag)
+  if(!lowData)prepareSides()
   const target=ticket
-  // Avoid compiling a shader or allocating a WebGL context mid-swipe.
+  // Prepare interaction off the critical path. A completed load must never
+  // replace the cover while it is moving or sitting untouched on the shelf.
   const settle=()=>{
-    if(ticket!==target)return
-    if(track!==-1&&!rotating){setTimeout(settle,120);return} // let a second gesture finish
-    if(!heroVisible)return
-    void warm()
-    if(!lowData)prepareSides()
+    if(ticket!==target||viewer.open||!heroVisible||studio||loading)return
+    if(track!==-1){setTimeout(settle,120);return}
+    if(!lowData)void warm()
   }
-  setTimeout(settle,reduce.matches?0:770) // after the compositor settles
+  if(incoming?.finished)void incoming.finished.then(settle,()=>{})
+  else setTimeout(settle,0)
   chooseBake(p.id)
   const url=new URL(location.href)
   url.searchParams.set('kue',p.id)
@@ -230,6 +226,7 @@ function select(i:number,initial=false,drag?:DragPose){
   history.replaceState(null,'',url)
 }
 function transition(dir:number,delay=0,drag?:DragPose){
+  let incoming:Animation|undefined
   if(!reduce.matches){
     show.getAnimations().forEach(a=>a.cancel())
     const distance=drag?dir*drag.span+drag.x:dir*offscreen()
@@ -237,12 +234,13 @@ function transition(dir:number,delay=0,drag?:DragPose){
     const duration=drag?Math.round(480+235*Math.abs(distance/drag.span)-Math.min(105,drag.speed*54)):740
     const opacity=drag?Math.min(1,6*Math.abs(drag.x)/drag.span):1
     const ease=drag&&drag.speed>.65?'cubic-bezier(.18,.74,.23,1)':'cubic-bezier(.27,.68,.24,1)'
-    show.animate([{transform:from,opacity},{transform:'translate3d('+(-Math.min(9,Math.abs(distance)*.04)*dir)+'px,0,0) rotate('+(-10-dir*.9)+'deg)',opacity:1,offset:.78},
+    incoming=show.animate([{transform:from,opacity},{transform:'translate3d('+(-Math.min(9,Math.abs(distance)*.04)*dir)+'px,0,0) rotate('+(-10-dir*.9)+'deg)',opacity:1,offset:.78},
       {transform:'translate3d(0,0,0) rotate(-10deg)',opacity:1}],{duration,delay,easing:ease,fill:'backwards'})
   }
   enter(title,dir*innerWidth*.2,0,680,delay+45)
   enter(document.querySelector('.buy')!,0,0,480,delay+90)
   Array.from($('garnish').children).forEach((c,i)=>enter(c,dir*(100+18*i),dir*45,680,delay+i*24))
+  return incoming
 }
 // Native touch scrolling on mobile, mouse drag with release momentum on desktop.
 let railDrag:{origin:number;scroll:number;last:number;speed:number;active:boolean}|undefined
@@ -274,6 +272,11 @@ rail.onpointerup=rail.onpointercancel=()=>{
 }
 // While dragging, move a pair of jars on the same track. Release uses the
 // last rendered poses, even when input arrives faster than the screen refreshes.
+let holdCover=false,queuedTurn=0
+function activate3D(){
+  holdCover=false
+  turntable.classList.remove('held')
+}
 let start=0,dx=0,track=-1,block=false,rotating=false,previousX=0
 let lastMove=0,speed=0,dragFrame=0,lastPaint=0,offset=0,targetX=0,span=1
 let neighbor=new Image()
@@ -346,12 +349,20 @@ function rebound(){
   clearDrag()
 }
 scene.onpointerdown=e=>{
-  if(!e.isPrimary||e.button!==0||track!==-1)return
+  if(!e.isPrimary||e.button!==0||track!==-1||viewer.open)return
+  queuedTurn=0
   start=previousX=e.clientX;track=e.pointerId;dx=speed=0;block=false
   lastMove=e.timeStamp
   span=Math.min(innerWidth*.81,Math.max(show.offsetWidth*1.42,innerWidth*.52))
   rotating=show.contains(e.target as Node)&&Math.abs(e.clientX-innerWidth/2)<show.offsetWidth*.39
-  if(rotating&&!studio)void warm()
+  if(rotating&&!studio){
+    const id=current.id
+    void warm().then(()=>{
+      if(studio&&current.id===id&&!viewer.open&&queuedTurn){
+        studio.turn(queuedTurn);queuedTurn=0
+      }
+    })
+  }
   if(!rotating)prepareSides()
 }
 scene.onpointermove=e=>{
@@ -375,8 +386,16 @@ scene.onpointermove=e=>{
   speed+=(delta/elapsed-speed)*(1-Math.exp(-elapsed/40))
   lastMove=e.timeStamp
   previousX=e.clientX
-  if(rotating&&studio){studio.turn(delta*.015);return}
-  rotating=false
+  // Lock the input to its original purpose, even while the 3D module loads.
+  if(rotating){
+    if(studio||loading){
+      activate3D()
+      if(studio)studio.turn(delta*.015)
+      else queuedTurn+=delta*.015
+      return
+    }
+    rotating=false
+  }
   if(reduce.matches)return
   const raw=Math.abs(dx)
   const travel=raw<span*.8?raw:span*(1-.2*Math.exp(-5*(raw/span-.8)))
@@ -406,19 +425,28 @@ scene.onpointerup=scene.onpointercancel=scene.onlostpointercapture=e=>{
     const match=neighbor.isConnected&&offset*dir<0
     const drag=match?{x:offset,span,alpha:blendOpacity,speed:Math.abs(velocity)}:undefined
     clearDrag()
+    wheelReady=performance.now()+450
     select(index+dir,false,drag)
   }else rebound()
 }
 scene.addEventListener('click',e=>{if(block&&e.detail){e.stopPropagation();block=false}},true)
+const wheelStep=wheelGesture()
 let wheelReady=0
 scene.addEventListener('wheel',e=>{
-  if(Math.abs(e.deltaX)<Math.max(8,Math.abs(e.deltaY)))return
+  if(e.ctrlKey||Math.abs(e.deltaX)<=Math.abs(e.deltaY))return
   e.preventDefault()
-  if(track===-1&&performance.now()>wheelReady)select(index+Math.sign(e.deltaX))
-  wheelReady=performance.now()+220
+  const now=performance.now()
+  const delta=e.deltaX*(e.deltaMode===1?16:e.deltaMode===2?innerWidth:1)
+  const step=wheelStep(now,delta,track!==-1||viewer.open||now<wheelReady)
+  if(!step)return
+  wheelReady=now+480
+  select(index+step)
 },{passive:false})
 show.onkeydown=e=>{
-  if(e.key==='ArrowRight'||e.key==='ArrowLeft')select(index+(e.key==='ArrowRight'?1:-1))
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+    e.preventDefault()
+    if(!e.repeat)select(index+(e.key==='ArrowRight'?1:-1))
+  }
 }
 select(index,true)
 const tip=$('hint')
@@ -727,13 +755,33 @@ function showPhoto(reason='Ketuk foto untuk memperbesar'){
   stage.hidden=true
   actual.hidden=false
   actual.classList.remove('magnified')
-  const img=$<HTMLImageElement>('real')
+  $('next-photo').hidden=viewed().id!=='kastengel'
+  displayPhoto(false)
+}
+function displayPhoto(inJar:boolean){
   const product=viewed()
-  actual.classList.toggle('illustrated',!!product.illustration)
-  actual.setAttribute('aria-label','Perbesar atau perkecil '+(product.illustration?'ilustrasi ':'foto ')+product.name)
-  img.src=image((product.illustration?'':'asli-')+product.id)
-  img.alt=product.illustration?'Ilustrasi '+product.name:'Foto asli '+product.name+' dari Rumah Kue'
-  if(product.illustration)$('status').textContent='Ilustrasi produk · Ketuk untuk memperbesar'
+  const img=$<HTMLImageElement>('real')
+  const jarPhoto=inJar&&product.id==='kastengel'
+  actual.classList.toggle('portrait',!jarPhoto&&['kastengel','chococips'].includes(product.id))
+  actual.classList.remove('magnified')
+  $('next-photo').textContent=jarPhoto?'Lihat dari dekat':'Lihat isi toples'
+  $('next-photo').dataset.photo=jarPhoto?'jar':'detail'
+  const description=product.name+(jarPhoto?' dalam toples':' dari dekat')
+  actual.setAttribute('aria-label','Perbesar atau perkecil foto '+description)
+  img.alt='Foto '+description+' dari Rumah Kue'
+  const url=image('asli-'+product.id+(jarPhoto?'-toples':''))
+  img.src=url
+  img.decode().then(()=>{
+    if(!photoMode||img.getAttribute('src')!==url||reduce.matches)return
+    img.animate([{opacity:.45},{opacity:1}],{duration:220,easing:'ease-out'})
+  }).catch(()=>{
+    if(photoMode&&img.getAttribute('src')===url)$('status').textContent='Foto belum termuat. Coba buka lagi.'
+  })
+  if(product.id==='kastengel')$('status').textContent=jarPhoto?'Foto 2 dari 2 · Ketuk untuk memperbesar':'Foto 1 dari 2 · Ketuk untuk memperbesar'
+}
+$('next-photo').onclick=()=>{
+  if(!photoMode||closing)return
+  displayPhoto($('next-photo').dataset.photo!=='jar')
 }
 actual.onclick=()=>{
   const active=actual.classList.toggle('magnified')
@@ -771,16 +819,27 @@ async function showModel(fromPhoto=false){
   actual.hidden=true
   stage.hidden=false
   viewer.classList.remove('photo')
-  $('switch').textContent=viewed().illustration?'Lihat ilustrasi':'Foto dapur'
+  $('next-photo').hidden=true
+  $('switch').textContent='Foto dapur'
   $('status').textContent='Menyiapkan toples…'
   if(!studio)await warm()
-  if(packageView&&studio){
+  if(studio){
     const pending=studio
     await pending.prepared
     if(studio!==pending)return
   }
   if(!viewer.open||photoMode||!studio)return
   if(closing)return
+  const fromCover=holdCover&&!packageView&&!fromPhoto
+  if(!packageView){
+    const pending=studio
+    // Finish the current glide before measuring. Otherwise the origin drifts
+    // under the opening lid when a user taps just after release.
+    const animations=show.getAnimations().filter(a=>!(a instanceof CSSTransition))
+    if(animations.length)await Promise.allSettled(animations.map(a=>a.finished))
+    if(!viewer.open||closing||photoMode||studio!==pending)return
+    activate3D()
+  }
   canvas=turntable.querySelector('canvas')
   measureHosts()
   previousProgress=-1
@@ -788,6 +847,7 @@ async function showModel(fromPhoto=false){
   studio.move(stage,(progress,unit)=>{
     if(!fromPhoto||closing)travel(progress,unit)
   })
+  if(fromCover&&!reduce.matches)stage.animate([{opacity:0},{opacity:1}],{duration:210,easing:'ease-out'})
   if(fromPhoto&&!reduce.matches)stage.animate([{opacity:0,scale:.9},{opacity:1,scale:1}],{duration:480,easing:spring})
   stage.focus({preventScroll:true})
 }
@@ -818,6 +878,7 @@ function preview(photo:boolean){
   $('share-url').hidden=true
   const item=viewed()
   $('view-title').textContent=item.name
+  $('description').textContent=item.description
   $('view-price').textContent=rupiah(item.price)+' · '+size(item)
   copyVisible(false)
   viewer.style.setProperty('--veil','0')

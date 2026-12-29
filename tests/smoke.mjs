@@ -141,6 +141,15 @@ for(let i=0;i<10;i++){
   await page.keyboard.press('Enter')
   await click('#switch')
   assert(await page.locator('#real').evaluate(async img=>{await img.decode();return img.naturalWidth>0}))
+  assert.equal(await page.locator('#next-photo').isVisible(),i===8)
+  if(i===8){
+    for(const name of ['kastengel-toples','kastengel']){
+      await click('#next-photo')
+      assert.equal(await page.locator('#real').getAttribute('src'),'/img/asli-'+name+'.webp')
+      await page.locator('#real').evaluate(img=>img.decode())
+    }
+  }
+  if(i===9)assert.equal(await page.locator('#real').getAttribute('src'),'/img/asli-chococips.webp')
   await page.keyboard.press('Escape')
 }
 assert.deepEqual(errors,[])

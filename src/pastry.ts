@@ -26,7 +26,7 @@ const pastryVertex=`
 const pastryFragment=`
   uniform sampler2D crumb;
   uniform vec2 tile;
-  uniform float hasCrumb, glaze, powder;
+  uniform float hasCrumb, glaze, powder, specialty;
   uniform float gloss, sideCut, bakedAmount;
   uniform vec3 doughColor;
   varying vec2 vUV;
@@ -51,6 +51,9 @@ const pastryFragment=`
     if(pt.x*sideCut<0.) discard;
     vec2 patchUV=abs(fract((pt.xy+pt.zy*.68)*1.41)*2.-1.);
     vec2 sampleAt=(tile+vec2(.31,.49)+.44*(patchUV-.5))/vec2(4.,2.);
+    // Restrict sampling to bare crumb on the owner's photographs, away from toppings.
+    if(specialty>.5) sampleAt=vec2(.54,.546)+(patchUV-.5)*vec2(.10,.028);
+    if(specialty>1.5) sampleAt=vec2(.448,.442)+(patchUV-.5)*vec2(.087,.035);
     vec3 crumbColor=texture2D(crumb,sampleAt).rgb;
 
     #else
@@ -61,17 +64,24 @@ const pastryFragment=`
     float grain1=hash(floor(pt*68.));
     float grain2=hash(floor(pt*21.));
     float pore=1.-smoothstep(.03,.14,grain1*.7+grain2*.3);
-    float textureWeight=.21*hasCrumb;
+    float textureWeight=(specialty>.5?.34:.21)*hasCrumb;
     if(tile.y<.5&&tile.x>2.5)textureWeight=0.;
     skin=mix(skin,crumbColor,textureWeight);
     skin=mix(skin,mix(vec3(1.,.726,.338),vec3(1.,.38,.012),baked),glaze*.89);
+    if(specialty>.5&&specialty<1.5){
+      float rim=pow(abs(pt.x),3.6)+pow(abs(pt.z/.43),3.6);
+      baked=smoothstep(.254,.314,pt.y+.016*grain2)*(1.-smoothstep(.59,.94,rim+.095*grain1));
+      skin=mix(skin,vec3(1.,.425,.018)*(.94+.08*grain2),baked*.93);
+      skin*=1.-.085*(1.-baked)*sin(pt.y*38.+pt.x*2.+grain1);
+    }
+    if(specialty>1.5)skin*=mix(vec3(.73,.54,.39),vec3(1.05,1.04,.98),smoothstep(-.08,.21,pt.y));
     skin=mix(skin,vec3(1.,.951,.87),powder*.68);
     skin*=mix(.83+.21*grain1+.13*grain2-.24*pore,.96+.054*grain1+.025*grain2,baked*glaze);
     #ifdef USE_INSTANCING
       skin*=variation*(.88+.17*clamp(pt.y,-1.,1.));
       if(tile.x==1. && tile.y==1.)skin*=.83+grain2*.6;
     #endif
-    float roughness=.7-.43*glaze;
+    float roughness=.7-.43*(specialty==1.?baked:glaze);
     vec3 N=normalize(n);
     #ifndef USE_INSTANCING
       vec3 grainNormal=vec3(hash(floor(pt*77.)),hash(floor(pt*119.)),hash(floor(pt*87.)))-.5;
@@ -91,7 +101,7 @@ const pastryFragment=`
     float spec=pow(max(dot(N,normalize(L+vec3(0,0,1))),0.),mix(68.,16.,roughness))*gloss;
     float grain=hash(floor(pt*145.))-.5;
     skin*=.93+.14*hash(floor(pt*48.));
-    float egg=baked*glaze;
+    float egg=baked*(specialty==1.?1.:glaze);
     vec3 H=normalize(L+vec3(0,0,1));
     #ifdef USE_INSTANCING
       vec3 bend=normalize(N+.07*(vec3(grain,grain1-.5,grain2-.5)));
@@ -128,15 +138,16 @@ const pastryFragment=`
 
 
 export function makePastry(p:Product,redraw:()=>void){
-  const tile=tileOrder.indexOf(p.illustration||p.id==='mente'?'kacang':p.id)
+  const specialty=p.id==='kastengel'?1:p.id==='chococips'?2:0
+  const tile=tileOrder.indexOf(specialty||p.id==='mente'?'kacang':p.id)
   const material=new T.ShaderMaterial({
     vertexColors:true,vertexShader:pastryVertex,fragmentShader:pastryFragment,
-    uniforms:{bakedAmount:{value:1},doughColor:{value:new T.Color(p.id==='choconut'?0x623220:0xffda93)},
-      sideCut:{value:0},tile:{value:new T.Vector2(tile%4,1-Math.floor(tile/4))},glaze:{value:p.id==='nastar'?1:p.id==='kastengel'?.65:0},powder:{value:p.id==='salju'?1:0},
+    uniforms:{specialty:{value:specialty},bakedAmount:{value:1},doughColor:{value:new T.Color(p.id==='choconut'?0x623220:0xffda93)},
+      sideCut:{value:0},tile:{value:new T.Vector2(tile%4,1-Math.floor(tile/4))},glaze:{value:p.id==='nastar'?1:0},powder:{value:p.id==='salju'?1:0},
       crumb:{value:null},hasCrumb:{value:0},gloss:{value:p.id==='nastar'?.076:.026}}
   })
   let live=true
-  const crumb=new T.TextureLoader().load(image('remah'),tex=>{
+  const crumb=new T.TextureLoader().load(image(specialty?'remah-'+p.id:'remah'),tex=>{
     if(!live)return
     tex.colorSpace=T.SRGBColorSpace
     material.uniforms.hasCrumb.value=1

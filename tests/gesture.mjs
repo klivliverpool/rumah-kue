@@ -8,7 +8,21 @@ try{
   page.setDefaultTimeout(8000)
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
-  await page.goto('http://127.0.0.1:'+server.httpServer.address().port+'/?kue=mente')
+  const base='http://127.0.0.1:'+server.httpServer.address().port
+  await page.goto(base+'/?kue=kastengel')
+  await page.waitForSelector('#turntable.live')
+  const carousel=page.locator('#scene')
+  for(const [deltaX,delay] of [[65,0],[37,70],[21,50],[7,115],[10,125],[5,95]]){
+    await page.waitForTimeout(delay)
+    await carousel.dispatchEvent('wheel',{deltaX,deltaY:0})
+  }
+  await page.waitForSelector('#turntable.live')
+  assert.equal(await page.innerText('h1'),'Chococips Cookies')
+  assert.equal(await page.locator('#jar').getAttribute('src'),'/img/cover-chococips.webp')
+  assert.equal(await page.locator('#jar').evaluate(img=>getComputedStyle(img).opacity),'1')
+  await page.waitForTimeout(500)
+  assert.equal(await page.locator('.outgoing,.neighbor,.wash').count(),0)
+  await page.goto(base+'/?kue=mente')
   await page.waitForSelector('#turntable.live')
   const drag=async(from,to,name)=>{
     await page.mouse.move(from,430)

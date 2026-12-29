@@ -235,7 +235,11 @@ figure img{display:block}
  box-shadow:0 2px 3px #59231025,0 18px 34px -12px #59231050;
  transition:rotate .52s var(--spring),scale .56s var(--spring)
 }
-#actual.illustrated #real{object-fit:contain;padding:4%}
+#viewer.photo .detail-actions{flex-wrap:wrap;row-gap:4px}
+#viewer.photo #next-photo{font-weight:500}
+#actual .print-window{background:#ffefcf}
+#actual.portrait .print-window #real{object-fit:cover;object-position:center 59%}
+#actual.portrait.magnified .print-window #real{transform:scale(1.48)}
 #actual .print-window{display:block;width:100%;height:100%;overflow:hidden}
 #real{display:block;transition:transform .59s cubic-bezier(.22,.78,.22,1)}
 .print:before,.print:after,.tape,.print-seal{position:absolute;pointer-events:none;transition:opacity .25s,translate .6s var(--spring)}
@@ -269,7 +273,12 @@ figure img{display:block}
 
 /* Keep the two moving surfaces independent of the filters on the crumbs. */
 .scene .neighbor,.scene .outgoing,#show{backface-visibility:hidden}
-#turntable.live+#jar{transition:opacity .16s ease}
+#turntable.held{opacity:0}
+#turntable.held+#jar{opacity:1}
+@media(prefers-reduced-motion:no-preference){
+  #turntable.live:not(.held),#turntable.live:not(.held)+#jar{transition:opacity .22s ease}
+}
+.scene:has(.neighbor) #show{transition:none}
 #mix-stage{position:relative;isolation:isolate}
 #mix-stage canvas{pointer-events:none}
 #mix-stage .mix-jar{

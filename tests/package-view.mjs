@@ -44,6 +44,7 @@ try{
     await page.waitForSelector('#viewer.reading')
     assert(await original.evaluate(canvas=>canvas===document.querySelector('#stage canvas')))
     assert.equal(await get('#view-title').innerText(),'Putri Salju')
+    assert.match(await get('#description').innerText(),/Bulan sabit/i)
     await get('#stage').focus()
     await page.keyboard.press('Enter')
     await page.keyboard.press('Enter')

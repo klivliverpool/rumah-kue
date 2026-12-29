@@ -5,15 +5,24 @@ export const clamp=(n:number)=>Math.max(0,Math.min(1,n))
 export const ease=(n:number)=>{const x=clamp(n);return x*x*(3-2*x)}
 // Use identical placements in the kitchen, the split model and the jar.
 export function accents(p:Product){
-  if(p.id==='kastengel')return Array.from({length:24},(_,i)=>({
-    x:(i%2?1:-1)*(.09+.069*Math.floor(i/2)),y:.274+.013*Math.cos(i*3),
-    z:.19*Math.sin(4.4*i),angle:.65*Math.sin(i*5),w:.036,h:.03,d:.09+.054*Math.sin(i*3.7)**2
-  }))
-  if(p.id==='chococips')return Array.from({length:14},(_,i)=>{
-    const r=.25+.56*(i/13)**.7,a=i*2.4+.21
-    const x=Math.cos(a)*r
-    return {x:Math.sign(x)*Math.max(.11,Math.abs(x)),y:.29*(1-r*r)**.23,z:r*Math.sin(a),angle:a,w:.1,h:.088,d:.095}
-  })
+  if(p.id==='kastengel'){
+    // The paired shreds meet at the centre plane so each broken half keeps its topping.
+    const strands=[[-.17,.12,.72,.55],[.015,-.085,.62,.81],[.16,.145,.79,.47],[-.06,.19,.48,.68]]
+    return strands.flatMap(([z,angle,left,right],i)=>[-1,1].map(side=>{
+      const length=side<0?left:right
+      return {x:side*length*.5,y:.327+.009*i,z:z-side*length*.5*Math.tan(angle),
+        angle,w:length*.5/Math.cos(angle),h:.013+.002*(i%2),d:.029+.004*(i%3)}
+    }))
+  }
+  if(p.id==='chococips'){
+    // Irregular dark pieces just peeking out from under a domed crust.
+    return [[-.66,.28,.165,.09],[-.38,-.55,.11,.065],[.24,-.64,.15,.09],
+      [.45,.08,.09,.055],[.68,.47,.128,.081],[-.2,.04,.078,.041],[.16,.41,.066,.05],
+      [-.42,.69,.073,.046],[.82,-.26,.102,.063]].map(([x,z,w,d],i)=>{
+        const r2=x*x+z*z
+        return {x,y:.31*(1-r2)**.34-.044-.019*(i%3),z,angle:i*1.81,w,h:.098,d}
+      })
+  }
   return []
 }
 // A separate projection for the top keeps toppings fixed to the biscuit when rotated.
@@ -35,6 +44,10 @@ export function biscuit(p:Product,small=false){
     if(flat){
       const thick=filled?.46:.29
       Y=Math.sign(y)*Math.pow(Math.abs(y),.46)*thick
+      if(p.id==='chococips'){
+        Y=y>0?.31*y**.68:-.205*Math.abs(y)**.43
+        X*=1+.029*Math.sin(z*7);Z*=.97+.022*Math.cos(x*8)
+      }
       if(filled&&y>0)Y-=.2*(1-ease((r-.29)/.19))
     }else if(p.id==='salju'){
       const a=x*1.39
@@ -44,8 +57,13 @@ export function biscuit(p:Product,small=false){
       u=.45+x*.16
       v=.6-z*.105
     }else if(p.id==='kastengel'){
-      const edge=(n:number)=>Math.sign(n)*Math.abs(n)**.31
-      X=edge(x);Y=.27*edge(y);Z=.36*edge(z)
+      const edge=(n:number,k:number)=>Math.abs(n)<1e-6?0:Math.sign(n)*Math.abs(n)**k
+      const radial=Math.sqrt(Math.max(0,1-y*y))
+      const profile=radial>.0001?radial**.29:0
+      X=profile*edge(x/(radial||1),.54)
+      Z=.43*profile*edge(z/(radial||1),.54)
+      Y=.322*edge(y,.3)
+      if(y>0)Y+=.008*Math.sin(X*7+Z*4)
     }else if(p.id==='lidah'){
       Y=.116*y
       Z=.32*z

@@ -102,11 +102,15 @@ export function createOven(host:HTMLElement,p:Product,
     nozzle.visible=lidah&&shape<1
     nozzle.position.set(-.91+1.91*ease(t/.48),.57+shape*1.8,0)
     const dust=ease((t-(p.id==='salju'?.71:p.id==='choconut'?.24:.42))/.17)
+    const toppingProgress=p.id==='chococips'?ease((t-.31)/.2)
+      :p.id==='kastengel'?ease((t-.49)/.14)
+      :['choconut','thumbprint'].includes(p.id)?finish:heat+.7*dust
     sides.forEach(side=>{
       side.children.forEach((obj,i)=>{
-        const added=i===0?dust:['choconut','thumbprint'].includes(p.id)?finish:heat+.7*dust
+        const added=i===0?dust:toppingProgress
         obj.visible=added>.02
-        if(i===0){obj.position.y=(1-added)*1.42;obj.scale.setScalar(1+.28*(1-added))}
+        if(p.id==='chococips'){obj.scale.setScalar(.7+.3*added);obj.position.y=.085*(1-added)}
+        else if(i===0){obj.position.y=(1-added)*1.42;obj.scale.setScalar(1+.28*(1-added))}
         else{
           obj.userData.rest??=obj.position.y
           obj.position.y=obj.userData.rest+(1-Math.min(1,added))*1.34

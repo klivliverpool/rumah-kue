@@ -1,6 +1,5 @@
 export type Product = {
   id: string
-  illustration?: boolean
   name: string
   price: number
   ml: number
@@ -34,10 +33,10 @@ export const products: Product[] = [
   {id:'thumbprint',name:'Thumbprint Nutella',price:65000,ml:750,tint:'#f6d4aa',color:'#e1a350',
    description:'Kue berpinggir renyah dengan Nutella di tengah. Cokelatnya lembut di antara remah keemasan.',
    method:'Adonan dibulatkan, bagian tengahnya ditekan hingga cekung. Cekungan ini menjadi tempat Nutella pada kue panggang.'},
-  {id:'kastengel',name:'Kastengel',price:85000,ml:750,illustration:true,tint:'#ffe5af',color:'#eca345',
+  {id:'kastengel',name:'Kastengel',price:85000,ml:750,tint:'#ffe5af',color:'#efce8a',
    description:'Batang kue keju dengan taburan keju panggang. Gurih, renyah, dan pas untuk menyelingi kue manis.',
    method:'Adonan keju diratakan, dipotong memanjang, lalu dioles dan diberi parutan keju sebelum dipanggang.'},
-  {id:'chococips',name:'Chococips Cookies',price:50000,ml:750,illustration:true,tint:'#f7cfac',color:'#bd7638',
+  {id:'chococips',name:'Chococips Cookies',price:50000,ml:750,tint:'#f7cfac',color:'#e5a658',
    description:'Keping kue keemasan dengan butiran cokelat di sela remahnya. Teman segelas susu atau teh hangat.',
    method:'Butiran cokelat dicampurkan ke adonan. Setiap bagian dipipihkan dan dipanggang hingga tepinya keemasan.'}
 ]

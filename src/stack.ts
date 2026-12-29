@@ -12,7 +12,7 @@ export function fillJar(p:Product,material:T.ShaderMaterial,compact=false){
   const upright=p.id==='lidah',nut=p.id==='choconut',thumb=p.id==='thumbprint'
   const withNut=p.id==='mente'||p.id==='kacang'
   const extras=accents(p)
-  const layers=upright?1:withNut||extras.length?9:thumb||nut?6:p.id==='salju'?8:4
+  const layers=upright?1:p.id==='kastengel'?8:withNut||extras.length?9:thumb||nut?6:p.id==='salju'?8:4
   const rings=upright?[[39,.91],[17,.39]]:[[9,.906],[3,.347]]
   const count=layers*rings.reduce((n,[number])=>n+number,0)
   const dough=new T.InstancedMesh(biscuit(p,true),material,count)
@@ -80,7 +80,7 @@ export function fillJar(p:Product,material:T.ShaderMaterial,compact=false){
             }
             bits.updateMatrix()
             nuts.setMatrixAt(crumb,transform.multiplyMatrices(piece.matrix,bits.matrix))
-            nuts.setColorAt(crumb++,toasted.setHex(p.id==='chococips'?0x45190c:withNut?0xffe1af:0xf6bc6d).multiplyScalar(.83+jitter()*.54))
+            nuts.setColorAt(crumb++,toasted.setHex(p.id==='chococips'?0x35222a:p.id==='kastengel'?0xffefbc:withNut?0xffe1af:0xf6bc6d).multiplyScalar(.83+jitter()*.54))
           }
         }
         n++

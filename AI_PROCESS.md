@@ -57,9 +57,9 @@ Tim mengoreksi pembacaan awal gambar identitas. Kata Nastar menunjukkan rasa. Sa
 
 ## Asal visual
 
-Foto produk yang dapat dibuka melalui Foto dapur berasal dari pemilik. Kemasan 3D, penampang dan tahap di Dapur adalah visualisasi. Gambar proses membungkus selai dibuat dengan Imagegen bawaan dan ditandai “Ilustrasi AI”. Hasil yang dioptimalkan tersimpan di [public/img/membentuk-nastar.webp](public/img/membentuk-nastar.webp). Lihat [inventaris aset](ASSETS.md).
+Foto produk yang dapat dibuka melalui Foto dapur berasal dari pemilik. Kemasan 3D, penampang dan tahap di Dapur adalah visualisasi. Foto loyang Nastar dari pemilik menggantikan ilustrasi tangan pada rancangan awal. Lihat [inventaris aset](ASSETS.md).
 
-### Prompt Imagegen untuk ilustrasi proses
+### Arsip prompt rancangan awal yang sudah diganti
 
 > Use case photorealistic-natural. Vertical 4:5 editorial detail for an independent East Javanese home bakery's story. A natural candid close-up at the instant before enclosing pineapple jam in nastar dough. Only two adult female hands, realistic brown skin, short clean unpainted nails, modest muted indigo cotton sleeves just visible at wrists, no jewelry, no face. One open palm holds a small 4 cm disc of pale yellow butter dough and a dark amber ball of fibrous pineapple jam, fingertips of other hand delicately curling one edge around the filling. Below is a well-used aluminum tray with a dozen small neat pale yellow spherical unbaked nastar, a few crumbs, a chipped off-white enamel bowl with a thin blue rim and jam in upper background, a simple dark teak table in a modest Indonesian home kitchen. Frame diagonally from above, with the thumb, dough and filling crisply focused at center. Indirect soft side daylight through a window on a humid afternoon, deep natural shadows, slight 35mm film grain and tactile imperfect skin texture, subtle earthy colors. Documentary food photography, no branding, no typography, no steam, no flowers, no festive props, no multiple frames, no plastic CGI perfection, no extra fingers.
 
@@ -69,4 +69,6 @@ Waktu produksi masih perkiraan. Tanggal, metode pembayaran, cara penerimaan, ong
 
 ## Revisi pemilik · 29 Desember 2026
 
-Pemilik mengoreksi kapasitas dua toples, nama kue kacang dengan topping mente dan bentuk Nutella Choconut. Kastengel dan Chococips Cookies memakai ilustrasi prosedural sementara. Model dan gambar pratinjau menggunakan geometri yang sama. Draf WhatsApp menyertakan kode untuk membantu rekap pesan yang sudah diterima. Berkas rekap tetap terpisah dari situs dan GitHub.
+Pemilik mengoreksi kapasitas dua toples, nama kue kacang dengan topping mente dan bentuk Nutella Choconut. Geometri dan tekstur Kastengel serta Chococips Cookies disesuaikan dengan foto asli yang kemudian dikirim pemilik. Model dan gambar pratinjau menggunakan geometri yang sama. Draf WhatsApp menyertakan kode untuk membantu rekap pesan yang sudah diterima. Berkas rekap tetap terpisah dari situs dan GitHub.
+
+Uji geser dengan input trackpad berselang menunjukkan satu gerakan dari Kastengel dapat melewati Chococips Cookies hingga Nastar. Setelah koreksi, rangkaian input yang sama berhenti di Chococips Cookies. Pengujian lokal memeriksa geometri dan sumber tekstur katalog serta Dapur pada sepuluh rasa. Perubahan terbaru masih memerlukan pemeriksaan visual pada browser dengan WebGL aktif.

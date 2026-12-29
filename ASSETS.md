@@ -2,11 +2,11 @@
 
 | Materi | Sumber dan penggunaan |
 |---|---|
-| Delapan foto produk | Pemilik memberikan foto dan izin publikasi untuk proyek. Versi terkompresi ada di `public/img/asli-*.webp`. Harga Kue Kacang Topping Mente mengikuti pembaruan Rp65.000 dari tim. File sumber pribadi tidak perlu disertakan di repositori publik. |
+| Foto sepuluh varian | Pemilik memberikan foto dan izin publikasi untuk proyek. Versi terkompresi ada di `public/img/asli-*.webp`. Harga Kue Kacang Topping Mente mengikuti pembaruan Rp65.000 dari tim. File sumber pribadi tidak perlu disertakan di repositori publik. |
 | Foto cerita, tekstur remah dan gambar berbagi | Foto yang sama digunakan untuk `cerita-*.webp`, `remah.webp` dan bagian foto di `berbagi.jpg`. Komposisi gambar berbagi dibuat dengan `tests/social.mjs`. |
 | Identitas dan kutipan | Logo berasal dari gambar pemilik, lalu diperjelas dengan bantuan AI. Kutipan di Cerita Kami berasal dari jawaban tertulis pemilik tentang belajar resep. Nomor kontak digunakan untuk pemesanan. |
-| Ilustrasi | Imagegen digunakan untuk `membentuk-nastar.webp`, elemen rasa, ilustrasi kue satuan, isian dan eksplorasi kemasan. Tangan pada ilustrasi tidak mewakili identitas pemilik. Keterangan “Ilustrasi AI” ada di bagian cerita. |
-| Visual produk | Model prosedural, shader, desain label, motif ketupat dan ikon antarmuka dibuat untuk proyek ini. `cover-*.webp` dan `thumb-*.webp` menggunakan geometri Three.js. Pratinjau Kastengel, Chococips Cookies, Nutella Choconut dan Kue Kacang Topping Mente dirender secara lokal dengan pencahayaan prosedural. Dua produk baru diberi label ilustrasi karena belum tersedia foto pemilik. Jumlah kue serta kemasan pada layar hanya untuk memperlihatkan varian. |
+| Ilustrasi | Imagegen digunakan untuk elemen rasa, ilustrasi kue satuan, isian dan eksplorasi kemasan. Foto loyang Nastar di bagian cerita berasal dari pemilik. |
+| Visual produk | Model prosedural, shader, desain label, motif ketupat dan ikon antarmuka dibuat untuk proyek ini. `cover-*.webp` dan `thumb-*.webp` menggunakan geometri Three.js. Pratinjau Kastengel, Chococips Cookies, Nutella Choconut dan Kue Kacang Topping Mente dirender secara lokal dengan pencahayaan prosedural. Foto Kastengel dan Chococips Cookies juga menjadi sumber tekstur remah. Jumlah kue serta kemasan pada layar hanya untuk memperlihatkan varian. |
 | Video inspirasi | Referensi dari tim dipelajari untuk urutan animasi, pemilihan produk, komposisi dan alur. Cuplikan, merek, musik dan audio referensi tidak disertakan. |
 | Montserrat | SIL OFL 1.1, salinan di [lisensi font](public/fonts/Montserrat-OFL.txt). Judul memakai serif dari perangkat pengunjung. |
 | Three.js | MIT, salinan di [lisensi Three.js](public/licenses/Three-MIT.txt). |

@@ -27,7 +27,7 @@ for(const p of products){
       if(obj.isInstancedMesh)assert(obj.instanceMatrix.array.every(Number.isFinite))
     })
   }
-  for(const prefix of ['cover-','thumb-','mini-','',...p.illustration?[]:['asli-']]){
+  for(const prefix of ['cover-','thumb-','mini-','','asli-']){
     const data=await sharp('public/img/'+prefix+p.id+'.webp').raw().toBuffer()
     assert(data.length>0)
   }
@@ -38,6 +38,9 @@ for(const small of [false,true]){
   assert.deepEqual(dark.array,shape('thumbprint').array)
   assert(dark.getY(0)<.3&&dark.getY(0)>0)
   assert(Math.max(...Array.from({length:dark.count},(_,i)=>dark.getY(i)))>.39)
+}
+for(const extra of ['asli-kastengel-toples','loyang-nastar','remah-kastengel','remah-chococips']){
+  await sharp('public/img/'+extra+'.webp').raw().toBuffer()
 }
 const controls={}
 globalThis.document={getElementById:key=>controls[key]??={
@@ -62,4 +65,4 @@ controls.when.validity.valid=false
 prepareOrder(order)
 assert(!controls.wa.href)
 if(process.argv.includes('--sample'))console.log(text)
-else console.log('PASS 10 products, 48 decoded assets, 3D meshes, Nutella centres and WhatsApp draft')
+else console.log('PASS 10 products, 54 decoded assets, 3D meshes, Nutella centres and WhatsApp draft')

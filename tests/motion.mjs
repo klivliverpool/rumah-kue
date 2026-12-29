@@ -1,7 +1,16 @@
 import assert from 'node:assert/strict'
 import {OrthographicCamera,Vector3} from 'three'
-import {flightEnd,packageFlight,exitDistance,swipeDirection,trackPose,layout} from '../src/motion.ts'
+import {flightEnd,packageFlight,exitDistance,swipeDirection,trackPose,layout,wheelGesture} from '../src/motion.ts'
 import {products} from '../src/catalog.ts'
+
+const wheel=wheelGesture()
+const tail=[[0,65],[70,37],[120,21],[235,7],[360,10],[455,5],[580,.25],[681,9]]
+assert.deepEqual(tail.map(([t,x])=>wheel(t,x)),[1,0,0,0,0,0,0,0])
+assert.equal(wheel(1100,-8),0)
+assert.equal(wheel(1110,-20),-1)
+assert.equal(wheel(1500,120,true),0)
+assert.equal(wheel(1570,120),0)
+assert.equal(wheel(2050,120),1)
 
 for(const x of [-410,0,410]){
   const path=Array.from({length:121},(_,i)=>packageFlight(i/120,x,205,.35,-6))

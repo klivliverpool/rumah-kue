@@ -25,6 +25,21 @@ export function exitDistance(viewWidth:number,width:number,height:number){
   return Math.ceil((viewWidth+Math.hypot(width,height))/2)+46
 }
 
+// Include the fractional tail of a trackpad gesture in the idle interval.
+export function wheelGesture(){
+  let last=-Infinity,travel=0,committed=false
+  return (now:number,delta:number,blocked=false)=>{
+    if(now-last>300){travel=0;committed=false}
+    last=now
+    if(blocked)committed=true
+    if(committed)return 0
+    travel+=delta
+    if(Math.abs(travel)<26)return 0
+    committed=true
+    return Math.sign(travel)
+  }
+}
+
 export function swipeDirection(dx:number,speed:number,span:number){
   const projected=dx+speed*85
   if(Math.abs(dx)<=14||Math.abs(projected)<=Math.min(94,span*.16)||Math.sign(projected)!==Math.sign(dx))return 0

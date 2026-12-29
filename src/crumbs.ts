@@ -72,13 +72,22 @@ export function toppings(p:Product,side:number,seed:number){
   const extras=accents(p).filter(v=>v.x*side>0)
   if(extras.length){
     const cheese=p.id==='kastengel'
-    const shape=cheese?new T.BoxGeometry(2,2,2):new T.CylinderGeometry(.28,1.1,1.7,12)
+    const shape=cheese?new T.BoxGeometry(2,2,2,8,1,1):new T.SphereGeometry(1,12,8)
+    if(cheese){
+      const vertices=shape.attributes.position
+      for(let i=0;i<vertices.count;i++){
+        const u=vertices.getX(i)
+        vertices.setY(i,vertices.getY(i)+.59*Math.sin(u*3.1))
+        vertices.setZ(i,vertices.getZ(i)+.28*Math.cos(u*4.4))
+      }
+      shape.computeVertexNormals()
+    }
     const topping=new T.InstancedMesh(shape,new T.MeshStandardMaterial({roughness:cheese?.73:.43}),extras.length)
     extras.forEach(({x,y,z,w,h,d,angle},i)=>{
-      matrix.position.set(x,y,z);matrix.rotation.set(.09*Math.cos(i),angle,.12*Math.sin(i))
+      matrix.position.set(x,y,z);matrix.rotation.set(cheese?.06*Math.cos(i):.12,angle,cheese?0:.14*Math.sin(i))
       matrix.scale.set(w,h,d);matrix.updateMatrix()
       topping.setMatrixAt(i,matrix.matrix)
-      topping.setColorAt(i,new T.Color(cheese?0xffc45a:0x421d11).multiplyScalar(.78+.34*rand()))
+      topping.setColorAt(i,new T.Color(cheese?0xffefbc:0x35222a).multiplyScalar(.84+.22*rand()))
     })
     root.add(topping)
   }
@@ -159,12 +168,13 @@ export function crossSection(shape:T.SphereGeometry,p:Product){
   cap.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
   cap.setIndex(faces)
   const dark=p.id==='choconut'
+  const chips=p.id==='chococips'
   const mat=new T.ShaderMaterial({
     side:T.DoubleSide,
-    uniforms:{toasted:{value:['palm','kacang','choconut'].includes(p.id)?1:0},filling:{value:null as T.Texture|null},loaded:{value:0},pineapple:{value:p.id==='nastar'?1:0},base:{value:dark?new T.Vector3(.42,.22,.13):new T.Vector3(1,.81,.49)}},
+    uniforms:{chips:{value:chips?1:0},toasted:{value:['palm','kacang','choconut'].includes(p.id)?1:0},filling:{value:null as T.Texture|null},loaded:{value:0},pineapple:{value:p.id==='nastar'?1:0},base:{value:dark?new T.Vector3(.42,.22,.13):new T.Vector3(1,.81,.49)}},
     vertexShader:`varying vec2 q; varying vec3 vView;
       void main(){q=position.zy;vView=(modelViewMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader:`varying vec3 vView; varying vec2 q;uniform float pineapple,loaded,toasted;uniform sampler2D filling;uniform vec3 base;
+    fragmentShader:`varying vec3 vView; varying vec2 q;uniform float pineapple,loaded,toasted,chips;uniform sampler2D filling;uniform vec3 base;
       float hash(vec2 p){vec3 h=fract(vec3(p.xyx)*vec3(.1031,.103,.0973));h+=dot(h,h.yzx+33.33);return fract((h.x+h.y)*h.z);}
       float noise(vec2 p){
         vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -187,6 +197,10 @@ export function crossSection(shape:T.SphereGeometry,p:Product){
         float shade=.81+.19*abs(dot(face,normalize(vec3(-.4,.32,1.))));
         cake*=.96+.11*noise(q*140.)-.14*pit;
         cake=mix(cake,vec3(.84,.59,.28),toasted*smoothstep(.68,.86,noise(q*11.+noise(q*31.)))*.67);
+        if(chips>.5){
+          float spots=min(length((q-vec2(.31,.046))*vec2(.8,1.3)),length(q-vec2(-.48,-.057)));
+          cake=mix(cake,vec3(.085,.034,.022),1.-smoothstep(.073,.097,spots+.03*(c-.5)));
+        }
         gl_FragColor=vec4(cake*(.92+.12*q.y)*shade,1.);
       }`
   })
