@@ -127,6 +127,9 @@ summary::-webkit-details-marker{display:none}
 summary:after{content:'+';font:26px var(--serif)}
 details[open] summary:after{content:'−'}
 details p:last-child{padding-bottom:22px}
+footer .map-link{display:inline-flex;align-items:center;gap:9px;min-height:44px;max-width:100%;text-align:left}
+footer .map-link svg{flex:none}
+footer .map-link small{display:block;text-decoration:underline;text-underline-offset:3px;margin-top:4px}
 footer>div{padding:32px 0;gap:18px;flex-wrap:wrap;font-size:15px}
 
 #welcome{position:fixed;inset:0;z-index:10;background:radial-gradient(ellipse,#af4c17,#5a1f0c);color:var(--cream);display:grid;place-items:center;pointer-events:none;animation:unveil .54s 2.05s both ease}
