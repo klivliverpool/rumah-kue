@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs'
 import {registerHooks} from 'node:module'
 import assert from 'node:assert/strict'
 import {MeshStandardMaterial} from 'three'
@@ -17,10 +18,16 @@ const id=name=>products.find(p=>p.id===name)
 assert.equal(id('kastengel').price,85000)
 assert.equal(id('chococips').price,50000)
 assert.equal(id('mente').name,'Kue Kacang Topping Mente')
+const readme=readFileSync('README.md','utf8')
 for(const p of products){
+  assert(readme.includes('?kue='+p.id+') | '+size(p)+' | '+rupiah(p.price)+' | [Foto dapur](public/img/asli-'+p.id+'.webp)'),p.id+' in README')
   assert.equal(p.ml,['kacang','lidah'].includes(p.id)?500:750)
   assert.equal(Math.round(jarScale(p)**3*750),p.ml)
   const geometry=biscuit(p)
+  const changed=biscuit(p)
+  changed.attributes.position.setX(0,100)
+  changed.dispose()
+  assert.notEqual(biscuit(p).attributes.position.getX(0),100)
   for(const mesh of [crossSection(geometry,p),toppings(p,-1,726),toppings(p,1,726),fillJar(p,new MeshStandardMaterial())]){
     mesh.traverse(obj=>{
       if(obj.isMesh)assert(obj.geometry.attributes.position.array.every(Number.isFinite))
@@ -68,6 +75,11 @@ assert.match(text,/Kode pesanan — RK-\d{8}-[A-Z0-9]{7}/)
 assert.equal(text,controls.draft.value)
 controls.wa.onclick({})
 assert.equal(controls.wa.href,link.href)
+controls.notes.value='Ambil pagi & siang? #42'
+controls.when.value='2031-05-15'
+prepareOrder(order)
+const detail=new URL(controls.wa.href).searchParams.get('text')
+assert(detail.includes(controls.notes.value)&&detail.includes('15 Mei 2031'))
 controls.customer.value=''
 prepareOrder(order)
 assert.notEqual(controls.wa.href,link.href)

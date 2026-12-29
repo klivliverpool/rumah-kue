@@ -1,3 +1,36 @@
+#mix-existing{display:block;line-height:1.5;margin-block:10px;color:#ffe3a6}
+#products .choice:focus-visible{outline-offset:4px;border-radius:8px}
+#dots button:focus-visible{outline:2px solid var(--cream);outline-offset:-3px;border-radius:8px}
+/* The catalogue can also be browsed without horizontal gestures. */
+.catalog-tools,#catalog-toggle{display:flex;align-items:center}
+.catalog-tools{gap:clamp(16px,2vw,32px);flex-wrap:wrap}
+#catalog-toggle{min-height:44px;gap:9px;color:#813312;font-size:14px;font-weight:600}
+#catalog-toggle span{text-decoration:underline;text-underline-offset:5px}
+@media(min-width:801px) and (max-width:980px){
+  #sequence{display:none}
+  #open{font-size:20px}
+}
+#catalog-toggle svg{transition:rotate .5s var(--spring)}
+#catalog-toggle[aria-expanded=true] svg{rotate:90deg}
+#products.expanded{
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:32px 2vw;overflow:visible;scroll-snap-type:none;cursor:auto;touch-action:pan-y pinch-zoom
+}
+#products.expanded .choice{min-width:0;cursor:pointer}
+#products.expanded .choice span{font-size:clamp(21px,1.9vw,34px);text-wrap:balance}
+#products.expanded .choice small{margin-top:auto;padding-top:6px}
+@media(max-width:990px){
+  #products.expanded{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .catalog-tools .scroll-note{display:none}
+}
+@media(max-width:620px){
+  #products.expanded{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 4vw}
+  #products.expanded .choice span{font-size:clamp(19px,5vw,24px);margin-top:10px}
+  #products.expanded .choice small{font-size:clamp(11px,3.2vw,14px)}
+  #catalog-toggle{font-size:13px;gap:6px}
+  .choose-heading h2{font-size:clamp(29px,8vw,40px)}
+}
+@media(prefers-reduced-motion:reduce){#catalog-toggle svg{transition:none}}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #hint{position:absolute;text-align:center;left:50%;translate:-50% 0;color:#fff9e9;font-size:clamp(13px,1vw,18px);pointer-events:none;text-shadow:0 1px 4px #4d1a0080;white-space:nowrap}
 #hint{bottom:16%;display:flex;align-items:center;gap:.8em;transition:opacity .5s,translate .6s var(--spring);animation:appearTip .65s 1.75s backwards}

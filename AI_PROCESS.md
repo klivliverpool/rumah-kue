@@ -24,33 +24,46 @@ Kanvas yang sama berpindah dari beranda ke detail dengan ukuran dan posisi awal 
 
 Model di Dapur dan detail memakai shader yang sama. Gulir mengubah adonan, warna panggang, topping, alas kayu, loyang dan piring. Setiap rasa memiliki empat tahap tanpa takaran atau resep. Lihat [pengendali Dapur](src/kitchen.ts) dan [adegan pembuatan](src/oven.ts).
 
-| Beranda sebelum iterasi paket | Beranda terkini |
-|---|---|
-| ![Beranda lama](docs/beranda-sebelum.jpg) | ![Beranda terkini](docs/beranda.jpg) |
+## Arsip visual sebelum katalog diperluas menjadi sepuluh rasa
 
-| Dapur sebelum revisi | Dapur terkini |
+Tangkapan layar berikut mendokumentasikan tahap pengembangan. Untuk melihat aset saat ini, buka [katalog proyek](README.md#katalog).
+
+| Beranda sebelum iterasi paket | Beranda dengan paket |
 |---|---|
-| ![Dapur lama](docs/dapur-sebelum.jpg) | ![Dapur terkini](docs/dapur.jpg) |
+| ![Beranda lama](docs/beranda-sebelum.jpg) | ![Beranda saat iterasi paket](docs/beranda.jpg) |
+
+| Dapur sebelum revisi | Dapur pada iterasi delapan rasa |
+|---|---|
+| ![Dapur lama](docs/dapur-sebelum.jpg) | ![Dapur pada iterasi delapan rasa](docs/dapur.jpg) |
 
 ## Dari pertanyaan harga ke fitur paket
 
-Dalam audit bersama Codex, tim memilih untuk menambahkan simulasi anggaran. Delapan jenis kue menghasilkan 255 himpunan rasa yang tidak kosong. Perhitungan dilakukan di perangkat dengan menjumlahkan harga katalog, memilih jumlah rasa yang sesuai, lalu menyaring pilihan yang terlalu mahal. Jika memungkinkan, saran pertama memasukkan Nastar karena pemilik menyebutnya sebagai produk terlaris. Anggaran berlaku untuk kombinasi yang sedang disusun. Pesanan lama tetap ikut dihitung di keranjang.
+Dalam audit bersama Codex, tim memilih untuk menambahkan simulasi anggaran. Sepuluh jenis kue menghasilkan 1.023 kombinasi rasa yang tidak kosong. Perhitungan dilakukan di perangkat dengan menjumlahkan harga katalog, memilih jumlah rasa yang sesuai, lalu menyaring pilihan yang terlalu mahal. Jika memungkinkan, saran pertama memasukkan Nastar karena pemilik menyebutnya sebagai produk terlaris. Anggaran berlaku untuk kombinasi yang sedang disusun. Pesanan lama tetap ikut dihitung di keranjang.
 
 Contoh untuk Rp150.000 adalah Nastar Rp75.000 dan Putri Salju Rp65.000. Pengunjung melihat total Rp140.000 dan sisa Rp10.000. Fitur Ganti memeriksa ulang harga sebelum menampilkan rasa pengganti. Tidak ada diskon rekaan. Satu paket berisi satu toples per rasa. Untuk beberapa toples dari rasa yang sama, ubah jumlah di keranjang.
 
 ![Simulasi paket](docs/paket.jpg)
 
-## Satu merek, delapan label
+## Satu merek, sepuluh label
 
 > Beda kue beda label.
 
 Tim mengoreksi pembacaan awal gambar identitas. Kata Nastar menunjukkan rasa. Saat menggambar label, situs memakai bentuk rumah dan pita Rumah Kue dari logo pemilik, lalu mencetak nama varian pada kertas yang warnanya disesuaikan dengan rasa. Gambar katalog dirender ulang dari model yang sama. Foto asli di panel produk diberi bingkai cetak, kain kotak-kotak dan cap Rumah Kue. Hiasan disembunyikan saat pembeli memperbesar foto.
 
-![Foto dapur Cokelat Mente](docs/foto-dapur.jpg)
+| Produk | Foto pemilik | Model untuk katalog |
+|---|---|---|
+| Kastengel | <img src="public/img/asli-kastengel.webp" width="140" alt="Kastengel asli"> | <img src="public/img/thumb-kastengel.webp" width="140" alt="Kemasan Kastengel"> |
+| Chococips Cookies | <img src="public/img/asli-chococips.webp" width="140" alt="Kukis asli"> | <img src="public/img/thumb-chococips.webp" width="140" alt="Kemasan kukis"> |
+
+## Pengujian setelah revisi pemilik
+
+- **Keranjang.** Dengan simulasi DOM, tim membuka kembali pesanan satu Chococips Cookies. Harga sempat berubah dari Rp50.000 menjadi Rp100.000. Kini tombol berubah menjadi Lihat pesanan dan jumlah tetap satu sampai pembeli menekan +. [Uji regresi](tests/storefront.mjs) juga memeriksa pergantian mode katalog.
+- **Model 3D.** Model di Dapur berubah saat digulir. Kami menyimpan bentuk dasar per produk dan menyalin datanya untuk tiap adegan. [Tes katalog](tests/catalog.mjs) mengubah satu titik pada salinan dan memeriksa bentuk berikutnya. [Tes dapur](tests/kitchen.mjs) memeriksa seluruh titik ketika proses memanggang selesai.
+- **Paket.** Tombol Ganti membatasi pilihan sesuai sisa anggaran. Jika keranjang sudah terisi, nilai sebelumnya ditampilkan di dekat tombol tambah agar pembeli tahu bahwa paket akan digabungkan.
 
 ## Apa yang diuji
 
-- [Alur utama](tests/smoke.mjs) memeriksa delapan varian, sepuluh lebar layar, gestur, keyboard, kue terbelah, foto produk, keranjang dan tampilan tanpa WebGL.
+- [Alur utama](tests/smoke.mjs) memeriksa sepuluh varian, sepuluh lebar layar, gestur, keyboard, kue terbelah, foto produk, keranjang dan tampilan tanpa WebGL.
 - [Anggaran dan pesanan](tests/checkout.mjs) memeriksa anggaran minimum, pergantian rasa, penjumlahan, penolakan tanggal lampau, keterbacaan tombol di layar kecil, aksesibilitas dan isi tautan WhatsApp. Tes membaca draf lokal tanpa mengirim pesan.
 - [Lighthouse](tests/lighthouse.mjs) menjalankan panel Lighthouse di Chromium lokal terhadap build produksi. Ringkasan tersimpan di folder docs.
 - Tim menemukan kasus saat peramban tidak menghasilkan klik setelah geser pada layar sentuh. Penanganan sentuhan sekarang memeriksa pelepasan jari dan membedakannya dari gerakan seret. Kasus lain muncul ketika mode foto tertinggal setelah pratinjau ditutup. Statusnya kini diatur ulang saat kembali ke beranda.

@@ -26,14 +26,24 @@ export function accents(p:Product){
   return []
 }
 // A separate projection for the top keeps toppings fixed to the biscuit when rotated.
+// The oven deforms its own vertices. Keep an untouched template for each
+// product and size, then copy the buffers for independent edits and disposal.
+const templates=new WeakMap<Product,Map<boolean,T.SphereGeometry>>()
 export function biscuit(p:Product,small=false){
+  let variants=templates.get(p)
+  if(!variants){variants=new Map();templates.set(p,variants)}
+  let model=variants.get(small)
+  if(!model){model=shape(p,small);variants.set(small,model)}
+  return Object.assign(new T.BufferGeometry().copy(model),{parameters:model.parameters})
+}
+function shape(p:Product,small:boolean){
   const g=new T.SphereGeometry(1,small?14:56,small?8:40)
   const pos=g.getAttribute('position')
   const uv=g.getAttribute('uv')
   const filled=p.id==='thumbprint'||p.id==='choconut'
   const flat=filled||['mente','kacang','chococips'].includes(p.id)
   const base=new T.Color(p.color)
-  const colors=[]
+  const colors=new Float32Array(pos.count*3)
   for(let i=0;i<pos.count;i++){
     const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i)
     const r=Math.hypot(x,z)
@@ -76,10 +86,12 @@ export function biscuit(p:Product,small=false){
     pos.setXYZ(i,X*rough,Y*rough,Z*rough)
     uv.setXY(i,u,v)
     const grain=.95+.05*Math.sin(93*x+55*y+137*z)
-    const bottom=base.clone().multiplyScalar(grain*(.7+.26*(y+1)))
-    colors.push(bottom.r,bottom.g,bottom.b)
+    const shade=grain*(.7+.26*(y+1))
+    colors[3*i]=base.r*shade
+    colors[3*i+1]=base.g*shade
+    colors[3*i+2]=base.b*shade
   }
-  g.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+  g.setAttribute('color',new T.BufferAttribute(colors,3))
   g.computeVertexNormals()
   return g
 }

@@ -1,8 +1,10 @@
 import {preview} from 'vite'
 import {chromium} from 'playwright'
-import {writeFile} from 'node:fs/promises'
+import {mkdir,writeFile} from 'node:fs/promises'
 
 // Use the Lighthouse panel bundled with Playwright Chromium. No external audit service.
+const output='private/audit'
+await mkdir(output,{recursive:true})
 const server=await preview({preview:{host:'127.0.0.1',port:0,open:false}})
 try{
   for(const device of ['Mobile','Desktop']){
@@ -55,7 +57,7 @@ try{
       }
       if(!report)throw Error('Lighthouse did not finish in 90 seconds')
       console.log(report)
-      await writeFile('docs/lighthouse-'+device.toLowerCase()+'.json',JSON.stringify(report,null,2)+'\n')
+      await writeFile(output+'/lighthouse-'+device.toLowerCase()+'.json',JSON.stringify(report,null,2)+'\n')
     }finally{await b.close()}
   }
 }finally{await server.close()}

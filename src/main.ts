@@ -116,6 +116,7 @@ function prepareSides(){
     void cover(p).decode().catch(()=>{})
   }
 }
+let photoOnly=false
 const lowData=(navigator as Navigator & {connection?:{saveData:boolean}}).connection?.saveData
 if(!lowData)setTimeout(prepareSides,2200)
 function offscreen(){
@@ -168,7 +169,7 @@ function select(i:number,initial=false,drag?:DragPose){
   $('cost').textContent=rupiah(p.price)
   $('size').textContent=size(p)
   $('sequence').textContent=String(index+1).padStart(2,'0')+' / '+products.length
-  show.setAttribute('aria-label','Buka toples '+p.name)
+  show.setAttribute('aria-label',(photoOnly?'Lihat foto ':'Buka toples ')+p.name)
   document.documentElement.style.setProperty('--tint',p.tint)
   if(!initial&&!reduce.matches){
     const wash=document.createElement('div')
@@ -202,6 +203,7 @@ function select(i:number,initial=false,drag?:DragPose){
   dots.forEach((btn,j)=>btn.setAttribute('aria-pressed',String(index===j)))
   fitTitle()
   if(initial)return
+  updateOrderButton('order',p)
   hideTip()
   // A single incoming animation owns the jar, including catalogue jumps.
   holdCover=true
@@ -244,8 +246,19 @@ function transition(dir:number,delay=0,drag?:DragPose){
 }
 // Native touch scrolling on mobile, mouse drag with release momentum on desktop.
 let railDrag:{origin:number;scroll:number;last:number;speed:number;active:boolean}|undefined
+const catalogToggle=$('catalog-toggle')
+let expanded=false
+catalogToggle.onclick=()=>{
+  expanded=!expanded
+  catalogToggle.setAttribute('aria-expanded',String(expanded))
+  catalogToggle.querySelector('span')!.textContent=expanded?'Mode geser':'Lihat semua'
+  rail.classList.toggle('expanded',expanded)
+  document.querySelector<HTMLElement>('.catalog-tools .scroll-note')!.hidden=expanded
+  rail.scrollTo({left:0,behavior:'instant'})
+  if(!reduce.matches)choices.forEach((el,i)=>enter(el,0,0,310,i*24))
+}
 rail.onpointerdown=e=>{
-  if(e.pointerType==='mouse'&&e.button===0)
+  if(!expanded&&e.pointerType==='mouse'&&e.button===0)
     railDrag={origin:e.clientX,scroll:rail.scrollLeft,last:e.clientX,speed:0,active:false}
 }
 rail.onpointermove=e=>{
@@ -356,7 +369,7 @@ scene.onpointerdown=e=>{
   start=previousX=e.clientX;track=e.pointerId;dx=speed=0;block=false
   lastMove=e.timeStamp
   span=Math.min(innerWidth*.81,Math.max(show.offsetWidth*1.42,innerWidth*.52))
-  rotating=show.contains(e.target as Node)&&Math.abs(e.clientX-innerWidth/2)<show.offsetWidth*.39
+  rotating=!photoOnly&&show.contains(e.target as Node)&&Math.abs(e.clientX-innerWidth/2)<show.offsetWidth*.39
   if(rotating&&!studio){
     const id=current.id
     void warm().then(()=>{
@@ -452,13 +465,21 @@ show.onkeydown=e=>{
 }
 select(index,true)
 const tip=$('hint')
-const introPlayed=!reduce.matches&&!location.hash&&!params.has('kue')&&!lowData
+function shouldPlayIntro(){
+  if(reduce.matches||location.hash||params.has('kue')||lowData)return false
+  try{
+    if(sessionStorage.getItem('rk:intro'))return false
+    sessionStorage.setItem('rk:intro','1')
+  }catch{/* Storage may be disabled. */}
+  return true
+}
+const introPlayed=shouldPlayIntro()
 function hideTip(){
   tip.classList.add('learned')
   try{sessionStorage.setItem('rk:gesture','1')}catch{}
 }
 try{if(sessionStorage.getItem('rk:gesture'))tip.classList.add('learned')}catch{}
-setTimeout(()=>{tip.querySelector('span')!.textContent='Geser latar untuk ganti rasa'},introPlayed?6200:5200)
+setTimeout(()=>{if(!photoOnly)tip.querySelector('span')!.textContent='Seret toples untuk memutar'},introPlayed?6200:5200)
 setTimeout(()=>tip.classList.add('learned'),introPlayed?11300:10300)
 const album=document.querySelector('.album')!
 const loadPhotos=new IntersectionObserver(entries=>{
@@ -536,9 +557,20 @@ try{
     if(Number.isInteger(n)&&n>=1&&n<=99)cart.set(p,n)
   }
 }catch{/* Storage is optional, e.g. private browsing. */}
+function updateOrderButton(id:string,p:Product){
+  const button=$(id)
+  const label=cart.has(p)?'Lihat pesanan':'Pesan sekarang'
+  button.querySelector('span')!.textContent=label
+  button.setAttribute('aria-label',label+' · '+p.name)
+}
 function updateCount(){
-  $('count').textContent=String(Array.from(cart.values()).reduce((n,v)=>n+v,0))
-  try{localStorage.setItem(storageKey,JSON.stringify(Object.fromEntries(Array.from(cart,([p,n])=>[p.id,n]))))}catch{}
+  updateOrderButton('order',current)
+  const pairs=Array.from(cart)
+  const totalPrice=pairs.reduce((sum,[p,n])=>sum+n*p.price,0)
+  $('count').textContent=String(pairs.reduce((n,[,v])=>n+v,0))
+  $('mix-existing').hidden=!totalPrice
+  $('mix-existing').textContent=totalPrice?'Di pesananmu sudah ada kue senilai '+rupiah(totalPrice)+'. Paket ini akan ditambahkan ke pesanan itu.':''
+  try{localStorage.setItem(storageKey,JSON.stringify(Object.fromEntries(pairs.map(([p,n])=>[p.id,n]))))}catch{}
 }
 updateCount()
 function renderCart(){
@@ -594,7 +626,7 @@ let packageView:{item:Product;source:HTMLElement}|undefined
 function viewed(){return packageView?.item??current}
 function showCart(add:boolean){
   if(closing)return
-  if(add)cart.set(viewed(),Math.min(99,(cart.get(viewed())??0)+1))
+  if(add&&!cart.has(viewed()))cart.set(viewed(),1)
   leaveFor(()=>{
     renderCart()
     basket.showModal()
@@ -615,7 +647,10 @@ const borrowJar=setupSelection(items=>{
 })
 $('cart').onclick=()=>showCart(false)
 $('order').onclick=$('add').onclick=()=>showCart(true)
-$('more').onclick=()=>closeBasket(()=>{choices[index].focus({preventScroll:true});$('pilihan').scrollIntoView({block:'center'})})
+$('more').onclick=()=>closeBasket(()=>{
+  choices[index].focus({preventScroll:true})
+  choices[index].scrollIntoView({block:'center',inline:'center',behavior:reduce.matches?'instant':'smooth'})
+})
 
 let studio:Display|undefined
 let ticket=0
@@ -702,7 +737,7 @@ function restore(){
   viewer.classList.remove('leaving','reading','photo')
   sheet.inert=false
   viewer.style.removeProperty('--veil')
-  if(!studio&&heroVisible)void warm()
+  if(!studio&&heroVisible&&!lowData)void warm()
 }
 // When moving straight to another section, let the next view take focus
 // without replaying the whole journey back to the centre of the hero.
@@ -752,7 +787,7 @@ function showPhoto(reason='Ketuk foto untuk memperbesar'){
   copyVisible(true)
   if(studio&&stage.querySelector('canvas'))studio.move($('turntable'))
   photoMode=true
-  $('switch').textContent='Buka toples'
+  $('switch').textContent=photoOnly?'Coba 3D lagi':'Buka toples'
   $('status').textContent=reason
   stage.hidden=true
   actual.hidden=false
@@ -790,6 +825,7 @@ actual.onclick=()=>{
   $('status').textContent=active?'Ketuk untuk memperkecil':'Ketuk foto untuk memperbesar'
 }
 function warm(){
+  if(photoOnly)return Promise.resolve()
   if(modelId===viewed().id&&loading)return loading
   dispose()
   modelId=viewed().id
@@ -797,6 +833,9 @@ function warm(){
   const failed=()=>{
     if(id!==ticket)return
     dispose()
+    photoOnly=true
+    $('open').querySelector('span')!.textContent='Lihat foto'
+    show.setAttribute('aria-label','Lihat foto '+current.name)
     tip.querySelector('span')!.textContent='Geser latar untuk ganti rasa'
     if(viewer.open)showPhoto('Geser layar untuk melihat rincian.')
   }
@@ -879,6 +918,7 @@ function preview(photo:boolean){
   $('share-result').textContent=''
   $('share-url').hidden=true
   const item=viewed()
+  updateOrderButton('add',item)
   $('view-title').textContent=item.name
   $('description').textContent=item.description
   $('view-price').textContent=rupiah(item.price)+' · '+size(item)
@@ -886,11 +926,18 @@ function preview(photo:boolean){
   viewer.style.setProperty('--veil','0')
   viewer.showModal()
   viewer.scrollTop=0
-  if(photo)showPhoto()
+  if(photo||photoOnly)showPhoto()
   else void showModel()
 }
 $('show').onclick=$('open').onclick=()=>preview(false)
-$('switch').onclick=()=>{viewer.scrollTop=0;photoMode?void showModel(true):showPhoto()}
+$('switch').onclick=()=>{
+  viewer.scrollTop=0
+  if(!photoMode){showPhoto();return}
+  photoOnly=false
+  $('open').querySelector('span')!.textContent='Buka toples'
+  show.setAttribute('aria-label','Buka toples '+current.name)
+  void showModel(true)
+}
 $('how').onclick=e=>{
   e.preventDefault()
   const id=viewed().id
@@ -925,6 +972,6 @@ viewer.addEventListener('touchend',e=>{
 let heroVisible=hero.getBoundingClientRect().bottom>0
 new IntersectionObserver(([entry])=>{
   heroVisible=entry.isIntersecting
-  if(heroVisible&&!viewer.open&&!studio&&!loading&&track===-1)void warm()
+  if(heroVisible&&!lowData&&!viewer.open&&!studio&&!loading&&track===-1)void warm()
 },{rootMargin:'120px 0px'}).observe(hero)
-if(heroVisible)void warm()
+if(heroVisible&&!lowData)void warm()

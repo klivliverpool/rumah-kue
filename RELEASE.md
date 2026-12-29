@@ -11,7 +11,7 @@
 ## Sebelum tim menerbitkan situs
 
 - [ ] Cocokkan [data produk](PRODUCT.md) dengan pemilik, terutama waktu produksi dan kemungkinan pengambilan sendiri.
-- [ ] Jalankan `npm test` dengan Chromium. Cek perpindahan Kastengel ke Chococips Cookies dan kembali, lalu uji tombol foto kedua Kastengel.
+- [ ] Jalankan `npm run audit:browser` dengan Chromium. Periksa hasil di `private/audit/`. Cek perpindahan Kastengel ke Chococips Cookies dan kembali, lalu uji tombol foto kedua Kastengel.
 - [ ] Uji pada Android dan Safari iPhone. Coba seret toples, geser latar, buka, pilih kue, cubit, belah, kembali, lalu gulir ke Dapur. Periksa juga tanpa WebGL dan dengan pengaturan kurangi gerakan.
 - [ ] Minta calon pembeli menemukan foto produk, menyusun dua toples dengan batas Rp150.000 dan menyiapkan chat. Periksa apakah harga dan langkah konfirmasi bisa dipahami tanpa panduan.
 - [x] Build lokal menggunakan domain produksi [Rumah Kue](https://rumah-kue-two.vercel.app/) untuk alamat kanonis dan gambar berbagi.

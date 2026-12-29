@@ -49,16 +49,16 @@
      <span id="turntable"></span><img id="jar" src="/img/cover-nastar.webp" alt="Ilustrasi kemasan Nastar" width="490" height="565" fetchpriority="high" draggable="false">
    </button>
  </div>
- <div id="hint" aria-hidden="true"><i data-icon="gesture"></i><span>Seret toples untuk memutar</span></div>
+ <div id="hint" aria-hidden="true"><i data-icon="gesture"></i><span>Geser latar untuk ganti rasa</span></div>
  <div class="buy">
    <h1 id="name" aria-live="polite">Nastar</h1>
    <div class="price"><strong id="cost">Rp75.000</strong><span id="size">750 ml</span></div>
-   <button class="pill" id="order"><i data-icon="bag"></i>Pesan sekarang</button>
+   <button class="pill" id="order"><i data-icon="bag"></i><span>Pesan sekarang</span></button>
  </div>
- <button id="open"><i data-icon="cube"></i>Buka toples</button>
+ <button id="open"><i data-icon="cube"></i><span>Buka toples</span></button>
  <div class="arrows">
   <span id="sequence">01 / 10</span>
-  <div id="dots" aria-label="Ganti rasa"></div>
+  <div id="dots" role="group" aria-label="Ganti rasa"></div>
  </div>
 </section>
 </main>
@@ -66,7 +66,13 @@
 <section id="pilihan" class="picker" aria-label="Pilihan kue">
  <div class="wrap choose-heading">
    <div><h2>Sepuluh <em>rasa.</em></h2></div>
-   <span class="scroll-note"><i data-icon="gesture"></i> Geser untuk melihat semua</span>
+   <div class="catalog-tools">
+    <span class="scroll-note"><i data-icon="gesture"></i>Geser untuk memilih</span>
+    <button id="catalog-toggle" type="button" aria-controls="products" aria-expanded="false">
+     <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="2" width="6" height="6" rx="1.5"/><rect x="12" y="2" width="6" height="6" rx="1.5"/><rect x="2" y="12" width="6" height="6" rx="1.5"/><rect x="12" y="12" width="6" height="6" rx="1.5"/></svg>
+     <span>Lihat semua</span>
+    </button>
+   </div>
  </div>
  <div id="products"></div>
 </section>
@@ -94,6 +100,7 @@
     <div class="mix-count"><span>Jumlah toples</span><div><button id="mix-minus" aria-label="Kurangi jumlah toples">−</button><strong id="jar-count"></strong><button id="mix-plus" aria-label="Tambah jumlah toples">+</button></div></div>
     <ul id="mix-list" aria-label="Isi paket"></ul>
     <div class="mix-total"><strong id="mix-price"></strong><span id="balance"></span></div>
+    <small id="mix-existing" hidden></small>
     <button id="mix-add" class="pill"><i data-icon="bag"></i>Tambah paket ke pesanan</button>
     <small>Satu toples per rasa. Total mengikuti harga katalog, di luar ongkir.</small>
    </div>
@@ -132,12 +139,12 @@
      <h2>Berawal dari <em>satu dapur.</em></h2>
      <p>Pada 2022, kami mulai membuat kue untuk menambah penghasilan keluarga. Semuanya berawal di dapur rumah kami di Desa Sumbermanjing Kulon.</p>
      <blockquote>“Untuk resep belajar sendiri dan lihat di sosmed”<cite>Pemilik Rumah Kue</cite></blockquote>
-     <p>Resep bisa kami temukan di layar. Untuk tahu bagaimana rasanya, kami harus mencoba membuatnya sendiri.</p>
+     <p>Dari layar ponsel, kami belajar membuat kue. Di dapur ini, kami mencoba sendiri sampai menemukan rasa yang kami suka.</p>
     </article>
     <article><img class="tray-photo" loading="lazy" src="/img/cerita-choconut.webp" alt="Choconut yang baru ditata di loyang Rumah Kue" width="475" height="633">
      <h2>Dari teman kerja <em>ke meja Lebaran.</em></h2>
-     <p>Yang pertama mencicipi dan memesan adalah teman kerja dan orang-orang terdekat. Dari semua kue yang kami buat, nastar yang paling sering mereka minta.</p>
-     <p>Kini ada sepuluh rasa, semuanya kami buat tanpa bahan pengawet. Kalau ini pertama kalinya kamu mampir, coba buka satu toples. Siapa tahu ada yang cocok untuk disuguhkan di rumah.</p>
+     <p>Pesanan pertama datang dari teman kerja dan orang-orang terdekat. Kalau ditanya kue apa yang paling sering mereka pesan, jawabannya selalu sama. Nastar.</p>
+     <p>Kini ada sepuluh rasa, semuanya kami buat tanpa bahan pengawet. Kalau belum pernah mampir ke Sumbermanjing Kulon, kamu bisa mengintip isi toples dan melihat foto dari dapur kami di sini.</p>
      <a class="textlink" href="#pilihan">Lihat pilihan kue</a>
     </article>
    </div>
@@ -148,8 +155,8 @@
  <a class="textlink" href="https://wa.me/6285895706690" target="_blank" rel="noopener">Tanya lewat WhatsApp <i data-icon="arrow"></i></a>
  </div>
  <div>
- <details><summary>Bagaimana cara pesan kuenya?</summary><p>Pilih kue dan tekan “Pesan sekarang”. Atur jumlah toples di Pesanan, lalu lanjutkan ke WhatsApp. Pesanan baru tercatat setelah kami menyetujui jumlah dan waktunya di chat.</p></details>
- <details><summary>Berapa lama menunggu pesanan?</summary><p>Kami menerima pre-order. Kalau ada stok, tanyakan apakah kue bisa diterima hari ini. Sebagai gambaran, sisihkan 2–3 hari untuk pembuatan. Waktu ini masih perkiraan. Tuliskan tanggal yang kamu butuhkan di Pesanan supaya kami bisa mengecek jadwalnya.</p></details>
+ <details><summary>Bagaimana cara pesan kuenya?</summary><p>Pilih kue dan tekan “Pesan sekarang”. Jika kuenya sudah dipilih, tekan “Lihat pesanan”. Atur jumlah toples dengan tombol + atau −. Lanjutkan ke WhatsApp, kirim pesannya, lalu tunggu konfirmasi dari kami.</p></details>
+ <details><summary>Berapa lama menunggu pesanan?</summary><p>Kami menerima pre-order. Cantumkan tanggal yang kamu inginkan saat memesan. Kami akan mengecek stok dan jadwal pembuatan, lalu mengabari kamu lewat WhatsApp.</p></details>
  <details><summary>Bisa diantar dan bayar dengan apa?</summary><p>Kami melayani pengantaran langsung di sekitar Desa Sumbermanjing Kulon. Tanyakan jangkauan dan ongkir sebelum membayar. Bisa tunai atau transfer sesuai kesepakatan.</p></details>
  <details><summary>Berapa lama kuenya bisa disimpan?</summary><p>Untuk suguhan Lebaran, pilih jadwal terima mendekati hari penyajian. Daya simpan berbeda menurut isian dan tanggal pembuatan. Tanyakan batas konsumsi pesananmu saat memesan.</p><p>Tutup toples rapat, simpan di tempat sejuk dan kering, jauh dari matahari. Ambil secukupnya dengan penjepit bersih dan kering.</p></details>
  <details><summary>Apakah kemasannya sama dengan di layar?</summary><p>Tampilan toples dan model kue adalah ilustrasi. Lidah Kucing dan Kue Kacang dikemas dalam toples 500 ml. Delapan rasa lain, termasuk Kue Kacang Topping Mente, memakai toples 750 ml. Pilih “Foto dapur” untuk melihat kue asli.</p></details>
@@ -178,7 +185,7 @@
    <small role="status" id="share-result"></small>
    <input id="share-url" aria-label="Tautan untuk disalin" readonly hidden>
    <a id="how" class="textlink" href="#dapur">Ikuti prosesnya</a>
-   <div class="order-dock"><button class="pill dark" id="add"><i data-icon="bag"></i>Pesan sekarang</button></div>
+   <div class="order-dock"><button class="pill dark" id="add"><i data-icon="bag"></i><span>Pesan sekarang</span></button></div>
   </div>
  </div>
 </dialog>
@@ -190,7 +197,7 @@
  <button class="textlink" id="more">Pilih kue lain <i data-icon="right"></i></button>
  <div id="checkout">
   <div class="subtotal">Subtotal <strong id="total" aria-live="polite"></strong></div>
-  <p>Belum termasuk ongkir. Konfirmasi stok, ukuran, dan waktu pengantaran lewat chat.</p>
+  <p>Belum termasuk ongkir. Kirim pesan di WhatsApp untuk mengonfirmasi stok dan waktu pengantaran.</p>
   <details id="preferences">
    <summary>Nama, waktu &amp; pembayaran</summary>
    <div class="extras">

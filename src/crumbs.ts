@@ -140,7 +140,7 @@ export function toppings(p:Product,side:number,seed:number){
 }
 
 // The vertical meridian of the actual deformed sphere is the cut profile.
-export function crossSection(shape:T.SphereGeometry,p:Product){
+export function crossSection(shape:T.BufferGeometry & Pick<T.SphereGeometry,'parameters'>,p:Product){
   const {widthSegments:w,heightSegments:h}=shape.parameters
   const pos=shape.getAttribute('position')
   const points:T.Vector2[]=[]

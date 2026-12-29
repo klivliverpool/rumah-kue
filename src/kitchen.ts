@@ -94,7 +94,7 @@ function render(t:number){
     document.getElementById('step-title')!.textContent=title
     document.getElementById('step-desc')!.textContent=text
     Array.from(steps.children).forEach((el,i)=>el.setAttribute('aria-current',String(i===part)))
-    if(!reduce.matches){
+    if(visible&&!reduce.matches){
       copy.getAnimations().forEach(a=>a.cancel())
       copy.animate([{translate:'0 14px',opacity:.1},{translate:'0 0',opacity:1}],{duration:520,easing:bounce})
     }
@@ -122,7 +122,12 @@ function load(){
       {opacity:1,transform:'none'}
     ],{duration:690,easing:bounce})
     sync()
-  }).catch(()=>{stage.style.backgroundImage='url('+image(product.id)+')'})
+  }).catch(()=>{
+    if(id!==request||!visible)return
+    oven?.dispose()
+    oven=undefined
+    stage.style.backgroundImage='url('+image(product.id)+')'
+  })
 }
 export function chooseBake(id:string){
   selected=products.find(p=>p.id===id)!
@@ -137,8 +142,8 @@ export function chooseBake(id:string){
     el.onclick=()=>window.scrollBy({top:section.getBoundingClientRect().top+(section.offsetHeight-innerHeight)*stops[i],behavior:reduce.matches?'instant':'smooth'})
     steps.append(el)
   })
-  if(visible)load()
-  sync()
+  if(visible){load();sync()}
+  else render(0)
 }
 const linked=new URLSearchParams(location.search).get('kue')
 chooseBake(products.find(p=>p.id===linked)?.id??products[0].id)
