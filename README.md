@@ -26,7 +26,11 @@ Di `/#paket`, pengunjung bisa memilih Rp100.000, Rp150.000, Rp200.000 atau menge
 
 Pembeli dapat mengisi nama opsional, tanggal, metode pembayaran, permintaan penyerahan dan catatan. Tanggal lampau ditolak mengikuti WIB. Permintaan tetap perlu dikonfirmasi pemilik lewat WhatsApp. Toko belum memiliki data stok langsung.
 
-Setiap draf berisi kode pesanan untuk dicocokkan dengan pesan yang diterima. Untuk merekap, pemilik membuka tab **Pesanan** di berkas pribadi, mengeklik dua kali A4 atau sel kosong berikutnya di kolom A, lalu menempel satu pesan lengkap. Nomor WhatsApp diisi di kolom B dan status di kolom C. Hanya pesanan berstatus **Selesai** dengan hasil pemeriksaan **Sesuai** yang masuk ke **Ringkasan**. Periksa pesan dengan tanda **Duplikat** atau **Cek pesan** sebelum mengonfirmasi. Situs tidak mengirim data ke spreadsheet dan tidak menganggap pembukaan WhatsApp sebagai transaksi. Berkas rekap disimpan di luar repositori publik.
+## Rekap Google Sheets
+
+Setelah [aktivasi satu kali](integrations/README.md), klik **Lanjut ke WhatsApp** membuka draf chat dan mengirim rincian ke rekap pribadi. Nomor WhatsApp dan nama bersifat opsional. Menyalin draf saja tidak menulis ke rekap. Jika koneksi terputus, tombol **Coba simpan lagi** memakai kode yang sama.
+
+Setiap baris baru di **Pesanan** berstatus **Menunggu konfirmasi**. Cocokkan kode dengan pesan yang benar-benar masuk. Perubahan di WhatsApp sesudah klik perlu dicocokkan manual. Perbarui status di kolom C. Gunakan baris **Selesai** di **Ringkasan** untuk membaca nilai pesanan yang sudah selesai di luar ongkir. File Excel lama tetap dapat dipakai sebagai cadangan manual.
 
 ## Pengembangan lokal
 
@@ -39,11 +43,11 @@ Setiap draf berisi kode pesanan untuk dicocokkan dengan pesan yang diterima. Unt
 - Setelah build, `node tests/lighthouse.mjs` membuka panel Lighthouse bawaan Chromium dari Playwright dan menyimpan ringkasan uji lokal di `docs/`. Otomasi panel bergantung pada versi Chromium dan antarmuka berbahasa Inggris.
 - Jalankan `node tests/social.mjs` untuk membuat ulang gambar tautan berbagi dari foto Nastar milik pemilik.
 - Vercel menjalankan npm ci dan npm run build lalu menyajikan dist. Metadata berbagi otomatis memakai domain produksi Vercel. Untuk mengganti alamat atau memasang di hosting lain, isi variabel lingkungan `SITE_ORIGIN` dengan alamat situs lengkap termasuk https sebelum build. Vite menambahkan URL kanonis serta alamat absolut untuk kartu berbagi.
-- Untuk rilis statis hanya isi `dist/` yang diperlukan. Aset memakai jalur dari akar domain. Tidak ada backend atau integrasi pembayaran.
+- Rekap otomatis memerlukan fungsi Vercel `api/orders.js` dan konfigurasi server `RK_SHEETS`. Build tanpa konfigurasi hanya membuka WhatsApp. Jangan menyertakan kredensial dalam variabel `VITE_*`. Uji lokal memakai layanan tiruan tanpa menulis ke Google.
 
 ## Mengubah konten
 
-- `src/catalog.ts` menyimpan urutan, ID, harga per toples, kapasitas, informasi rasa, dan proses umum. Lidah Kucing dan Kue Kacang memakai toples 500 ml. Delapan produk lainnya memakai 750 ml, termasuk Kue Kacang Topping Mente Rp65.000, Kastengel Rp85.000 dan Chococips Cookies Rp50.000.
+- `src/products.json` menyimpan urutan, ID, harga per toples, kapasitas, informasi rasa, dan proses umum. Lidah Kucing dan Kue Kacang memakai toples 500 ml. Delapan produk lainnya memakai 750 ml, termasuk Kue Kacang Topping Mente Rp65.000, Kastengel Rp85.000 dan Chococips Cookies Rp50.000.
 - `index.html` menyimpan FAQ, teks usaha, tautan kontak, dan konten awal Nastar. Rencana PO 2–3 hari merupakan perkiraan. Umur simpan spesifik belum diuji dan perlu mengikuti informasi dapur. Tidak ada tanggal kedaluwarsa rekaan.
 - `src/main.ts` mengatur katalog, pratinjau, tautan per kue, keranjang lokal dan draf. Keranjang menyimpan ID dan jumlah di perangkat. Nomor tujuan mengikuti informasi pemilik.
 - `src/package-selection.ts` memilih kombinasi rasa, `src/arrangement.ts` mengatur adegan paket dengan model dari `src/jar.ts`, dan `src/order.ts` menyiapkan rincian pesanan.
@@ -66,7 +70,7 @@ Codex membantu menerjemahkan masalah pemilik menjadi alur, menyusun teks, membua
 
 **Kontrol.** Geser latar atau ketuk titik untuk memilih. Seret bagian tengah toples untuk memutar. Tekan toples, lalu ketuk salah satu kue. Geser untuk memutar, cubit atau gunakan roda mouse untuk zoom, lalu ketuk lagi untuk membelah atau menyatukan. Alternatif keyboard mencakup Tab, Enter, panah kiri dan kanan, tombol + dan −, serta Escape. Gulir di area model untuk keluar saat toples terbuka atau perkecil kue untuk kembali ke tampilan toples. Di Dapur, tekan salah satu dari sepuluh gambar kue atau gunakan tombol panah lalu Enter. Gulir untuk mengikuti prosesnya atau tekan nomor tahap untuk berpindah langsung.
 
-**Pengujian katalog sepuluh varian.** Build produksi dan `npm run test:local` lulus. Uji draf satu toples tiap varian menghasilkan Rp625.000 sebelum ongkir. Simulasi rumus rekap dengan data contoh menghitung 13 toples senilai Rp810.000 setelah mengecualikan duplikat, subtotal keliru, pesanan baru dan pembatalan. Uji ini menggunakan pemeriksa rumus lokal. Pengujian di Excel dan pengulangan tes browser untuk revisi ini masih diperlukan.
+**Pengujian katalog sepuluh varian.** Build produksi dan `npm run test:local` lulus. Uji draf satu toples tiap varian menghasilkan Rp625.000 sebelum ongkir. Uji simulasi mencakup draf WhatsApp, validasi server, pencatatan Google Sheets, klik ganda dan respons hilang setelah penulisan. Pengujian pada deployment dengan Google Sheets milik pengelola masih diperlukan.
 
 **Hasil uji versi sebelum revisi gestur dan paket.** Build dan tes otomatis lulus. Uji Chromium mencakup lebar 320–1920 px, delapan pilihan, foto, tap, buka-tutup berulang, klik objek, zoom, belah, balik, rotasi, pemulihan keranjang dan perhitungan draf. Contoh dua Nastar dan satu Kue Kacang berjumlah Rp200.000 di luar ongkir. Axe tidak melaporkan pelanggaran pada tampilan yang diuji. Simulasi tanpa WebGL berpindah ke foto dan berhasil membuat draf. Pengujian perangkat fisik, Safari dan pembeli nyata belum dilakukan.
 

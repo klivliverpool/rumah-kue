@@ -192,9 +192,10 @@
   <div class="subtotal">Subtotal <strong id="total" aria-live="polite"></strong></div>
   <p>Belum termasuk ongkir. Konfirmasi stok, ukuran, dan waktu pengantaran lewat chat.</p>
   <details id="preferences">
-   <summary>Nama, waktu &amp; pembayaran</summary>
+   <summary>Data pemesan, waktu &amp; pembayaran</summary>
    <div class="extras">
     <label>Nama pemesan (opsional)<input type="text" id="customer" autocomplete="given-name" maxlength="60" placeholder="Nama panggilan"></label>
+    <label id="contact-field" hidden>Nomor WhatsApp (opsional)<input type="tel" inputmode="tel" autocomplete="tel" id="contact" maxlength="22" placeholder="08… atau +62…"></label>
     <label>Tanggal dibutuhkan <input type="date" id="when"></label>
     <fieldset><legend>Pembayaran</legend>
      <label><input type="radio" name="pay" value="Tunai">Tunai</label>
@@ -209,8 +210,10 @@
    </div>
   </details>
   <p id="checkout-tip">Opsional. Jadwal dan cara menerima kue perlu disetujui pemilik.</p>
+  <p id="recap-info" hidden>Saat lanjut ke WhatsApp, Rumah Kue menyimpan rincian dan data yang kamu isi di rekap pribadi. Kirim chat untuk konfirmasi.</p>
   <p id="order-error" role="alert"></p>
   <div class="wa-dock"><a class="pill dark" target="_blank" rel="noopener" id="wa">Lanjut ke WhatsApp <i data-icon="arrow"></i></a>
+  <div id="recap-result" hidden><span id="recap-status" role="status"></span> <button type="button" id="recap-retry" hidden>Coba simpan lagi</button></div>
   <button class="textlink" id="copy">Salin rincian pesanan</button></div>
   <textarea id="draft" aria-label="Rincian untuk disalin" readonly hidden></textarea>
  </div>

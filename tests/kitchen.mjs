@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {products} from '../src/catalog.ts'
 
 registerHooks({resolve(spec,ctx,next){
-  return next(spec.startsWith('./')&&!spec.endsWith('.ts')&&ctx.parentURL?.endsWith('.ts')?spec+'.ts':spec,ctx)
+  return next(spec.startsWith('./')&&!spec.endsWith('.ts')&&!spec.endsWith('.json')&&ctx.parentURL?.endsWith('.ts')?spec+'.ts':spec,ctx)
 }})
 const {createOven}=await import('../src/oven.ts')
 const {biscuit}=await import('../src/biscuit.ts')

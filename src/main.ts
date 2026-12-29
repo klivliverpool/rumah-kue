@@ -587,7 +587,7 @@ function renderCart(){
   }
   lines.push('','Subtotal '+rupiah(sum)+' di luar ongkir.')
   $('total').textContent=rupiah(sum)
-  prepareOrder(lines)
+  prepareOrder(lines,Array.from(cart,([p,quantity])=>({id:p.id,quantity})))
   updateCount()
 }
 let packageView:{item:Product;source:HTMLElement}|undefined
