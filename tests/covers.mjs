@@ -6,7 +6,8 @@ try{
   const page=await b.newPage({reducedMotion:'reduce'})
   await page.goto('http://127.0.0.1:5173/?kue=nastar')
   const ids=await page.evaluate(async()=>(await import('/src/catalog.ts')).products.map(p=>p.id))
-  for(const id of ids){
+  // These two use the supersampled renderer in render-cookies.mjs.
+  for(const id of ids.filter(id=>!['kastengel','chococips'].includes(id))){
     const url=await page.evaluate(async id=>{
       const {createStudio}=await import('/src/studio.ts')
       const {products}=await import('/src/catalog.ts')
@@ -16,7 +17,8 @@ try{
       document.body.append(wrap)
       let studio
       const data=await new Promise((resolve,reject)=>{
-        studio=createStudio(wrap,products.find(p=>p.id===id),true,()=>{},reject,()=>{},()=>resolve(wrap.querySelector('canvas').toDataURL()))
+        // Render a standard frame. CSS scales each thumbnail once by actual volume.
+        studio=createStudio(wrap,{...products.find(p=>p.id===id),ml:750},true,()=>{},reject,()=>{},()=>resolve(wrap.querySelector('canvas').toDataURL()))
       })
       studio.dispose()
       wrap.remove()

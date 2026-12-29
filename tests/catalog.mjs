@@ -32,6 +32,16 @@ for(const p of products){
     assert(data.length>0)
   }
 }
+// An older cover had closely spaced stripes. The middle of the satin lid
+// should have a smooth luminance gradient even after thumbnail compression.
+for(const name of ['kastengel','chococips']){
+  for(const [prefix,width] of [['cover',620],['thumb',300]]){
+    const row=await sharp('public/img/'+prefix+'-'+name+'.webp')
+      .greyscale().extract({left:Math.round(width*.34),top:Math.round(width*.27),width:Math.round(width*.32),height:1}).raw().toBuffer()
+    const delta=row.subarray(1).reduce((sum,pixel,i)=>sum+Math.abs(pixel-row[i]),0)/(row.length-1)
+    assert(delta<2.5,prefix+' '+name+' lid variation '+delta)
+  }
+}
 for(const small of [false,true]){
   const shape=name=>biscuit(id(name),small).attributes.position
   const dark=shape('choconut')

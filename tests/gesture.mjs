@@ -11,6 +11,7 @@ try{
   const base='http://127.0.0.1:'+server.httpServer.address().port
   await page.goto(base+'/?kue=kastengel')
   await page.waitForSelector('#turntable.live')
+  assert.equal(await page.locator('#jar').evaluate(img=>getComputedStyle(img).opacity),'1')
   const carousel=page.locator('#scene')
   for(const [deltaX,delay] of [[65,0],[37,70],[21,50],[7,115],[10,125],[5,95]]){
     await page.waitForTimeout(delay)

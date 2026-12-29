@@ -6,13 +6,13 @@ import {makePastry} from './pastry'
 import type {Product} from './catalog'
 
 // A single pass gives the clear wall two soft window reflections, no refraction buffer.
-function finish(metal:boolean){
+function finish(metal:boolean,satin=false){
   return new T.ShaderMaterial({
     transparent:true,depthWrite:metal,
-    uniforms:{alpha:{value:1},gold:{value:metal?1:0}},
+    uniforms:{satin:{value:satin?1:0},alpha:{value:1},gold:{value:metal?1:0}},
     vertexShader:`varying vec3 n;varying vec2 st;
       void main(){st=uv;n=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader:`varying vec3 n;varying vec2 st;uniform float alpha,gold;
+    fragmentShader:`varying vec3 n;varying vec2 st;uniform float alpha,gold,satin;
     void main(){
       vec3 N=normalize(n);
       float edge=pow(1.-abs(N.z),2.);
@@ -21,11 +21,12 @@ function finish(metal:boolean){
         float brushed=fract(sin(dot(floor(st*vec2(790.,173.)),vec2(17.1,39.7)))*921.77)-.5;
         float ridge=sin(st.x*854.513)*.073+brushed*.048;
         vec3 c=vec3(.84,.5,.18)*(.67+.3*N.y+ridge+.18*sin(N.x*12.))+light*.42;
+        if(satin>.5)c=vec3(.84,.5,.18)*(.72+.12*cos(4.*N.x+.5)-.12*N.x+.03*brushed)+light*.22;
         if(N.y>.8){
           vec2 p=st-.5;
           float r=length(p)*2.;
           float gleam=sin(atan(p.y,p.x)*2.-.4);
-          float polish=sin(r*585.)*.014+brushed*.028;
+          float polish=(1.-satin)*sin(r*585.)*.014+brushed*.028;
           float groove=smoothstep(.78,.798,r)-smoothstep(.798,.828,r);
           c=vec3(.90,.55,.22)*(.82+polish+.14*gleam+.042*gleam*gleam-.18*groove+.07*smoothstep(.81,.86,r));
         }
@@ -50,7 +51,7 @@ export function makeJar(scene:T.Scene,p:Product,schedule:()=>void,ready:()=>void
   const jar=new T.Group(), lid=new T.Group()
   scene.add(jar)
   jar.add(lid)
-  const body=finish(false), gold=finish(true)
+  const body=finish(false), gold=finish(true,p.id==='kastengel'||p.id==='chococips')
   function cylinder(radius:number,height:number,y:number,material:T.Material,parent:T.Group){
     const part=new T.Mesh(new T.CylinderGeometry(radius,radius,height,80,1,parent!==lid),material)
     part.position.y=y

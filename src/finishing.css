@@ -320,7 +320,7 @@ figure img{display:block}
   #mix-list li+li{border-top:1px solid #fff5cf21}
   #mix-list .substitutes{gap:0 15px}
   #mix-list .substitutes button{min-height:44px}
-  #dots{padding:0 6px;border-radius:99px;background:#3c140d33}
+  #dots{padding:0 6px}
   #dots button{width:clamp(28px,8vw,38px);height:42px}
   #dots button:before{width:7px;height:7px;opacity:.7;transition:width .42s var(--spring),opacity .23s}
   #dots button[aria-pressed=true]:before{width:19px;border-radius:9px;transform:none;opacity:1}

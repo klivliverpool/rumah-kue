@@ -8,9 +8,13 @@
 
 Landing page katalog dan pre-order untuk usaha kue rumahan di Desa Sumbermanjing Kulon. Sejak 2022 pembelinya banyak berasal dari teman kerja dan orang terdekat. Dua pertanyaan utama calon pelanggan menyangkut harga dan kualitas.
 
-Situs menampilkan sepuluh harga di katalog. Pengunjung bisa melihat foto dapur, membuka ilustrasi toples 3D, memilih satu dari lima kue, memutar, membalik, mencubit untuk zoom dan membelah kue, membaca cara membuat secara umum, lalu menyusun draf pesanan WhatsApp. Setiap pilihan memiliki URL sendiri, misalnya `/?kue=salju`. Tautan lokal hanya berfungsi pada komputer yang menjalankan server. Pengiriman pesan tetap dilakukan oleh pembeli.
+Katalog memuat sepuluh varian beserta harga dan ukuran toplesnya. Pengunjung bisa melihat foto dapur, membuka ilustrasi toples 3D, memilih satu dari lima kue, memutar, membalik, mencubit untuk zoom dan membelah kue, membaca cara membuat secara umum, lalu menyusun draf pesanan WhatsApp. Setiap pilihan memiliki URL sendiri, misalnya `/?kue=salju`. Tautan lokal hanya berfungsi pada komputer yang menjalankan server. Pengiriman pesan tetap dilakukan oleh pembeli.
 
 [Proses dan bukti penggunaan AI](AI_PROCESS.md) · [Asal aset](ASSETS.md) · [Data dari pemilik](PRODUCT.md) · [Pemeriksaan rilis](RELEASE.md)
+
+## Pembagian pekerjaan
+
+Tim web menangani katalog, model 3D, animasi, alur pesanan dan pengujian. Pemilik Rumah Kue menyediakan foto produk, harga dan koreksi ukuran kemasan. Rekan tim menyiapkan poster dan materi presentasi secara terpisah.
 
 ## Susun paket Lebaran
 
@@ -22,13 +26,14 @@ Di `/#paket`, pengunjung bisa memilih Rp100.000, Rp150.000, Rp200.000 atau menge
 
 Pembeli dapat mengisi nama opsional, tanggal, metode pembayaran, permintaan penyerahan dan catatan. Tanggal lampau ditolak mengikuti WIB. Permintaan tetap perlu dikonfirmasi pemilik lewat WhatsApp. Toko belum memiliki data stok langsung.
 
-Setiap draf berisi kode pesanan untuk dicocokkan dengan pesan yang diterima. Pemilik dapat menempelkan pesan WhatsApp ke lembar rekap pribadi. Nomor pelanggan dan status diisi pemilik. Situs tidak mengirim data ke spreadsheet dan tidak menganggap pembukaan WhatsApp sebagai transaksi. Berkas rekap disimpan di luar repositori publik.
+Setiap draf berisi kode pesanan untuk dicocokkan dengan pesan yang diterima. Untuk merekap, pemilik membuka tab **Pesanan** di berkas pribadi, mengeklik dua kali A4 atau sel kosong berikutnya di kolom A, lalu menempel satu pesan lengkap. Nomor WhatsApp diisi di kolom B dan status di kolom C. Hanya pesanan berstatus **Selesai** dengan hasil pemeriksaan **Sesuai** yang masuk ke **Ringkasan**. Periksa pesan dengan tanda **Duplikat** atau **Cek pesan** sebelum mengonfirmasi. Situs tidak mengirim data ke spreadsheet dan tidak menganggap pembukaan WhatsApp sebagai transaksi. Berkas rekap disimpan di luar repositori publik.
 
 ## Pengembangan lokal
 
 - Lingkungan pengembangan yang diuji menggunakan Node.js 26 dan npm 11. Dependensi tersedia di proyek lokal. Untuk salinan bersih gunakan `npm ci`, lalu `npx playwright install chromium` untuk pengujian.
 - Jalankan `npm run dev -- --host 127.0.0.1` dan buka URL yang dicetak Vite.
 - `npm run build` memeriksa TypeScript dan membangun situs statis ke `dist/`. Untuk melihat hasil produksi secara lokal jalankan `npm run preview -- --host 127.0.0.1`.
+- `npm run test:local` memeriksa katalog, geometri, aset, draf WhatsApp, pergeseran toples, susunan paket dan animasi Dapur tanpa membuka browser.
 - `npm test` setelah build menjalankan Playwright dan axe-core terhadap hasil produksi di server sementara. Pengujian membaca isi URL WhatsApp tanpa mengirim pesan.
 - Jalankan `node tests/motion.mjs` dengan Node.js 26 untuk menguji batas gerak dan posisi kontrol paket. Setelah build, `node tests/package-view.mjs` menguji paket di Chromium. Keduanya termasuk dalam `npm test`.
 - Setelah build, `node tests/lighthouse.mjs` membuka panel Lighthouse bawaan Chromium dari Playwright dan menyimpan ringkasan uji lokal di `docs/`. Otomasi panel bergantung pada versi Chromium dan antarmuka berbahasa Inggris.
@@ -43,7 +48,7 @@ Setiap draf berisi kode pesanan untuk dicocokkan dengan pesan yang diterima. Pem
 - `src/main.ts` mengatur katalog, pratinjau, tautan per kue, keranjang lokal dan draf. Keranjang menyimpan ID dan jumlah di perangkat. Nomor tujuan mengikuti informasi pemilik.
 - `src/package-selection.ts` memilih kombinasi rasa, `src/arrangement.ts` mengatur adegan paket dengan model dari `src/jar.ts`, dan `src/order.ts` menyiapkan rincian pesanan.
 - `src/intro.ts` menjalankan intro 3D singkat bila pengunjung membuka beranda tanpa mode minim gerak atau penghemat data terdeteksi. `src/studio.ts` memindahkan satu kanvas WebGL dari beranda ke detail. `src/packaging.ts` menggambar pita label berlogo. `src/stack.ts` menyusun geometri kue dan topping di balik dinding transparan sejak bingkai pertama. Jendela di atas dan bawah label memperlihatkan isi yang ikut berputar. `src/kitchen.ts` dan `src/oven.ts` menyinkronkan teks dan animasi dapur dengan posisi gulir. `src/biscuit.ts` dan `src/crumbs.ts` membentuk kue, potongan kacang, gula dan penampang. `src/pastry.ts` memuat shader GLSL yang dipakai bersama di halaman produk dan Dapur. Tekstur remah berasal dari potongan foto produk. Bobot tekstur panggang meningkat saat pengunjung menggulir proses Dapur. Sudut tersembunyi merupakan rekonstruksi. Cookie di dalam toples menggunakan instancing dengan geometri lebih ringan. Render berhenti saat diam. Tombol foto tetap tersedia jika perangkat tidak mendukung WebGL.
-- Aset di `public/img/asli-*.webp`, `cerita-*.webp` dan atlas tekstur `remah.webp` berasal dari foto berizin Rumah Kue dan dioptimalkan dengan Sharp. Pertahankan urutan atlas di `src/pastry.ts` bila mengganti potongan tekstur. Logo untuk varian Nastar digambar ulang dalam resolusi tinggi dengan bantuan AI di `docs/Rumah-Kue-Nastar-HD.png`. Di web, pita Rumah Kue tampil terpisah dari nama setiap rasa. Sumbernya di `public/img/logo.webp`. Jalankan `node tests/covers.mjs` ketika server Vite aktif di port 5173 untuk merender ulang gambar cadangan dan katalog dari model.
+- Aset di `public/img/asli-*.webp`, `cerita-*.webp` dan atlas tekstur `remah.webp` berasal dari foto berizin Rumah Kue dan dioptimalkan dengan Sharp. Pertahankan urutan atlas di `src/pastry.ts` bila mengganti potongan tekstur. Logo untuk varian Nastar digambar ulang dalam resolusi tinggi dengan bantuan AI di `docs/Rumah-Kue-Nastar-HD.png`. Di web, pita Rumah Kue tampil terpisah dari nama setiap rasa. Sumbernya di `public/img/logo.webp`. Untuk membuat ulang pratinjau Kastengel dan Chococips Cookies, jalankan `node tests/render-cookies.mjs` dari akar proyek. Untuk delapan varian lainnya, jalankan `node tests/covers.mjs` ketika server Vite aktif di port 5173.
 
 ## Penggunaan AI dan keputusan desain
 
@@ -61,6 +66,8 @@ Codex membantu menerjemahkan masalah pemilik menjadi alur, menyusun teks, membua
 
 **Kontrol.** Geser latar atau ketuk titik untuk memilih. Seret bagian tengah toples untuk memutar. Tekan toples, lalu ketuk salah satu kue. Geser untuk memutar, cubit atau gunakan roda mouse untuk zoom, lalu ketuk lagi untuk membelah atau menyatukan. Alternatif keyboard mencakup Tab, Enter, panah kiri dan kanan, tombol + dan −, serta Escape. Gulir di area model untuk keluar saat toples terbuka atau perkecil kue untuk kembali ke tampilan toples. Di Dapur, tekan salah satu dari sepuluh gambar kue atau gunakan tombol panah lalu Enter. Gulir untuk mengikuti prosesnya atau tekan nomor tahap untuk berpindah langsung.
 
+**Pengujian katalog sepuluh varian.** Build produksi dan `npm run test:local` lulus. Uji draf satu toples tiap varian menghasilkan Rp625.000 sebelum ongkir. Simulasi rumus rekap dengan data contoh menghitung 13 toples senilai Rp810.000 setelah mengecualikan duplikat, subtotal keliru, pesanan baru dan pembatalan. Uji ini menggunakan pemeriksa rumus lokal. Pengujian di Excel dan pengulangan tes browser untuk revisi ini masih diperlukan.
+
 **Hasil uji versi sebelum revisi gestur dan paket.** Build dan tes otomatis lulus. Uji Chromium mencakup lebar 320–1920 px, delapan pilihan, foto, tap, buka-tutup berulang, klik objek, zoom, belah, balik, rotasi, pemulihan keranjang dan perhitungan draf. Contoh dua Nastar dan satu Kue Kacang berjumlah Rp200.000 di luar ongkir. Axe tidak melaporkan pelanggaran pada tampilan yang diuji. Simulasi tanpa WebGL berpindah ke foto dan berhasil membuat draf. Pengujian perangkat fisik, Safari dan pembeli nyata belum dilakukan.
 
 ## Hasil Lighthouse lokal sebelum revisi gestur dan paket
@@ -72,7 +79,7 @@ Pengukuran beranda pada build produksi tanggal 28 Desember 2026 melalui panel Li
 | [Emulasi seluler](docs/lighthouse-mobile.json) | 95 | 100 | 100 | 100 | 1,8 dtk | 240 ms | 0 |
 | [Desktop](docs/lighthouse-desktop.json) | 100 | 100 | 100 | 100 | 0,3 dtk | 0 ms | 0 |
 
-Vite memberi peringatan ukuran modul grafis bersama sekitar 503 kB sebelum kompresi dan 126 kB setelah gzip. Lighthouse masih menyarankan perbaikan distribusi gambar, rantai permintaan dan pemulihan halaman saat navigasi kembali. Pada emulasi seluler ada juga permintaan yang menunda render serta penghitungan ulang tata letak secara sinkron. Kelancaran gerakan 3D perlu diuji terpisah dari pemuatan awal.
+Vite memberi peringatan ukuran modul grafis bersama sekitar 504 kB sebelum kompresi dan 127 kB setelah gzip pada build sepuluh varian. Lighthouse masih menyarankan perbaikan distribusi gambar, rantai permintaan dan pemulihan halaman saat navigasi kembali. Pada emulasi seluler ada juga permintaan yang menunda render serta penghitungan ulang tata letak secara sinkron. Kelancaran gerakan 3D perlu diuji terpisah dari pemuatan awal.
 
 ## Referensi visual proses dapur
 

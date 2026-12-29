@@ -272,7 +272,9 @@ rail.onpointerup=rail.onpointercancel=()=>{
 }
 // While dragging, move a pair of jars on the same track. Release uses the
 // last rendered poses, even when input arrives faster than the screen refreshes.
-let holdCover=false,queuedTurn=0
+// Keep direct links to the two offline renders stable until an explicit 3D action.
+let holdCover=current.id==='kastengel'||current.id==='chococips',queuedTurn=0
+if(holdCover)$('turntable').classList.add('held')
 function activate3D(){
   holdCover=false
   turntable.classList.remove('held')
