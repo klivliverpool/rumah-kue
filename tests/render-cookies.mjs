@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {registerHooks} from 'node:module'
 import sharp from 'sharp'
-registerHooks({resolve(s,c,next){return next(s.startsWith('./')&&!s.endsWith('.ts')&&!s.endsWith('.json')&&c.parentURL?.endsWith('.ts')?s+'.ts':s,c)}})
+registerHooks({resolve(s,c,next){return next(s.startsWith('./')&&!s.endsWith('.ts')&&c.parentURL?.endsWith('.ts')?s+'.ts':s,c)}})
 const {products}=await import('../src/catalog.ts')
 const {biscuit}=await import('../src/biscuit.ts')
 const {toppings}=await import('../src/crumbs.ts')

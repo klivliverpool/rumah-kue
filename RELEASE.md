@@ -6,7 +6,6 @@
 - [x] Sepuluh rasa memiliki foto asli. Dua foto Kastengel, satu foto Chococips Cookies dan foto loyang Nastar sudah masuk paket situs.
 - [x] Perhitungan paket Rp150.000 menghasilkan Nastar dan Putri Salju seharga Rp140.000 dengan sisa Rp10.000 sebelum ongkir.
 - [x] Keranjang menghasilkan draf yang memuat pilihan dan subtotal. Tes membaca isi tautan WhatsApp secara lokal tanpa mengirim pesan.
-- [x] Simulasi rekap pribadi membaca 5.422 rumus dan memeriksa subtotal, duplikat, status dan ringkasan. Data contoh tetap di luar repositori.
 - [x] Hasil pengukuran beranda versi sebelumnya tersedia untuk [emulasi seluler](docs/lighthouse-mobile.json) dan [desktop](docs/lighthouse-desktop.json).
 
 ## Sebelum tim menerbitkan situs
@@ -16,8 +15,7 @@
 - [ ] Uji pada Android dan Safari iPhone. Coba seret toples, geser latar, buka, pilih kue, cubit, belah, kembali, lalu gulir ke Dapur. Periksa juga tanpa WebGL dan dengan pengaturan kurangi gerakan.
 - [ ] Minta calon pembeli menemukan foto produk, menyusun dua toples dengan batas Rp150.000 dan menyiapkan chat. Periksa apakah harga dan langkah konfirmasi bisa dipahami tanpa panduan.
 - [x] Build lokal menggunakan domain produksi [Rumah Kue](https://rumah-kue-two.vercel.app/) untuk alamat kanonis dan gambar berbagi.
-- [x] Simulasi API dan Apps Script mencatat satu baris saat pengiriman ulang dengan kode yang sama.
-- [ ] Ikuti [aktivasi Google Sheets](integrations/README.md), publikasikan ulang dan uji satu draf contoh tanpa mengirim chat. Tandai sebagai Batal setelah pengecekan.
+- [ ] Pastikan draf WhatsApp menampilkan varian, jumlah, ukuran, harga dan nomor tujuan yang benar di HP.
 - [ ] Uji URL publik melalui jaringan seluler, periksa kartu berbagi, buka tautan langsung ke satu rasa dan pastikan tombol WhatsApp menuju nomor usaha. Ulangi pengukuran performa pada URL publik.
 
 ## Serah terima ke tim lomba

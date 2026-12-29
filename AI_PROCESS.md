@@ -69,6 +69,6 @@ Waktu produksi masih perkiraan. Tanggal, metode pembayaran, cara penerimaan, ong
 
 ## Revisi pemilik · 29 Desember 2026
 
-Pemilik mengoreksi kapasitas dua toples, nama kue kacang dengan topping mente dan bentuk Nutella Choconut. Geometri dan tekstur Kastengel serta Chococips Cookies disesuaikan dengan foto asli yang kemudian dikirim pemilik. Model dan gambar pratinjau menggunakan geometri yang sama. Draf WhatsApp menyertakan kode untuk membantu rekap pesan yang sudah diterima. Berkas rekap tetap terpisah dari situs dan GitHub.
+Pemilik mengoreksi kapasitas dua toples, nama kue kacang dengan topping mente dan bentuk Nutella Choconut. Geometri dan tekstur Kastengel serta Chococips Cookies disesuaikan dengan foto asli yang kemudian dikirim pemilik. Model dan gambar pratinjau menggunakan geometri yang sama. Tim mencoba integrasi spreadsheet, lalu memilih pemesanan lewat WhatsApp saja agar pemilik cukup memeriksa satu aplikasi. Kode di draf membantu mencocokkan pesanan saat konfirmasi.
 
 Uji geser dengan input trackpad berselang menunjukkan satu gerakan dari Kastengel dapat melewati Chococips Cookies hingga Nastar. Setelah koreksi, rangkaian input yang sama berhenti di Chococips Cookies. Pengujian lokal memeriksa geometri dan sumber tekstur katalog serta Dapur pada sepuluh rasa. Perubahan terbaru masih memerlukan pemeriksaan visual pada browser dengan WebGL aktif.

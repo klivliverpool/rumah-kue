@@ -6,7 +6,7 @@ import {products,phone,size,rupiah,jarScale} from '../src/catalog.ts'
 
 // Resolve the same extensionless TypeScript imports as Vite.
 registerHooks({resolve(spec,context,next){
-  return next(spec.startsWith('./')&&!spec.endsWith('.ts')&&!spec.endsWith('.json')&&context.parentURL?.endsWith('.ts')?spec+'.ts':spec,context)
+  return next(spec.startsWith('./')&&!spec.endsWith('.ts')&&context.parentURL?.endsWith('.ts')?spec+'.ts':spec,context)
 }})
 const {biscuit}=await import('../src/biscuit.ts')
 const {fillJar}=await import('../src/stack.ts')
