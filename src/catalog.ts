@@ -18,7 +18,7 @@ export const products: Product[] = [
   {id:'palm',name:'Palm Cheese',price:60000,ml:750,tint:'#ffd1ab',color:'#c66d2a',
    description:'Gurih keju berpadu dengan manisnya gula palem. Lapisan luarnya berbutir halus dan renyah.',
    method:'Adonan keju dibulatkan lalu digulingkan dalam gula palem. Saat dipanggang, bagian luarnya berubah kecokelatan.'},
-  {id:'mente',name:'Kue Kacang Topping Mente',price:65000,ml:750,tint:'#eab89a',color:'#956043',
+  {id:'mente',name:'Kue Kacang Topping Mente',price:65000,ml:750,tint:'#eab89a',color:'#67483b',
    description:'Kue kacang dengan potongan mente di atasnya. Remahnya lembut, dengan gigitan renyah dari mente panggang.',
    method:'Adonan kacang dibentuk pipih, diberi potongan mente di tengah, lalu dipanggang bersama.'},
   {id:'kacang',name:'Kue Kacang',price:50000,ml:500,tint:'#f6ce8e',color:'#db892f',

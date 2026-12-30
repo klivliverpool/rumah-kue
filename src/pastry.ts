@@ -68,6 +68,13 @@ const pastryFragment=`
     float pore=1.-smoothstep(.03,.14,grain1*.7+grain2*.3);
     float textureWeight=(specialty == 1. ? .43 : specialty > 1.5 ? .34 : .21) * hasCrumb;
     if(tile.y<.5&&tile.x>2.5)textureWeight=0.;
+    if(tile.x==2. && tile.y==1.){
+      // Use the Mente tile for fine surface variation without painting a second nut.
+      float crumbLight=dot(crumbColor,vec3(.299,.587,.114));
+      crumbColor=crust*(.81+.5*crumbLight);
+      textureWeight=.72*hasCrumb;
+      skin*=.82+.17*smoothstep(.04,.28,pt.y);
+    }
     skin=mix(skin,crumbColor,textureWeight);
     skin=mix(skin,mix(vec3(1.,.726,.338),vec3(1.,.38,.012),baked),glaze*.89);
     if(specialty>.5&&specialty<1.5){
@@ -148,10 +155,10 @@ const pastryFragment=`
 
 export function makePastry(p:Product,redraw:()=>void){
   const specialty=p.id==='kastengel'?1:p.id==='chococips'?2:0
-  const tile=tileOrder.indexOf(specialty||p.id==='mente'?'kacang':p.id)
+  const tile=tileOrder.indexOf(specialty?'kacang':p.id)
   const material=new T.ShaderMaterial({
     vertexColors:true,vertexShader:pastryVertex,fragmentShader:pastryFragment,
-    uniforms:{specialty:{value:specialty},bakedAmount:{value:1},doughColor:{value:new T.Color(p.id==='choconut'?0x623220:0xffda93)},
+    uniforms:{specialty:{value:specialty},bakedAmount:{value:1},doughColor:{value:new T.Color(p.id==='mente'?0x957261:p.id==='choconut'?0x623220:0xffda93)},
       peanut:{value:p.id==='kacang'?1:0},sideCut:{value:0},tile:{value:new T.Vector2(tile%4,1-Math.floor(tile/4))},glaze:{value:p.id==='nastar'?1:0},powder:{value:p.id==='salju'?1:0},
       crumb:{value:null},hasCrumb:{value:0},gloss:{value:p.id==='nastar'?.076:specialty===1?.047:.026}}
   })

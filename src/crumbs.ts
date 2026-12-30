@@ -107,14 +107,37 @@ export function toppings(p:Product,side:number,seed:number){
   if(p.id==='mente'){
     const path=new T.CatmullRomCurve3(Array.from({length:12},(_,i)=>{
       const t=i/11*1.98
-      return new T.Vector3(side*.344*Math.sin(t),.322-.026*t,.14-.32*Math.cos(t))
+      return new T.Vector3(side*.344*Math.sin(t),.318-.016*t,.055-.32*Math.cos(t))
     }))
     // Slightly toasted, rounded ends. Keep each half attached when the biscuit opens.
-    const cashewMat=new T.MeshStandardMaterial({color:0xefd09b,roughness:.76})
-    const cashew=new T.Mesh(new T.TubeGeometry(path,20,.126,12,false),cashewMat)
-    const end=new T.Mesh(new T.SphereGeometry(.126,12,8),cashewMat)
+    const cashewMat=new T.MeshStandardMaterial({color:0xffedc1,roughness:.56})
+    cashewMat.onBeforeCompile=shader=>{
+      shader.vertexShader='varying vec3 kernel;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nkernel=position;')
+      shader.fragmentShader='varying vec3 kernel;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+        #include <color_fragment>
+        vec3 cell=fract(floor(kernel*96.)*.1031);
+        cell+=dot(cell,cell.yzx+33.33);
+        float fleck=fract((cell.x+cell.y)*cell.z);
+        float fold=sin(88.*length(kernel.xz-vec2(0.,.055))+2.*sin(kernel.y*30.));
+        float toast=smoothstep(.57,1.,.55*fleck+.24*fold+.28*sin(26.*kernel.z));
+        diffuseColor.rgb*=mix(vec3(.98),vec3(.81,.53,.27),toast)*(.93+.09*fleck+.035*fold);
+      `)
+    }
+    const tube=new T.TubeGeometry(path,24,.153,14,false)
+    const pos=tube.attributes.position
+    for(let i=0;i<pos.count;i++){
+      const t=tube.attributes.uv.getX(i)
+      const centre=path.getPointAt(t)
+      const point=new T.Vector3().fromBufferAttribute(pos,i)
+      const taper=1+side*.18*t+.044*Math.sin(13*t)*Math.sin(Math.PI*t)
+      point.sub(centre).multiplyScalar(taper).add(centre)
+      pos.setXYZ(i,point.x,point.y,point.z)
+    }
+    tube.computeVertexNormals()
+    const cashew=new T.Mesh(tube,cashewMat)
+    const end=new T.Mesh(new T.SphereGeometry(.153*(1+side*.18),14,10),cashewMat)
     end.position.copy(path.getPoint(1))
-    const cap=new T.Mesh(new T.CircleGeometry(.126,16),cashewMat)
+    const cap=new T.Mesh(new T.CircleGeometry(.153,16),cashewMat)
     cap.position.copy(path.getPoint(0))
     cap.rotation.y=-side*Math.PI/2
     const half=new T.Group()
@@ -177,7 +200,7 @@ export function crossSection(shape:T.BufferGeometry & Pick<T.SphereGeometry,'par
   const chips=p.id==='chococips'
   const mat=new T.ShaderMaterial({
     side:T.DoubleSide,
-    uniforms:{chips:{value:chips?1:0},toasted:{value:['palm','kacang','choconut'].includes(p.id)?1:0},filling:{value:null as T.Texture|null},loaded:{value:0},pineapple:{value:p.id==='nastar'?1:0},base:{value:dark?new T.Vector3(.42,.22,.13):new T.Vector3(1,.81,.49)}},
+    uniforms:{chips:{value:chips?1:0},toasted:{value:['palm','kacang','choconut'].includes(p.id)?1:0},filling:{value:null as T.Texture|null},loaded:{value:0},pineapple:{value:p.id==='nastar'?1:0},base:{value:p.id==='mente'?new T.Vector3(.48,.345,.28):dark?new T.Vector3(.42,.22,.13):new T.Vector3(1,.81,.49)}},
     vertexShader:`varying vec2 q; varying vec3 vView;
       void main(){q=position.zy;vView=(modelViewMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader:`varying vec3 vView; varying vec2 q;uniform float pineapple,loaded,toasted,chips;uniform sampler2D filling;uniform vec3 base;

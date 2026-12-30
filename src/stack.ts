@@ -4,6 +4,25 @@ import type {Product} from './catalog'
 
 // Fit pieces inside the clear wall (inner radius 1.22). The rings are staggered
 // between layers. A repeatable seed also keeps the catalogue renders in sync.
+function jarCashew(){
+  const curve=new T.CatmullRomCurve3(Array.from({length:13},(_,i)=>{
+    const angle=(i-6)*.33
+    return new T.Vector3(.344*Math.sin(angle),.318-.016*Math.abs(angle),.055-.32*Math.cos(angle))
+  }))
+  const g=new T.SphereGeometry(1,8,14)
+  const pos=g.attributes.position
+  for(let i=0;i<pos.count;i++){
+    const t=(pos.getY(i)+1)/2
+    const centre=curve.getPointAt(t),dir=curve.getTangentAt(t)
+    const r=.153*(.82+.36*t)
+    const x=pos.getX(i)*r,z=pos.getZ(i)*r
+    const width=Math.pow(Math.max(.00001,4*t*(1-t)),-.31)
+    pos.setXYZ(i,centre.x-dir.z*x*width,centre.y+z*width*.94,centre.z+dir.x*x*width)
+  }
+  g.computeVertexNormals()
+  return g
+}
+
 export function fillJar(p:Product,material:T.ShaderMaterial,compact=false){
   const root=new T.Group()
   let seed=748
@@ -21,8 +40,8 @@ export function fillJar(p:Product,material:T.ShaderMaterial,compact=false){
   // Separate lightweight batches for raised chocolate centres and chopped nuts.
   const chocolate=nut||thumb?new T.InstancedMesh(new T.SphereGeometry(1,12,7),
     new T.MeshStandardMaterial({color:0x572411,roughness:.35}),count):null
-  const nutsPerCookie=nut?(compact?24:40):p.id==='kacang'?1:withNut?4:extras.length
-  const nuts=nutsPerCookie?new T.InstancedMesh(p.id==='kacang'?new T.SphereGeometry(1,10,6):extras.length&&p.id==='kastengel'?new T.BoxGeometry(2,2,2):new T.IcosahedronGeometry(1,0),
+  const nutsPerCookie=nut?(compact?24:40):withNut?1:extras.length
+  const nuts=nutsPerCookie?new T.InstancedMesh(p.id==='mente'?jarCashew():p.id==='kacang'?new T.SphereGeometry(1,10,6):extras.length&&p.id==='kastengel'?new T.BoxGeometry(2,2,2):new T.IcosahedronGeometry(1,0),
     new T.MeshStandardMaterial({roughness:.86}),count*nutsPerCookie):null
   if(chocolate)root.add(chocolate)
   if(nuts)root.add(nuts)
@@ -73,14 +92,13 @@ export function fillJar(p:Product,material:T.ShaderMaterial,compact=false){
               bits.rotation.set(0,0,0)
               bits.scale.set(.53,.052,.224)
             }else{
-              const theta=h*.79-.6
-              bits.position.set(.32*Math.sin(theta),.289,.35*Math.cos(theta)-.14)
-              bits.rotation.set(0,theta,.12)
-              bits.scale.set(.208,.104,.147)
+              bits.position.set(0,0,0)
+              bits.rotation.set(0,0,0)
+              bits.scale.setScalar(1)
             }
             bits.updateMatrix()
             nuts.setMatrixAt(crumb,transform.multiplyMatrices(piece.matrix,bits.matrix))
-            nuts.setColorAt(crumb++,toasted.setHex(p.id==='chococips'?0x35222a:p.id==='kastengel'?0xffefbc:p.id==='kacang'?0xffe7ce:withNut?0xffe1af:0xf6bc6d).multiplyScalar(.83+jitter()*.54))
+            nuts.setColorAt(crumb++,toasted.setHex(p.id==='chococips'?0x35222a:p.id==='kastengel'?0xffefbc:p.id==='kacang'?0xffe7ce:withNut?0xffedc1:0xf6bc6d).multiplyScalar(.83+jitter()*.54))
           }
         }
         n++
