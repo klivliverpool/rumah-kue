@@ -85,6 +85,15 @@ assert.equal(context.state(),'nastar')
 wheel(-64,850)
 assert.equal(context.state(),'chococips')
 console.log('PASS both wrap directions')
+for(const i of [5,6,4,6,7,6,9]){
+  choices[i].onclick()
+  const p=catalog.products[i]
+  const jar=vm.runInNewContext('cover(current)',context)
+  assert.equal(jar.src,catalog.image('cover-'+p.id))
+  assert.equal(jar.dataset.ml,String(p.ml))
+  assert.equal(Number(jar.style['--volume']),p.ml===750?1:Math.cbrt(500/750))
+}
+console.log('PASS Choconut stays at 750 ml after both small jars')
 $('order').onclick()
 assert.equal($('total').textContent,'Rp50.000')
 assert.equal($('cart-feedback').textContent,'Chocochips Cookies ditambahkan.')

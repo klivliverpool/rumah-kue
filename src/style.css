@@ -64,7 +64,7 @@ nav{position:absolute;left:50%;transform:translateX(-50%);font-size:16px;font-we
 #display-name{display:flex;justify-content:space-between;align-items:center;width:92%;font:1000 15vw/.9 'Arial Black',Impact,system-ui,sans-serif;letter-spacing:-.045em;text-transform:uppercase;pointer-events:none;transform:translateX(calc(var(--shift)*.29));color:#fff1c9}
 #display-name span{display:block;white-space:nowrap}
 #display-name span:last-child{margin-right:.025em}
-#show{height:var(--height);min-height:340px;aspect-ratio:490/565;transform:translateX(var(--shift)) rotate(calc(-10deg + var(--lean)));isolation:isolate;transition:scale .45s var(--spring)}
+#show{height:var(--height);min-height:340px;aspect-ratio:490/565;transform:translateX(var(--shift)) rotate(calc(-10deg + var(--lean)));isolation:isolate;scale:1}
 #show:before{content:'';position:absolute;bottom:-11%;left:6%;width:83%;height:10%;border-radius:50%;transform:rotate(10deg);background:#5a17065e;filter:blur(18px)}
 #jar{position:relative;width:100%;height:100%;object-fit:contain;filter:drop-shadow(7px 16px 10px #57170043);pointer-events:none}
 .floaters{position:absolute;inset:0;pointer-events:none}
@@ -92,7 +92,7 @@ h1{font-size:clamp(38px,3.7vw,64px)}
 .arrows .round{height:54px;width:54px;border-color:#fff5d9ad}
 .arrows svg,.catalog-arrows svg{width:24px;height:24px}
 button,.pill,.round{transition:scale .42s var(--spring),background-color .22s, color .22s}
-button:active,.pill:active{scale:.93}
+button:where(:not(#show)):active,.pill:active{scale:.93}
 #beranda :focus-visible{outline-color:white}
 #products{display:flex;gap:1.55vw;overflow:auto;scroll-snap-type:x mandatory;scroll-padding-inline:6vw;scrollbar-width:none;padding:24px 6vw 35px;cursor:grab;touch-action:pan-x pan-y}
 .picker{padding:clamp(50px,6vw,100px) 0;background:#fff8e8}
@@ -149,7 +149,6 @@ footer>div{padding:32px 0;gap:18px;flex-wrap:wrap;font-size:15px}
 @keyframes unveil{to{opacity:0}}
 @keyframes sign{0%{transform:scale(.6);opacity:0}19%{transform:scale(1.06);opacity:1}32%{transform:scale(1)}83%{transform:scale(1.05);opacity:1}100%{transform:translateY(-32svh) scale(.35);opacity:0}}
 @media(hover:hover){
- #show:hover{scale:1.045}
  #open:hover i{transform:rotate(28deg) scale(1.15)}
  .pill:hover,.bare:hover,.textlink:hover{scale:1.045}
  .choice:hover img{rotate:4deg;scale:1.13}

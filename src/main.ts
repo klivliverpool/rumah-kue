@@ -1,4 +1,4 @@
-import {flightEnd,packageFlight,exitDistance,swipeDirection,trackPose,wheelGesture} from './motion'
+import {heroFrustum,heroFlightScale,flightEnd,packageFlight,exitDistance,swipeDirection,trackPose,wheelGesture} from './motion'
 import {chooseBake} from './kitchen'
 import {setupSelection} from './package-selection'
 import {prepareOrder} from './order'
@@ -125,11 +125,12 @@ function cover(p:Product){
   if(!img){
     img=new Image(490,565)
     img.draggable=false
-    img.dataset.ml=String(p.ml)
     img.decoding='async'
     img.src=image('cover-'+p.id)
     covers.set(p.id,img)
   }
+  img.dataset.ml=String(p.ml)
+  img.style.setProperty('--volume',String(jarScale(p)))
   return img
 }
 function prepareSides(){
@@ -209,7 +210,8 @@ function select(i:number,initial=false,drag?:DragPose,photoShortcut=false){
     $('jar').replaceWith(jar)
     jar.id='jar'
     jar.className=''
-    jar.removeAttribute('style')
+    jar.style.removeProperty('transform')
+    jar.style.removeProperty('opacity')
   }
   jar.dataset.id=p.id
   jar.removeAttribute('aria-hidden')
@@ -710,7 +712,6 @@ function dispose(){
 // position and size of the hero until the hand-off starts moving.
 const turntable=$('turntable')
 const sheet=viewer.querySelector<HTMLElement>('.sheet')!
-const lerp=(start:number,end:number,t:number)=>start+(end-start)*t
 const smooth=(t:number)=>{const u=Math.min(1,Math.max(0,t));return u*u*(3-2*u)}
 let origin={x:0,y:0,unit:0,rotation:-10}
 let canvas:HTMLCanvasElement|null=null
@@ -733,7 +734,7 @@ function measureHosts(){
   origin={
     x:from.left+from.width/2-to.left-to.width/2,
     y:from.top+from.height/2-to.top-to.height/2,
-    unit:scale*show.clientHeight/(2*Math.max(2.83,2.4*show.clientHeight/show.clientWidth)),
+    unit:scale*show.clientHeight/(2*heroFrustum(show.clientWidth,show.clientHeight)),
     rotation:Math.atan2(transform.b,transform.a)*180/Math.PI
   }
 }
@@ -758,7 +759,7 @@ function travel(progress:number,unit:number){
   const dx=origin.x*(1-glide-.026*settle)
   const dy=origin.y*(1-glide)-12*pulse+4*settle
   const angle=origin.rotation*(1-glide)+1.12*pulse
-  const scale=lerp(origin.unit/unit,1,glide)*(1+.12*pulse)
+  const scale=heroFlightScale(progress,origin.unit/unit)
   canvas.style.transform=progress>=.8?'none':'translate3d('+dx+'px,'+dy+'px,0) rotate('+angle+'deg) scale('+scale+')'
   viewer.style.setProperty('--veil',String(smooth(progress/.43)))
   if(!closing&&progress>=.82&&!viewer.classList.contains('reading'))copyVisible(true)

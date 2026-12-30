@@ -390,7 +390,7 @@ figure img{display:block}
 }
 
 /* Match the static preview to the physical scale during the WebGL hand-off. */
-.scene img[data-ml="500"]{scale:.87358}
+.scene img[data-ml]{scale:var(--volume,1)}
 .choice img{scale:var(--volume,1)}
 .buy h1.long-name{font-size:clamp(28px,3vw,50px);text-wrap:balance}
 @media(max-width:800px){

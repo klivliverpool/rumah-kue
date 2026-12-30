@@ -1,8 +1,16 @@
 import assert from 'node:assert/strict'
 import {OrthographicCamera,Vector3} from 'three'
-import {flightEnd,packageFlight,exitDistance,swipeDirection,trackPose,layout,wheelGesture} from '../src/motion.ts'
+import {heroFrustum,heroFlightScale,flightEnd,packageFlight,exitDistance,swipeDirection,trackPose,layout,wheelGesture} from '../src/motion.ts'
 import {products} from '../src/catalog.ts'
 
+for(const [w,h,stage] of [[245,282,68],[490,565,141],[304,350,92]]){
+  const hero=h/(2*heroFrustum(w,h))
+  for(const t of [0,.01,.04,.08])assert(Math.abs(heroFlightScale(t,hero/stage)*stage-hero)<1e-6)
+  for(let i=0;i<=100;i++){
+    const unit=heroFlightScale(i/100,hero/stage)*stage
+    assert(unit>=Math.min(hero,stage)-1e-6&&unit<=Math.max(hero,stage)+1e-6)
+  }
+}
 const wheel=wheelGesture()
 const tail=[[0,65],[70,37],[120,21],[235,7],[360,10],[455,5],[580,.25],[681,9]]
 assert.deepEqual(tail.map(([t,x])=>wheel(t,x)),[1,0,0,0,0,0,0,0])

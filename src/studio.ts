@@ -1,5 +1,5 @@
 import type {JarLoan} from './arrangement'
-import {flightEnd} from './motion'
+import {flightEnd,heroFrustum} from './motion'
 import {lightJar,makeJar} from './jar'
 import {toppings,crossSection} from './crumbs'
 import * as T from 'three'
@@ -194,7 +194,7 @@ export function createStudio(host:HTMLElement,p:Product,reduced:boolean,
     renderer.setPixelRatio(fullRatio)
     sealedPainted=false
     renderer.setSize(w,h,false)
-    const size=showcase?Math.max(2.83,2.4*h/w):Math.max(2.82,2.36*h/w)
+    const size=showcase?heroFrustum(w,h):Math.max(2.82,2.36*h/w)
     pixelsPerUnit=h/(size*2)
     camera.top=size;camera.bottom=-size
     camera.right=size*w/h;camera.left=-camera.right

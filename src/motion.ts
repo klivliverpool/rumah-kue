@@ -1,3 +1,11 @@
+// Match the 620 × 715 closed jar frame in both the hero and the first viewer frame.
+export const heroFrustum=(width:number,height:number)=>Math.max(2.83,2.4*height/width)
+export function heroFlightScale(progress:number,ratio:number){
+  // Keep the closed jar at shelf size until the lid starts twisting.
+  const t=Math.min(1,Math.max(0,(progress-.08)/.6))
+  return ratio+(1-ratio)*t*t*(3-2*t)
+}
+
 // Follow one reversible path from the selected jar to its detail stage.
 export const flightEnd=.4
 export function packageFlight(t:number,x:number,y:number,scale:number,tilt:number){
