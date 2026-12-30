@@ -51,23 +51,45 @@ function enter(el:Element,dist:number,angle:number,duration=650,delay=0){
 }
 const thumbs=new IntersectionObserver(entries=>{
   if(!entries.some(e=>e.isIntersecting))return
-  for(const img of rail.querySelectorAll<HTMLImageElement>('img[data-src]'))img.src=img.dataset.src!
+  for(const img of rail.querySelectorAll<HTMLImageElement>('img[data-src]')){
+    const url=img.dataset.src!
+    img.onerror=()=>{
+      img.onerror=null
+      img.src=url.replace('/thumb-','/cover-')
+    }
+    img.src=url
+    delete img.dataset.src
+  }
   thumbs.disconnect()
-})
+},{rootMargin:'80px 0px'})
 thumbs.observe(rail)
 const choices=products.map((p,i)=>{
+  const card=document.createElement('div')
+  card.className='catalog-item'
   const btn=document.createElement('button')
   btn.className='choice'
+  btn.setAttribute('aria-label',p.name+', '+rupiah(p.price)+', '+size(p)+'. Tampilkan di beranda')
   btn.style.setProperty('--volume',String(jarScale(p)))
   btn.style.setProperty('--a',themes[i][1])
   btn.style.setProperty('--b',themes[i][2])
-  btn.innerHTML='<div><em>'+String(i+1).padStart(2,'0')+'</em><img loading="lazy" draggable="false" width="210" height="242" alt="" data-src="'+image('thumb-'+p.id)+'"></div><span>'+p.name+'</span><small>'+rupiah(p.price)+' · '+size(p)+'</small>'
+  btn.innerHTML='<div><em>'+String(i+1).padStart(2,'0')+(p.id==='nastar'?' · Terlaris':'')+'</em><img decoding="async" draggable="false" width="210" height="242" alt="Ilustrasi toples '+p.name+' '+size(p)+'" data-src="'+image('thumb-'+p.id)+'"></div><span>'+p.name+'</span><small>'+rupiah(p.price)+' · '+size(p)+'</small>'
   btn.onclick=()=>{
     select(i)
     hero.scrollIntoView({behavior:'instant'})
     show.focus({preventScroll:true})
   }
-  rail.append(btn)
+  const photo=document.createElement('button')
+  photo.className='catalog-photo'
+  photo.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="1.6" fill="none" aria-hidden="true">'+icons.camera+'</svg>Lihat foto'
+  photo.setAttribute('aria-label','Lihat foto '+p.name)
+  photo.setAttribute('aria-haspopup','dialog')
+  photo.onfocus=photo.onpointerenter=()=>primePhoto(p)
+  photo.onclick=()=>{
+    select(i,false,undefined,true)
+    preview(true)
+  }
+  card.append(btn,photo)
+  rail.append(card)
   return btn
 })
 const dots=products.map((p,i)=>{
@@ -124,7 +146,7 @@ function offscreen(){
   return exitDistance(scene.clientWidth,show.offsetWidth,show.offsetHeight)
 }
 type DragPose={x:number;span:number;alpha:number;speed:number}
-function select(i:number,initial=false,drag?:DragPose){
+function select(i:number,initial=false,drag?:DragPose,photoShortcut=false){
   const dir=i>=index?1:-1
   const inView=hero.getBoundingClientRect().bottom>innerHeight*.7
   if(!initial&&viewer.open)return
@@ -136,7 +158,7 @@ function select(i:number,initial=false,drag?:DragPose){
     rotating=false
     clearDrag()
   }
-  if(!initial&&!reduce.matches&&(inView||drag)){
+  if(!initial&&!photoShortcut&&!reduce.matches&&(inView||drag)){
     // Let the departing canvas keep its exact rotation until it has left the scene.
     const live=studio&&!holdCover&&turntable.classList.contains('live')?studio:undefined
     const outgoing=live?document.createElement('div'):$('jar').cloneNode(true) as HTMLElement
@@ -171,7 +193,7 @@ function select(i:number,initial=false,drag?:DragPose){
   $('sequence').textContent=String(index+1).padStart(2,'0')+' / '+products.length
   show.setAttribute('aria-label',(photoOnly?'Lihat foto ':'Buka toples ')+p.name)
   document.documentElement.style.setProperty('--tint',p.tint)
-  if(!initial&&!reduce.matches){
+  if(!initial&&!photoShortcut&&!reduce.matches){
     const wash=document.createElement('div')
     wash.className='wash'
     wash.style.background=getComputedStyle(hero,':before').backgroundImage
@@ -190,12 +212,14 @@ function select(i:number,initial=false,drag?:DragPose){
     jar.removeAttribute('style')
   }
   jar.dataset.id=p.id
-  jar.alt='Ilustrasi kemasan '+p.name
+  jar.removeAttribute('aria-hidden')
+  jar.alt='Ilustrasi toples '+p.name+' '+size(p)+' buatan Rumah Kue'
   const floats=$('garnish')
   floats.replaceChildren()
   for(const item of [fruit,leaf,null,leaf,null,4,4,fruit,4]){
     const el=new Image(156,156)
     el.alt=''
+    el.setAttribute('aria-hidden','true')
     el.src=image(item===null?'mini-'+p.id:'garnish'+item)
     floats.append(el)
   }
@@ -209,8 +233,8 @@ function select(i:number,initial=false,drag?:DragPose){
   holdCover=true
   turntable.classList.add('held')
   dispose()
-  const incoming=transition(dir,0,drag)
-  if(!lowData)prepareSides()
+  const incoming=photoShortcut?undefined:transition(dir,0,drag)
+  if(!lowData&&!photoShortcut)prepareSides()
   const target=ticket
   // Prepare interaction off the critical path. A completed load must never
   // replace the cover while it is moving or sitting untouched on the shelf.
@@ -224,7 +248,7 @@ function select(i:number,initial=false,drag?:DragPose){
   chooseBake(p.id)
   const url=new URL(location.href)
   url.searchParams.set('kue',p.id)
-  url.hash=''
+  if(!photoShortcut)url.hash=''
   history.replaceState(null,'',url)
 }
 function transition(dir:number,delay=0,drag?:DragPose){
@@ -255,7 +279,7 @@ catalogToggle.onclick=()=>{
   rail.classList.toggle('expanded',expanded)
   document.querySelector<HTMLElement>('.catalog-tools .scroll-note')!.hidden=expanded
   rail.scrollTo({left:0,behavior:'instant'})
-  if(!reduce.matches)choices.forEach((el,i)=>enter(el,0,0,310,i*24))
+  if(!reduce.matches)Array.from(rail.children).forEach((el,i)=>enter(el,0,0,310,i*24))
 }
 rail.onpointerdown=e=>{
   if(!expanded&&e.pointerType==='mouse'&&e.button===0)
@@ -318,6 +342,7 @@ function paintDrag(now:number){
     neighbor.removeAttribute('id')
     neighbor.className='neighbor'
     neighbor.alt=''
+    neighbor.setAttribute('aria-hidden','true')
     neighbor.dataset.id=other.id
     const [edge,mid,light]=themes[n]
     blend.style.setProperty('--edge',edge)
@@ -537,7 +562,7 @@ function closeBasket(after?:()=>void){
   }
   if(reduce.matches){finish();return}
   basket.classList.add('leaving')
-  const motion=basket.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(18px) scale(.925)'}],
+  const motion=basket.animate([{opacity:Number(getComputedStyle(basket).opacity)},{opacity:0}],
     {duration:250,easing:'cubic-bezier(.45,0,.7,.5)'})
   motion.finished.then(finish,finish)
 }
@@ -575,6 +600,7 @@ function updateCount(){
 updateCount()
 function renderCart(){
   const items=$('items')
+  $('cart-feedback').textContent=''
   items.replaceChildren()
   $('undo').hidden=true
   $('checkout').hidden=!cart.size
@@ -588,7 +614,7 @@ function renderCart(){
     lines.push('• '+p.name+' ('+size(p)+') × '+n+' = '+amount)
     const row=document.createElement('div')
     row.className='row'
-    row.innerHTML='<img src="'+image('mini-'+p.id)+'" width="54" height="54" alt=""><div><b>'+p.name+'</b><small>'+size(p)+' · '+rupiah(p.price)+'</small></div><strong>'+amount+'</strong>'
+    row.innerHTML='<img src="'+image('mini-'+p.id)+'" width="54" height="54" alt="" aria-hidden="true"><div><b>'+p.name+'</b><small>'+size(p)+' · '+rupiah(p.price)+'</small></div><strong>'+amount+'</strong>'
     const group=document.createElement('div')
     group.className='quantity'
     for(const diff of [-1,1,0]){
@@ -624,11 +650,15 @@ function renderCart(){
 }
 let packageView:{item:Product;source:HTMLElement}|undefined
 function viewed(){return packageView?.item??current}
-function showCart(add:boolean){
+function showCart(add:boolean,packageCount=0){
   if(closing)return
-  if(add&&!cart.has(viewed()))cart.set(viewed(),1)
+  const requested=viewed()
+  const added=add&&!cart.has(requested)
+  if(added)cart.set(requested,1)
   leaveFor(()=>{
     renderCart()
+    const note=$('cart-feedback')
+    note.textContent=added?requested.name+' ditambahkan.':packageCount?'Paket '+packageCount+' toples ditambahkan.':''
     basket.showModal()
     basket.scrollTop=0
   })
@@ -636,7 +666,7 @@ function showCart(add:boolean){
 const borrowJar=setupSelection(items=>{
   if(!items.length||items.some(p=>cart.get(p)===99))return false
   for(const p of items)cart.set(p,(cart.get(p)??0)+1)
-  showCart(false)
+  showCart(false,items.length)
   return true
 },(item,source)=>{
   if(viewer.open||closing)return
@@ -732,6 +762,7 @@ function restore(){
   }else if(studio&&stage.querySelector('canvas'))studio.move(turntable)
   closing=false
   previousProgress=-1
+  photoRequest++
   photoMode=false
   canvas=null
   viewer.classList.remove('leaving','reading','photo')
@@ -767,7 +798,7 @@ function dismiss(){
     // The browser dispatches "close" asynchronously. Move the canvas back now.
     restore()
   }
-  if(photoMode||!studio||!canvas){
+  if(photoMode||!studio||!canvas||(!packageView&&fromCatalog)){
     const fade=viewer.animate([{opacity:1},{opacity:0}],{duration:320,easing:'ease-in'})
     fade.finished.then(end,end)
     return
@@ -779,7 +810,21 @@ window.addEventListener('resize',()=>{if(viewer.open&&canvas)measureHosts()})
 viewer.oncancel=e=>{e.preventDefault();dismiss()}
 viewer.onclose=()=>{if(!viewer.open)restore()}
 viewer.querySelector<HTMLButtonElement>('.close')!.onclick=dismiss
-function showPhoto(reason='Ketuk foto untuk memperbesar'){
+// Warm only on intent and bound the number of retained full-size photos.
+const photos=new Map<string,HTMLImageElement>()
+function primePhoto(p:Product,jar=false){
+  const url=image('asli-'+p.id+(jar?'-toples':''))
+  if(lowData||photos.has(url))return
+  const photo=new Image()
+  photo.decoding='async'
+  photo.fetchPriority='low'
+  photo.src=url
+  photos.set(url,photo)
+  if(photos.size>2)photos.delete(photos.keys().next().value!)
+  void photo.decode().catch(()=>{if(photos.get(url)===photo)photos.delete(url)})
+}
+let photoRequest=0
+function showPhoto(){
   if(closing){viewer.close();return}
   canvas=null
   viewer.classList.add('photo')
@@ -788,7 +833,7 @@ function showPhoto(reason='Ketuk foto untuk memperbesar'){
   if(studio&&stage.querySelector('canvas'))studio.move($('turntable'))
   photoMode=true
   $('switch').textContent=photoOnly?'Coba 3D lagi':'Buka toples'
-  $('status').textContent=reason
+  $('mode-note').hidden=!photoOnly
   stage.hidden=true
   actual.hidden=false
   actual.classList.remove('magnified')
@@ -804,23 +849,45 @@ function displayPhoto(inJar:boolean){
   $('next-photo').textContent=jarPhoto?'Lihat dari dekat':'Lihat isi toples'
   $('next-photo').dataset.photo=jarPhoto?'jar':'detail'
   const description=product.name+(jarPhoto?' dalam toples':' dari dekat')
-  actual.setAttribute('aria-label','Perbesar atau perkecil foto '+description)
   img.alt='Foto '+description+' dari Rumah Kue'
   const url=image('asli-'+product.id+(jarPhoto?'-toples':''))
+  const request=++photoRequest
+  const ready=()=>photoMode&&request===photoRequest&&!closing
+  actual.classList.add('pending')
+  actual.setAttribute('aria-disabled','true')
+  actual.setAttribute('aria-label','Memuat foto '+description)
+  actual.setAttribute('aria-busy','true')
+  actual.style.setProperty('--placeholder','url('+image('mini-'+product.id)+')')
+  img.dataset.product=product.id
+  img.fetchPriority='high'
   img.src=url
+  $('status').textContent='Memuat foto '+product.name+'…'
   img.decode().then(()=>{
-    if(!photoMode||img.getAttribute('src')!==url||reduce.matches)return
-    img.animate([{opacity:.45},{opacity:1}],{duration:220,easing:'ease-out'})
+    if(!ready())return
+    actual.removeAttribute('aria-disabled')
+    actual.setAttribute('aria-label','Perbesar atau perkecil foto '+description)
+    actual.classList.remove('pending')
+    actual.setAttribute('aria-busy','false')
+    const count=product.id==='kastengel'?(jarPhoto?'Foto 2 dari 2 · ':'Foto 1 dari 2 · '):''
+    $('status').textContent=count+'Ketuk foto untuk memperbesar'
+    if(product.id==='kastengel')primePhoto(product,!jarPhoto)
   }).catch(()=>{
-    if(photoMode&&img.getAttribute('src')===url)$('status').textContent='Foto belum termuat. Coba buka lagi.'
+    if(!ready())return
+    actual.setAttribute('aria-busy','false')
+    actual.removeAttribute('aria-disabled')
+    actual.setAttribute('aria-label','Muat ulang foto '+product.name)
+    $('status').textContent='Foto belum termuat. Ketuk untuk mencoba lagi.'
   })
-  if(product.id==='kastengel')$('status').textContent=jarPhoto?'Foto 2 dari 2 · Ketuk untuk memperbesar':'Foto 1 dari 2 · Ketuk untuk memperbesar'
 }
 $('next-photo').onclick=()=>{
   if(!photoMode||closing)return
   displayPhoto($('next-photo').dataset.photo!=='jar')
 }
 actual.onclick=()=>{
+  if(actual.classList.contains('pending')){
+    if(actual.getAttribute('aria-busy')==='false')displayPhoto($('next-photo').dataset.photo==='jar')
+    return
+  }
   const active=actual.classList.toggle('magnified')
   $('status').textContent=active?'Ketuk untuk memperkecil':'Ketuk foto untuk memperbesar'
 }
@@ -837,7 +904,12 @@ function warm(){
     $('open').querySelector('span')!.textContent='Lihat foto'
     show.setAttribute('aria-label','Lihat foto '+current.name)
     tip.querySelector('span')!.textContent='Geser latar untuk ganti rasa'
-    if(viewer.open)showPhoto('Geser layar untuk melihat rincian.')
+    if(viewer.open){
+      if(photoMode){
+        $('mode-note').hidden=false
+        $('switch').textContent='Coba 3D lagi'
+      }else showPhoto()
+    }
   }
   loading=import('./studio').then(({createStudio})=>{
     if(id!==ticket)return
@@ -856,12 +928,14 @@ function warm(){
   return loading
 }
 async function showModel(fromPhoto=false){
+  photoRequest++
   photoMode=false
   actual.hidden=true
   stage.hidden=false
   viewer.classList.remove('photo')
   $('next-photo').hidden=true
-  $('switch').textContent='Foto dapur'
+  $('mode-note').hidden=true
+  $('switch').textContent='Lihat foto'
   $('status').textContent='Menyiapkan toples…'
   if(!studio)await warm()
   if(studio){
@@ -891,6 +965,7 @@ async function showModel(fromPhoto=false){
   if(fromCover&&!reduce.matches)stage.animate([{opacity:0},{opacity:1}],{duration:210,easing:'ease-out'})
   if(fromPhoto&&!reduce.matches)stage.animate([{opacity:0,scale:.9},{opacity:1,scale:1}],{duration:480,easing:spring})
   stage.focus({preventScroll:true})
+  primePhoto(viewed())
 }
 $('share').onclick=async()=>{
   const url=new URL(location.pathname,location.origin)
@@ -912,8 +987,10 @@ $('share').onclick=async()=>{
     status.textContent='Salin tautan ini.'
   }
 }
+let fromCatalog=false
 function preview(photo:boolean){
   if(viewer.open)return
+  fromCatalog=photo
   hideTip()
   $('share-result').textContent=''
   $('share-url').hidden=true

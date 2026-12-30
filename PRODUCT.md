@@ -8,7 +8,7 @@ Pengunjung yang belum mengenal usaha bisa memeriksa harga per toples dan memband
 
 ## Data dan batas representasi
 
-- Lidah Kucing Rp45.000 dan Kue Kacang Rp50.000 memakai kemasan 500 ml. Delapan varian lain memakai 750 ml, termasuk Kue Kacang Topping Mente Rp65.000, Kastengel Rp85.000 dan Chococips Cookies Rp50.000. Nutella Choconut berbentuk pipih dengan Nutella di tengah.
+- Lidah Kucing Rp45.000 dan Kue Kacang Rp50.000 memakai kemasan 500 ml. Delapan varian lain memakai 750 ml, termasuk Kue Kacang Topping Mente Rp65.000, Kastengel Rp85.000 dan Chocochips Cookies Rp50.000. Nutella Choconut berbentuk pipih dengan Nutella di tengah.
 - Pemilik menyampaikan semua kue tanpa pengawet, Nastar paling laris, menggunakan sistem pre-order dan menerima tunai atau transfer. Jangkauan pengantaran masih lokal.
 - Jadwal pembuatan dikonfirmasi melalui chat. Pengambilan sendiri berupa pertanyaan untuk pemilik. Belum ada hasil pengujian masa simpan. Ketersediaan bukan data langsung.
 - Proses di Dapur memperlihatkan teknik umum. Jangan mengubahnya menjadi klaim praktik dapur sebenarnya tanpa persetujuan pemilik. Bedakan foto pemilik dari model dan ilustrasi produk.

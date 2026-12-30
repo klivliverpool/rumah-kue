@@ -18,14 +18,17 @@ TextureLoader.prototype.load=function(url,done){
 }
 globalThis.devicePixelRatio=1
 globalThis.ResizeObserver=class{observe(){} disconnect(){}}
-let scene
-const renderer={domElement:{isConnected:true,remove(){}},setPixelRatio(){},render(s){scene=s},dispose(){},forceContextLoss(){}}
+let scene,camera
+const renderer={domElement:{isConnected:true,remove(){}},setPixelRatio(){},getPixelRatio(){return 1},setSize(w,h){this.domElement.width=w;this.domElement.height=h},render(s,cam){scene=s;camera=cam},dispose(){},forceContextLoss(){}}
 let oven
 for(const p of products){
-  oven=oven?oven.change(p):createOven({},p,renderer)
+  camera=undefined
+  oven=oven?oven.change(p):createOven({clientWidth:390,clientHeight:240},p,renderer)
+  assert(camera&&Math.abs(camera.right/camera.top-390/240)<.001,'camera fitted before first frame '+p.id)
   const detail=makePastry(p,()=>{})
   while(pending.length)pending.shift()()
   const food=scene.children[0].children[0]
+  assert.equal(food.material.fragmentShader,detail.fragmentShader)
   const u=food.material.uniforms
   assert.equal(u.crumb.value.name,detail.uniforms.crumb.value.name)
   assert.equal(u.hasCrumb.value,1)

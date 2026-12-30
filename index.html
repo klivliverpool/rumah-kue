@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#fff3da">
-<meta name="description" content="Pilih sepuluh macam kue kering rumahan dari Sumbermanjing Kulon. Lihat isi toples, cek harga dan pesan langsung ke Rumah Kue.">
+<meta name="description" content="Pilih dari sepuluh macam kue kering rumahan dari Sumbermanjing Kulon. Lihat isi toples, cek harga dan pesan langsung ke Rumah Kue.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="id_ID">
 <meta property="og:site_name" content="Rumah Kue">
 <meta property="og:title" content="Rumah Kue · Kue kering Sumbermanjing Kulon">
-<meta property="og:description" content="Buka toples, pilih sepuluh rasa kue rumahan tanpa pengawet, lalu susun suguhan Lebaran sesuai anggaran.">
+<meta property="og:description" content="Intip isi toples 3D, bandingkan harga sepuluh kue rumahan tanpa pengawet, lalu pesan lewat WhatsApp.">
 <meta property="og:image" content="/img/berbagi.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -28,11 +28,11 @@
 </head>
 <body>
 <a class="skip" href="#utama">Langsung ke produk</a>
-<div id="welcome" hidden aria-hidden="true"><div id="orbit"></div><div class="signature"><img src="/img/logo.webp" alt=""></div></div>
+<div id="welcome" hidden aria-hidden="true"><div id="orbit"></div><div class="signature"><img src="/img/logo.webp" alt="" aria-hidden="true"></div></div>
 <div id="beranda">
 <header>
  <div class="wrap nav">
-  <a class="brand" href="#beranda"><img src="/img/logo.webp" width="49" height="44" alt="">Rumah Kue</a>
+  <a class="brand" href="#beranda"><img src="/img/logo.webp" width="49" height="44" alt="" aria-hidden="true">Rumah Kue</a>
   <nav id="menu" aria-label="Utama">
    <a href="#pilihan">Pilihan Kue</a><a href="#paket">Paket Lebaran</a><a href="#dapur">Dapur</a><a href="#cerita">Cerita Kami</a><a href="#tanya">Tanya Jawab</a>
   </nav>
@@ -46,7 +46,7 @@
    <div class="floaters" id="garnish" aria-hidden="true"></div>
    <div id="display-name" aria-hidden="true"><span>Nas</span><span>tar</span></div>
    <button id="show" aria-label="Buka toples Nastar">
-     <span id="turntable"></span><img id="jar" src="/img/cover-nastar.webp" alt="Ilustrasi kemasan Nastar" width="490" height="565" fetchpriority="high" draggable="false">
+     <span id="turntable"></span><img id="jar" src="/img/cover-nastar.webp" alt="Ilustrasi toples Nastar 750 ml buatan Rumah Kue" width="490" height="565" fetchpriority="high" draggable="false">
    </button>
  </div>
  <div id="hint" aria-hidden="true"><i data-icon="gesture"></i><span>Geser latar untuk ganti rasa</span></div>
@@ -99,6 +99,7 @@
    <div id="mix-content">
     <div class="mix-count"><span>Jumlah toples</span><div><button id="mix-minus" aria-label="Kurangi jumlah toples">−</button><strong id="jar-count"></strong><button id="mix-plus" aria-label="Tambah jumlah toples">+</button></div></div>
     <ul id="mix-list" aria-label="Isi paket"></ul>
+    <p id="mix-occasion"></p>
     <div class="mix-total"><strong id="mix-price"></strong><span id="balance"></span></div>
     <small id="mix-existing" hidden></small>
     <button id="mix-add" class="pill"><i data-icon="bag"></i>Tambah paket ke pesanan</button>
@@ -110,18 +111,18 @@
 <section id="dapur" aria-label="Proses pembuatan">
  <div class="kitchen">
    <div class="workbench">
-     <div class="oven-nav"><span>Gulir untuk mengikuti</span><a href="#cerita">Lewati<i data-icon="down"></i></a></div>
+     <div class="oven-nav"><span>Gulir atau pilih tahap 01–04</span><a href="#cerita">Lewati<i data-icon="down"></i></a></div>
      <h2>Bagaimana <em>kuenya dibuat?</em></h2>
      <div id="bake-choice" role="group" aria-label="Pilih kue untuk melihat prosesnya"></div>
    </div>
    <div class="baking">
-     <div id="bake-stage"></div>
+     <div id="bake-stage" role="img" aria-labelledby="step-product step-title" aria-describedby="step-desc"></div>
      <div class="baking-copy" aria-live="polite">
        <div class="eyebrow" id="step-product"></div>
        <h3 id="step-title"></h3><p id="step-desc"></p>
      </div>
      <div class="step-track">
-       <div class="progress"><span></span></div>
+       <div class="progress" aria-hidden="true"><span></span></div>
        <div id="steps" role="group" aria-label="Tahap pembuatan"></div>
      </div>
      <small>Gambaran umum proses pembuatan</small>
@@ -130,7 +131,7 @@
 </section>
 <section class="story" id="cerita" aria-label="Cerita Rumah Kue">
  <div class="wrap story-inner">
-   <div class="album"><span class="year" aria-hidden="true">2022</span><div class="seal"><img src="/img/logo.webp" alt=""></div>
+   <div class="album"><span class="year" aria-hidden="true">2022</span><div class="seal"><img src="/img/logo.webp" alt="" aria-hidden="true"></div>
     <figure><img width="1238" height="1650" loading="lazy" data-src="/img/loyang-nastar.webp" alt="Nastar beroles kuning telur berjajar di loyang dapur Rumah Kue"><figcaption>Nastar di atas loyang</figcaption></figure>
     <figure><img width="475" height="633" loading="lazy" data-src="/img/cerita-nastar.webp" alt="Nastar keemasan ditata di dalam toples"><figcaption>Nastar dari dapur kami</figcaption></figure>
    </div>
@@ -159,24 +160,33 @@
  <details><summary>Berapa lama menunggu pesanan?</summary><p>Kami menerima pre-order. Cantumkan tanggal yang kamu inginkan saat memesan. Kami akan mengecek stok dan jadwal pembuatan, lalu mengabari kamu lewat WhatsApp.</p></details>
  <details><summary>Bisa diantar dan bayar dengan apa?</summary><p>Kami melayani pengantaran langsung di sekitar Desa Sumbermanjing Kulon. Tanyakan jangkauan dan ongkir sebelum membayar. Bisa tunai atau transfer sesuai kesepakatan.</p></details>
  <details><summary>Berapa lama kuenya bisa disimpan?</summary><p>Untuk suguhan Lebaran, pilih jadwal terima mendekati hari penyajian. Daya simpan berbeda menurut isian dan tanggal pembuatan. Tanyakan batas konsumsi pesananmu saat memesan.</p><p>Tutup toples rapat, simpan di tempat sejuk dan kering, jauh dari matahari. Ambil secukupnya dengan penjepit bersih dan kering.</p></details>
- <details><summary>Apakah kemasannya sama dengan di layar?</summary><p>Tampilan toples dan model kue adalah ilustrasi. Lidah Kucing dan Kue Kacang dikemas dalam toples 500 ml. Delapan rasa lain, termasuk Kue Kacang Topping Mente, memakai toples 750 ml. Pilih “Foto dapur” untuk melihat kue asli.</p></details>
+ <details><summary>Apakah kemasannya sama dengan di layar?</summary><p>Tampilan toples dan model kue adalah ilustrasi. Lidah Kucing dan Kue Kacang dikemas dalam toples 500 ml. Delapan rasa lain, termasuk Kue Kacang Topping Mente, memakai toples 750 ml. Tekan “Lihat foto” di katalog atau setelah membuka toples untuk melihat kue asli dari dapur kami.</p></details>
  </div>
 </section>
-<footer><div class="wrap"><a class="brand" href="#beranda"><img width="44" height="43" src="/img/logo.webp" alt="">Rumah Kue</a><a class="map-link" href="https://maps.app.goo.gl/8xZkHHDazBpohKv58" target="_blank" rel="noopener noreferrer" aria-label="Buka lokasi Rumah Kue di Desa Sumbermanjing Kulon di Google Maps (tab baru)">
+<footer><div class="wrap bakery-info">
+ <div><a class="brand" href="#beranda"><img width="44" height="43" src="/img/logo.webp" alt="" aria-hidden="true">Rumah Kue</a><small>© 2026 Rumah Kue · Sejak 2022</small></div>
+ <a class="map-link" href="https://maps.app.goo.gl/8xZkHHDazBpohKv58" target="_blank" rel="noopener noreferrer" aria-label="Buka lokasi Rumah Kue di Desa Sumbermanjing Kulon di Google Maps (tab baru)">
   <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg>
   <span>Desa Sumbermanjing Kulon<small>Buka di Google Maps ↗</small></span>
- </a><a href="tel:+6285895706690">0858 9570 6690</a></div></footer>
+ </a>
+ <div class="reach-us">
+  <a class="textlink" href="https://wa.me/6285895706690" target="_blank" rel="noopener noreferrer">Tanya jadwal pesanan di WhatsApp <i data-icon="arrow"></i></a>
+  <a href="tel:+6285895706690">0858 9570 6690</a>
+ </div>
+ <a class="to-top" href="#beranda" aria-label="Kembali ke atas"><i data-icon="down"></i></a>
+</div></footer>
 <dialog id="viewer" aria-labelledby="view-title">
  <button class="round close" aria-label="Tutup pratinjau"><i data-icon="close"></i></button>
  <div class="preview">
   <div class="media">
-   <div id="stage" tabindex="0" role="group" aria-label="Putar dengan tombol panah. Enter untuk memilih dan membelah. Gunakan plus dan minus untuk zoom. Escape untuk menutup."></div><button id="actual" aria-label="Perbesar atau perkecil foto"><span class="print"><span class="print-window"><img id="real" width="1050" height="1400" alt=""></span><span class="tape" aria-hidden="true"></span><span class="print-seal" aria-hidden="true"><img src="/img/logo.webp" alt=""></span></span></button>
+   <div id="stage" tabindex="0" role="group" aria-label="Putar dengan tombol panah. Enter untuk memilih dan membelah. Gunakan plus dan minus untuk zoom. Escape untuk menutup."></div><button id="actual" aria-label="Perbesar atau perkecil foto"><span class="print"><span class="print-window"><img id="real" width="1050" height="1400" alt=""></span><span class="tape" aria-hidden="true"></span><span class="print-seal" aria-hidden="true"><img src="/img/logo.webp" alt="" aria-hidden="true"></span></span></button>
    <span id="status" role="status"></span>
    
   </div>
   <div class="sheet">
    
    <h2 id="view-title"></h2><div id="view-price"></div><p id="description"></p>
+   <p id="mode-note" hidden>Mode foto aktif. Kamu tetap bisa melihat kue dan memesan tanpa 3D.</p>
    <div class="detail-actions">
      <button class="textlink" id="switch"></button>
      <button class="textlink" id="next-photo" hidden>Lihat isi toples</button>
@@ -192,6 +202,7 @@
 <dialog id="basket" aria-labelledby="cart-title">
  <div class="cart-head"><button class="round close" aria-label="Tutup pesanan"><i data-icon="close"></i></button>
  <h2 id="cart-title">Pesananmu</h2></div>
+ <div id="cart-feedback" role="status"></div>
  <div id="items"></div>
  <button class="textlink" id="undo" hidden>Urungkan hapus</button>
  <button class="textlink" id="more">Pilih kue lain <i data-icon="right"></i></button>

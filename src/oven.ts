@@ -125,14 +125,20 @@ export function createOven(host:HTMLElement,p:Product,
     r.render(scene,cam)
   }
   if(!r.domElement.isConnected)host.append(r.domElement)
-  const observer=new ResizeObserver(()=>{
+  let lastWidth=0,lastHeight=0
+  function resize(){
     const w=host.clientWidth,h=host.clientHeight
-    if(!w||!h)return
+    if(!w||!h||(w===lastWidth&&h===lastHeight))return
+    lastWidth=w;lastHeight=h
     if(r.domElement.width!==Math.floor(w*r.getPixelRatio())||r.domElement.height!==Math.floor(h*r.getPixelRatio()))r.setSize(w,h,false)
     cam.top=Math.max(1.84,1.84*h/w)+.08;cam.bottom=-cam.top-.03
     cam.right=cam.top*w/h;cam.left=-cam.right;cam.updateProjectionMatrix()
     draw(prev)
-  })
+  }
+  // On a flavour change the reused canvas already has dimensions. Fit the
+  // new camera before rendering instead of waiting for ResizeObserver.
+  resize()
+  const observer=new ResizeObserver(resize)
   observer.observe(host)
   function release(){
     // Keep the WebGL context and shader cache alive between flavour changes.

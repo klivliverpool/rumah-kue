@@ -72,13 +72,14 @@ export function toppings(p:Product,side:number,seed:number){
   const extras=accents(p).filter(v=>v.x*side>0)
   if(extras.length){
     const cheese=p.id==='kastengel'
-    const shape=cheese?new T.BoxGeometry(2,2,2,8,1,1):new T.SphereGeometry(1,12,8)
+    const shape=cheese?new T.SphereGeometry(1,12,16):new T.SphereGeometry(1,12,8)
     if(cheese){
       const vertices=shape.attributes.position
       for(let i=0;i<vertices.count;i++){
-        const u=vertices.getX(i)
-        vertices.setY(i,vertices.getY(i)+.59*Math.sin(u*3.1))
-        vertices.setZ(i,vertices.getZ(i)+.28*Math.cos(u*4.4))
+        // A curved shred with soft, slightly tapered edges, resting on the wash.
+        const u=vertices.getY(i),v=vertices.getX(i),w=vertices.getZ(i)
+        const round=(n:number)=>Math.sign(n)*Math.pow(Math.abs(n),.52)
+        vertices.setXYZ(i,round(u),-round(v)+.38*Math.sin(u*3.1),round(w)+.24*Math.cos(u*4.4))
       }
       shape.computeVertexNormals()
     }
@@ -87,7 +88,7 @@ export function toppings(p:Product,side:number,seed:number){
       matrix.position.set(x,y,z);matrix.rotation.set(cheese?.06*Math.cos(i):.12,angle,cheese?0:.14*Math.sin(i))
       matrix.scale.set(w,h,d);matrix.updateMatrix()
       topping.setMatrixAt(i,matrix.matrix)
-      topping.setColorAt(i,new T.Color(cheese?0xffefbc:0x35222a).multiplyScalar(.84+.22*rand()))
+      topping.setColorAt(i,new T.Color(cheese?0xffe3a1:0x35222a).multiplyScalar(.84+.22*rand()))
     })
     root.add(topping)
   }

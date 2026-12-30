@@ -66,12 +66,12 @@ const options=products.map((p,i)=>{
   const button=document.createElement('button')
   button.type='button'
   button.dataset.id=p.id
-  button.innerHTML='<span><img loading="lazy" width="96" height="96" data-src="'+image('mini-'+p.id)+'" alt="" draggable="false"></span>'+p.name
+  button.innerHTML='<span><img aria-hidden="true" decoding="async" width="96" height="96" data-src="'+image('mini-'+p.id)+'" alt="" draggable="false"></span>'+p.name
   button.onclick=()=>{
-    chooseBake(p.id)
     const top=section.getBoundingClientRect().top
     section.scrollIntoView({behavior:reduce.matches||top<0?'instant':'smooth'})
-    sync()
+    if(p===selected){sync();return}
+    chooseBake(p.id)
   }
   button.onkeydown=e=>{
     const direction:Record<string,number>={ArrowLeft:-1,ArrowRight:1,ArrowUp:-5,ArrowDown:5}
@@ -85,7 +85,7 @@ const options=products.map((p,i)=>{
 const stepProduct=document.getElementById('step-product')!
 const copy=document.querySelector<HTMLElement>('.baking-copy')!
 const bounce='cubic-bezier(.22,1.24,.32,1)'
-function render(t:number){
+function render(t:number,paint=true){
   const part=Math.min(3,Math.floor(t*4))
   if(part!==active){
     active=part
@@ -93,14 +93,19 @@ function render(t:number){
     stepProduct.textContent=selected.name
     document.getElementById('step-title')!.textContent=title
     document.getElementById('step-desc')!.textContent=text
-    Array.from(steps.children).forEach((el,i)=>el.setAttribute('aria-current',String(i===part)))
+    Array.from(steps.children).forEach((el,i)=>{
+      el.setAttribute('aria-current',String(i===part))
+      el.classList.toggle('done',i<part)
+    })
     if(visible&&!reduce.matches){
       copy.getAnimations().forEach(a=>a.cancel())
       copy.animate([{translate:'0 14px',opacity:.1},{translate:'0 0',opacity:1}],{duration:520,easing:bounce})
     }
   }
-  progress.style.transform='scaleX('+t+')'
-  oven?.draw(reduce.matches?stops[part]:t)
+  // Keep the line between the active and next step, even after a direct jump.
+  const fill=part===3?1:(part+Math.max(0,(t-stops[part])/(.25*(part+1)-stops[part])))/3
+  progress.style.transform='scaleX('+fill+')'
+  if(paint)oven?.draw(reduce.matches?stops[part]:t)
 }
 function sync(){
   frame=0
@@ -112,21 +117,31 @@ function load(){
   const id=++request
   const product=selected
   if(!visible)return
+  if(!oven)stage.style.backgroundImage='none'
+  stage.style.setProperty('--sample','url('+image('mini-'+product.id)+')')
+  stage.setAttribute('aria-busy','true')
   import('./oven').then(({createOven})=>{
     if(id!==request||!visible)return
     oven=oven?oven.change(product):createOven(stage,product)
+    stage.setAttribute('aria-busy','false')
     stage.style.backgroundImage='none'
     stage.querySelector('canvas')?.getAnimations().forEach(a=>a.cancel())
     if(!reduce.matches)stage.querySelector('canvas')?.animate([
-      {opacity:0,transform:'translateY(24px) scale(.86) rotate(-6deg)'},
-      {opacity:1,transform:'none'}
-    ],{duration:690,easing:bounce})
+      {transform:'translateY(7px) scale(.97) rotate(-1.5deg)'},
+      {transform:'none'}
+    ],{duration:380,easing:bounce})
     sync()
   }).catch(()=>{
     if(id!==request||!visible)return
     oven?.dispose()
     oven=undefined
-    stage.style.backgroundImage='url('+image(product.id)+')'
+    stage.setAttribute('aria-busy','false')
+    const sample=new Image()
+    stage.style.backgroundImage='url('+image('mini-'+product.id)+')'
+    sample.src=image(product.id)
+    void sample.decode().then(()=>{
+      if(id===request&&visible)stage.style.backgroundImage='url('+image(product.id)+')'
+    }).catch(()=>{})
   })
 }
 export function chooseBake(id:string){
@@ -142,8 +157,9 @@ export function chooseBake(id:string){
     el.onclick=()=>window.scrollBy({top:section.getBoundingClientRect().top+(section.offsetHeight-innerHeight)*stops[i],behavior:reduce.matches?'instant':'smooth'})
     steps.append(el)
   })
-  if(visible){load();sync()}
-  else render(0)
+  // Avoid painting the previous pastry at the new product's first step.
+  render(0,false)
+  if(visible)load()
 }
 const linked=new URLSearchParams(location.search).get('kue')
 chooseBake(products.find(p=>p.id===linked)?.id??products[0].id)
@@ -156,7 +172,7 @@ new IntersectionObserver(([entry])=>{
     }
     load()
   }
-  else{request++;oven?.dispose();oven=undefined}
+  else{request++;oven?.dispose();oven=undefined;stage.setAttribute('aria-busy','false')}
 },{rootMargin:'190px'}).observe(section)
 window.addEventListener('scroll',schedule,{passive:true})
 window.addEventListener('resize',schedule)

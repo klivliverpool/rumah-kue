@@ -53,13 +53,19 @@ Tim mengoreksi pembacaan awal gambar identitas. Kata Nastar menunjukkan rasa. Sa
 | Produk | Foto pemilik | Model untuk katalog |
 |---|---|---|
 | Kastengel | <img src="public/img/asli-kastengel.webp" width="140" alt="Kastengel asli"> | <img src="public/img/thumb-kastengel.webp" width="140" alt="Kemasan Kastengel"> |
-| Chococips Cookies | <img src="public/img/asli-chococips.webp" width="140" alt="Kukis asli"> | <img src="public/img/thumb-chococips.webp" width="140" alt="Kemasan kukis"> |
+| Chocochips Cookies | <img src="public/img/asli-chococips.webp" width="140" alt="Kukis asli"> | <img src="public/img/thumb-chococips.webp" width="140" alt="Kemasan kukis"> |
 
 ## Pengujian setelah revisi pemilik
 
-- **Keranjang.** Dengan simulasi DOM, tim membuka kembali pesanan satu Chococips Cookies. Harga sempat berubah dari Rp50.000 menjadi Rp100.000. Kini tombol berubah menjadi Lihat pesanan dan jumlah tetap satu sampai pembeli menekan +. [Uji regresi](tests/storefront.mjs) juga memeriksa pergantian mode katalog.
+- **Keranjang.** Dengan simulasi DOM, tim membuka kembali pesanan satu Chocochips Cookies. Harga sempat berubah dari Rp50.000 menjadi Rp100.000. Kini tombol berubah menjadi Lihat pesanan dan jumlah tetap satu sampai pembeli menekan +. [Uji regresi](tests/storefront.mjs) juga memeriksa pergantian mode katalog.
 - **Model 3D.** Model di Dapur berubah saat digulir. Kami menyimpan bentuk dasar per produk dan menyalin datanya untuk tiap adegan. [Tes katalog](tests/catalog.mjs) mengubah satu titik pada salinan dan memeriksa bentuk berikutnya. [Tes dapur](tests/kitchen.mjs) memeriksa seluruh titik ketika proses memanggang selesai.
 - **Paket.** Tombol Ganti membatasi pilihan sesuai sisa anggaran. Jika keranjang sudah terisi, nilai sebelumnya ditampilkan di dekat tombol tambah agar pembeli tahu bahwa paket akan digabungkan.
+
+## Tindak lanjut ulasan antarmuka
+
+Ulasan Gemini yang diteruskan tim menyebut tiga gambar katalog belum tampil. Ketiganya ada dan dapat didekode. Katalog kini meminta seluruh thumbnail saat mendekati layar. Foto ukuran besar dimuat saat pengunjung menunjukkan minat. Setiap kartu punya tombol **Lihat foto** sehingga pengunjung dapat langsung memeriksa produk milik UMKM.
+
+Kami mempertahankan ejaan Mente dari pemilik. Jadwal pesanan dikonfirmasi lewat WhatsApp. Uji simulasi menunda foto pertama Kastengel, menggagalkan foto kedua, lalu mencoba lagi untuk memastikan respons lama tidak menimpa pilihan baru.
 
 ## Apa yang diuji
 
@@ -70,7 +76,7 @@ Tim mengoreksi pembacaan awal gambar identitas. Kata Nastar menunjukkan rasa. Sa
 
 ## Asal visual
 
-Foto produk yang dapat dibuka melalui Foto dapur berasal dari pemilik. Kemasan 3D, penampang dan tahap di Dapur adalah visualisasi. Foto loyang Nastar dari pemilik menggantikan ilustrasi tangan pada rancangan awal. Lihat [inventaris aset](ASSETS.md).
+Foto produk yang dapat dibuka melalui **Lihat foto** berasal dari pemilik. Kemasan 3D, penampang dan tahap di Dapur adalah visualisasi. Foto loyang Nastar dari pemilik menggantikan ilustrasi tangan pada rancangan awal. Lihat [inventaris aset](ASSETS.md).
 
 ### Arsip prompt rancangan awal yang sudah diganti
 
@@ -82,6 +88,6 @@ Waktu produksi masih perkiraan. Tanggal, metode pembayaran, cara penerimaan, ong
 
 ## Revisi pemilik · 29 Desember 2026
 
-Pemilik mengoreksi kapasitas dua toples, nama kue kacang dengan topping mente dan bentuk Nutella Choconut. Geometri dan tekstur Kastengel serta Chococips Cookies disesuaikan dengan foto asli yang kemudian dikirim pemilik. Model dan gambar pratinjau menggunakan geometri yang sama. Tim mencoba integrasi spreadsheet, lalu memilih pemesanan lewat WhatsApp saja agar pemilik cukup memeriksa satu aplikasi. Kode di draf membantu mencocokkan pesanan saat konfirmasi.
+Pemilik mengoreksi kapasitas dua toples, nama kue kacang dengan topping mente dan bentuk Nutella Choconut. Geometri dan tekstur Kastengel serta Chocochips Cookies disesuaikan dengan foto asli yang kemudian dikirim pemilik. Model dan gambar pratinjau menggunakan geometri yang sama. Tim mencoba integrasi spreadsheet, lalu memilih pemesanan lewat WhatsApp saja agar pemilik cukup memeriksa satu aplikasi. Kode di draf membantu mencocokkan pesanan saat konfirmasi.
 
-Uji geser dengan input trackpad berselang menunjukkan satu gerakan dari Kastengel dapat melewati Chococips Cookies hingga Nastar. Setelah koreksi, rangkaian input yang sama berhenti di Chococips Cookies. Pengujian lokal memeriksa geometri dan sumber tekstur katalog serta Dapur pada sepuluh rasa. Perubahan terbaru masih memerlukan pemeriksaan visual pada browser dengan WebGL aktif.
+Uji geser dengan input trackpad berselang menunjukkan satu gerakan dari Kastengel dapat melewati Chocochips Cookies hingga Nastar. Setelah koreksi, rangkaian input yang sama berhenti di Chocochips Cookies. Pengujian lokal memeriksa geometri dan sumber tekstur katalog serta Dapur pada sepuluh rasa. Perubahan terbaru masih memerlukan pemeriksaan visual pada browser dengan WebGL aktif.

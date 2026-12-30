@@ -4,7 +4,7 @@
 
 **[Buka website Rumah Kue](https://rumah-kue-two.vercel.app/) · [Lihat kode di GitHub](https://github.com/klivliverpool/rumah-kue)**
 
-<img src="public/img/thumb-nastar.webp" alt="Nastar" width="9%"> <img src="public/img/thumb-salju.webp" alt="Putri Salju" width="9%"> <img src="public/img/thumb-palm.webp" alt="Palm Cheese" width="9%"> <img src="public/img/thumb-mente.webp" alt="Kue Kacang Topping Mente" width="9%"> <img src="public/img/thumb-kacang.webp" alt="Kue Kacang" width="9%"> <img src="public/img/thumb-lidah.webp" alt="Lidah Kucing" width="9%"> <img src="public/img/thumb-choconut.webp" alt="Nutella Choconut" width="9%"> <img src="public/img/thumb-thumbprint.webp" alt="Thumbprint Nutella" width="9%"> <img src="public/img/thumb-kastengel.webp" alt="Kastengel" width="9%"> <img src="public/img/thumb-chococips.webp" alt="Chococips Cookies" width="9%">
+<img src="public/img/thumb-nastar.webp" alt="Nastar" width="9%"> <img src="public/img/thumb-salju.webp" alt="Putri Salju" width="9%"> <img src="public/img/thumb-palm.webp" alt="Palm Cheese" width="9%"> <img src="public/img/thumb-mente.webp" alt="Kue Kacang Topping Mente" width="9%"> <img src="public/img/thumb-kacang.webp" alt="Kue Kacang" width="9%"> <img src="public/img/thumb-lidah.webp" alt="Lidah Kucing" width="9%"> <img src="public/img/thumb-choconut.webp" alt="Nutella Choconut" width="9%"> <img src="public/img/thumb-thumbprint.webp" alt="Thumbprint Nutella" width="9%"> <img src="public/img/thumb-kastengel.webp" alt="Kastengel" width="9%"> <img src="public/img/thumb-chococips.webp" alt="Chocochips Cookies" width="9%">
 
 Landing page katalog dan pre-order untuk usaha kue rumahan di Desa Sumbermanjing Kulon. Sejak 2022 pembelinya banyak berasal dari teman kerja dan orang terdekat. Dua pertanyaan utama calon pelanggan menyangkut harga dan kualitas.
 
@@ -14,13 +14,13 @@ Katalog memuat sepuluh varian beserta harga dan ukuran toplesnya. Pengunjung bis
 
 ## Coba dalam satu menit
 
-1. Buka [Kastengel](https://rumah-kue-two.vercel.app/?kue=kastengel), putar toples, lalu ketuk untuk membuka. Pilih satu kue dan ketuk lagi untuk membelahnya. Pilih **Foto dapur** untuk membandingkan model dengan dua foto milik pemilik.
+1. Buka [Kastengel](https://rumah-kue-two.vercel.app/?kue=kastengel), putar toples, lalu ketuk untuk membuka. Pilih satu kue dan ketuk lagi untuk membelahnya. Pilih **Lihat foto** untuk membandingkan model dengan dua foto milik pemilik.
 2. Masuk ke [Paket Lebaran](https://rumah-kue-two.vercel.app/#paket). Anggaran Rp150.000 memberi contoh dua toples seharga Rp140.000. Coba ganti salah satu rasa.
 3. Tambahkan paket, periksa ongkir yang belum termasuk, lalu gunakan **Salin rincian pesanan** untuk memeriksa draf tanpa mengirim pesan ke pemilik.
 
 ## Katalog
 
-Gunakan **Lihat semua** untuk membandingkan harga tanpa menggeser. Setiap tautan produk membuka rasa yang dipilih di beranda. Kue Kacang dan Lidah Kucing memakai toples yang lebih kecil.
+Gunakan **Lihat semua** untuk membandingkan harga tanpa menggeser. Pilih **Lihat foto** pada kartu mana pun untuk membuka foto pemilik. Dari sana, pembeli bisa langsung memesan atau membuka toples 3D. Di Dapur, tombol 01–04 berpindah langsung ke tahap yang diinginkan. Setiap tautan produk membuka rasa yang dipilih di beranda. Kue Kacang dan Lidah Kucing memakai toples yang lebih kecil.
 
 | Pilihan | Toples | Harga | Produk asli |
 |---|---:|---:|---|
@@ -33,7 +33,7 @@ Gunakan **Lihat semua** untuk membandingkan harga tanpa menggeser. Setiap tautan
 | [Nutella Choconut](https://rumah-kue-two.vercel.app/?kue=choconut) | 750 ml | Rp65.000 | [Foto dapur](public/img/asli-choconut.webp) |
 | [Thumbprint Nutella](https://rumah-kue-two.vercel.app/?kue=thumbprint) | 750 ml | Rp65.000 | [Foto dapur](public/img/asli-thumbprint.webp) |
 | [Kastengel](https://rumah-kue-two.vercel.app/?kue=kastengel) | 750 ml | Rp85.000 | [Foto dapur](public/img/asli-kastengel.webp) |
-| [Chococips Cookies](https://rumah-kue-two.vercel.app/?kue=chococips) | 750 ml | Rp50.000 | [Foto dapur](public/img/asli-chococips.webp) |
+| [Chocochips Cookies](https://rumah-kue-two.vercel.app/?kue=chococips) | 750 ml | Rp50.000 | [Foto dapur](public/img/asli-chococips.webp) |
 
 ## Pembagian pekerjaan
 
@@ -61,21 +61,21 @@ Pemesanan cukup melalui WhatsApp. Pengunjung memeriksa subtotal, menekan **Lanju
 - Jalankan `node tests/motion.mjs` dengan Node.js 26 untuk menguji batas gerak dan posisi kontrol paket. Setelah build, `node tests/package-view.mjs` menguji paket di Chromium. Keduanya termasuk dalam `npm test`.
 - `npm run audit:browser` membangun situs, mengambil 14 tangkapan layar desktop dan seluler, menjalankan tes browser serta Lighthouse. Hasil baru disimpan di `private/audit/` agar arsip pengukuran lama tetap utuh. Otomasi panel bergantung pada versi Chromium dan antarmuka berbahasa Inggris.
 - Jalankan `node tests/social.mjs` untuk membuat ulang gambar tautan berbagi dari foto Nastar milik pemilik.
-- Vercel menjalankan npm ci dan npm run build lalu menyajikan dist. Metadata berbagi otomatis memakai domain produksi Vercel. Untuk mengganti alamat atau memasang di hosting lain, isi variabel lingkungan `SITE_ORIGIN` dengan alamat situs lengkap termasuk https sebelum build. Vite menambahkan URL kanonis serta alamat absolut untuk kartu berbagi.
+- Vercel menjalankan npm ci dan npm run build lalu menyajikan dist. Metadata berbagi otomatis memakai domain produksi Vercel. Untuk mengganti alamat atau memasang di hosting lain, isi variabel lingkungan `SITE_ORIGIN` dengan alamat situs lengkap termasuk https sebelum build. Saat domain produksi tersedia, Vite menambahkan URL kanonis, alamat absolut untuk kartu berbagi dan sitemap satu halaman yang dirujuk oleh robots.txt. ID `chococips` sengaja dipertahankan agar tautan dan keranjang lama tetap mengenali Chocochips Cookies.
 - Untuk rilis statis hanya isi `dist/` yang diperlukan. Aset memakai jalur dari akar domain. Tidak ada backend atau integrasi pembayaran.
 
 ## Mengubah konten
 
-- `src/catalog.ts` menyimpan urutan, ID, harga per toples, kapasitas, informasi rasa, dan proses umum. Lidah Kucing dan Kue Kacang memakai toples 500 ml. Delapan produk lainnya memakai 750 ml, termasuk Kue Kacang Topping Mente Rp65.000, Kastengel Rp85.000 dan Chococips Cookies Rp50.000.
+- `src/catalog.ts` menyimpan urutan, ID, harga per toples, kapasitas, informasi rasa, dan proses umum. Lidah Kucing dan Kue Kacang memakai toples 500 ml. Delapan produk lainnya memakai 750 ml, termasuk Kue Kacang Topping Mente Rp65.000, Kastengel Rp85.000 dan Chocochips Cookies Rp50.000.
 - `index.html` menyimpan FAQ, teks usaha, tautan kontak, dan konten awal Nastar. Jadwal produksi disepakati langsung di WhatsApp. Umur simpan spesifik belum diuji dan perlu mengikuti informasi dapur. Tidak ada tanggal kedaluwarsa rekaan.
 - `src/main.ts` mengatur katalog, pratinjau, tautan per kue, keranjang lokal dan draf. Keranjang menyimpan ID dan jumlah di perangkat. Nomor tujuan mengikuti informasi pemilik.
 - `src/package-selection.ts` memilih kombinasi rasa, `src/arrangement.ts` mengatur adegan paket dengan model dari `src/jar.ts`, dan `src/order.ts` menyiapkan rincian pesanan.
 - `src/intro.ts` menampilkan animasi sekali dalam satu sesi tab jika penyimpanan sesi tersedia. Tautan langsung, preferensi minim gerak dan mode hemat data melewati intro. `src/studio.ts` memindahkan satu kanvas WebGL dari beranda ke detail. `src/packaging.ts` menggambar pita label berlogo. `src/stack.ts` menyusun geometri kue dan topping di balik dinding transparan sejak bingkai pertama. Jendela di atas dan bawah label memperlihatkan isi yang ikut berputar. `src/kitchen.ts` dan `src/oven.ts` menyinkronkan teks dan animasi dapur dengan posisi gulir. `src/biscuit.ts` dan `src/crumbs.ts` membentuk kue, potongan kacang, gula dan penampang. `src/pastry.ts` memuat shader GLSL yang dipakai bersama di halaman produk dan Dapur. Tekstur remah berasal dari potongan foto produk. Bobot tekstur panggang meningkat saat pengunjung menggulir proses Dapur. Sudut tersembunyi merupakan rekonstruksi. Cookie di dalam toples menggunakan instancing dengan geometri lebih ringan. Render berhenti saat diam. Tombol foto tetap tersedia jika perangkat tidak mendukung WebGL.
-- Aset di `public/img/asli-*.webp`, `cerita-*.webp` dan atlas tekstur `remah.webp` berasal dari foto berizin Rumah Kue dan dioptimalkan dengan Sharp. Pertahankan urutan atlas di `src/pastry.ts` bila mengganti potongan tekstur. Logo untuk varian Nastar digambar ulang dalam resolusi tinggi dengan bantuan AI di `docs/Rumah-Kue-Nastar-HD.png`. Di web, pita Rumah Kue tampil terpisah dari nama setiap rasa. Sumbernya di `public/img/logo.webp`. Untuk membuat ulang pratinjau Kastengel dan Chococips Cookies, jalankan `node tests/render-cookies.mjs` dari akar proyek. Untuk delapan varian lainnya, jalankan `node tests/covers.mjs` ketika server Vite aktif di port 5173.
+- Aset di `public/img/asli-*.webp`, `cerita-*.webp` dan atlas tekstur `remah.webp` berasal dari foto berizin Rumah Kue dan dioptimalkan dengan Sharp. Pertahankan urutan atlas di `src/pastry.ts` bila mengganti potongan tekstur. Logo untuk varian Nastar digambar ulang dalam resolusi tinggi dengan bantuan AI di `docs/Rumah-Kue-Nastar-HD.png`. Di web, pita Rumah Kue tampil terpisah dari nama setiap rasa. Sumbernya di `public/img/logo.webp`. Untuk membuat ulang pratinjau Kastengel dan Chocochips Cookies, jalankan `node tests/render-cookies.mjs` dari akar proyek. Untuk delapan varian lainnya, jalankan `node tests/covers.mjs` ketika server Vite aktif di port 5173.
 
 ## Penggunaan AI dan keputusan desain
 
-Codex membantu menerjemahkan masalah pemilik menjadi alur, menyusun teks, membuat geometri parametrik, shader, antarmuka dan tes. Image generation OpenAI digunakan untuk delapan ilustrasi kemasan, ilustrasi isian Nastar, bahan dekoratif dan ilustrasi satuan kue berdasarkan foto pemilik. Visual kemasan dan model tidak menjamin bentuk atau jumlah kue dalam toples. Empat video referensi menjadi acuan komposisi, perpindahan pilihan, urutan intro dan pergantian bab cerita. Analisis perubahan tingkat terang pada 1.932 frame membantu menemukan momen transisi. Cuplikan terpilih diperiksa secara visual. Penampang kue adalah rekonstruksi artistik. Buka toples dan pilih Foto dapur untuk melihat produk sebenarnya. Tidak ada video atau audio tersebut dalam build.
+Codex membantu menerjemahkan masalah pemilik menjadi alur, menyusun teks, membuat geometri parametrik, shader, antarmuka dan tes. Image generation OpenAI digunakan untuk delapan ilustrasi kemasan, ilustrasi isian Nastar, bahan dekoratif dan ilustrasi satuan kue berdasarkan foto pemilik. Visual kemasan dan model tidak menjamin bentuk atau jumlah kue dalam toples. Empat video referensi menjadi acuan komposisi, perpindahan pilihan, urutan intro dan pergantian bab cerita. Analisis perubahan tingkat terang pada 1.932 frame membantu menemukan momen transisi. Cuplikan terpilih diperiksa secara visual. Penampang kue adalah rekonstruksi artistik. Buka toples dan pilih **Lihat foto** untuk melihat produk sebenarnya. Tidak ada video atau audio tersebut dalam build.
 
 **Kasus 1 — Menilai produk.** Tim meminta pengunjung bisa memeriksa kue dari berbagai sisi. Foto yang tersedia hanya memperlihatkan beberapa sudut. Hasil visual awal memperlihatkan celah di Putri Salju dan Lidah Kucing tersusun renggang. Lengkungan mesh sabit dikoreksi dan Lidah Kucing disusun berdiri melingkar seperti di foto. Foto asli tetap dapat dibandingkan dengan ilustrasi melalui panel yang sama.
 

@@ -10,8 +10,8 @@ export function accents(p:Product){
     const strands=[[-.17,.12,.72,.55],[.015,-.085,.62,.81],[.16,.145,.79,.47],[-.06,.19,.48,.68]]
     return strands.flatMap(([z,angle,left,right],i)=>[-1,1].map(side=>{
       const length=side<0?left:right
-      return {x:side*length*.5,y:.327+.009*i,z:z-side*length*.5*Math.tan(angle),
-        angle,w:length*.5/Math.cos(angle),h:.013+.002*(i%2),d:.029+.004*(i%3)}
+      return {x:side*length*.5,y:.322+.006*i,z:z-side*length*.5*Math.tan(angle),
+        angle,w:length*.5/Math.cos(angle),h:.014+.002*(i%2),d:.028+.005*(i%3)}
     }))
   }
   if(p.id==='chococips'){

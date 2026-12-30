@@ -18,7 +18,7 @@ try{
     await carousel.dispatchEvent('wheel',{deltaX,deltaY:0})
   }
   await page.waitForSelector('#turntable.live')
-  assert.equal(await page.innerText('h1'),'Chococips Cookies')
+  assert.equal(await page.innerText('h1'),'Chocochips Cookies')
   assert.equal(await page.locator('#jar').getAttribute('src'),'/img/cover-chococips.webp')
   assert.equal(await page.locator('#jar').evaluate(img=>getComputedStyle(img).opacity),'1')
   await page.waitForTimeout(500)

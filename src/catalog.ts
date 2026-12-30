@@ -36,7 +36,7 @@ export const products: Product[] = [
   {id:'kastengel',name:'Kastengel',price:85000,ml:750,tint:'#ffe5af',color:'#efce8a',
    description:'Batang kue keju dengan taburan keju panggang. Gurih, renyah, dan pas untuk menyelingi kue manis.',
    method:'Adonan keju diratakan, dipotong memanjang, lalu dioles dan diberi parutan keju sebelum dipanggang.'},
-  {id:'chococips',name:'Chococips Cookies',price:50000,ml:750,tint:'#f7cfac',color:'#e5a658',
+  {id:'chococips',name:'Chocochips Cookies',price:50000,ml:750,tint:'#f7cfac',color:'#e5a658',
    description:'Keping kue keemasan dengan butiran cokelat di sela remahnya. Teman segelas susu atau teh hangat.',
    method:'Butiran cokelat dicampurkan ke adonan. Setiap bagian dipipihkan dan dipanggang hingga tepinya keemasan.'}
 ]

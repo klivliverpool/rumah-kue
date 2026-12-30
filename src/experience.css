@@ -60,12 +60,12 @@ nav{font-size:14px;gap:clamp(22px,2.7vw,54px)}
 .choice div:before{content:'';position:absolute;inset:0;background:url('/img/noise.png');opacity:.85}
 .choice div:after{content:'';position:absolute;width:74%;height:9%;bottom:9%;background:#3b0c025c;filter:blur(12px);border-radius:50%;z-index:-1}
 .choice img{width:74%;rotate:-9deg;translate:0 6%}
-.choice:nth-child(even) img{rotate:8deg}
+.catalog-item:nth-child(even) .choice img{rotate:8deg}
 .choice div em{position:absolute;top:6%;font:italic clamp(18px,1.75vw,30px) var(--serif);color:#fffbe9}
 .choice span{margin-top:16px}
 .choice small{font-size:13px}
 .choice[aria-pressed=true] span:after{content:''}
-@media(hover:hover){.choice:hover img,.choice:nth-child(even):hover img{rotate:0deg;scale:1.09}}
+@media(hover:hover){.choice:hover img,.catalog-item:nth-child(even) .choice:hover img{rotate:0deg;scale:1.09}}
 #cerita{background:radial-gradient(ellipse at 6% 22%,#8d4a26,transparent 54%),#35170e;position:relative}
 #cerita:before{content:'';position:absolute;inset:0;pointer-events:none;background:url('/img/noise.png')}
 .seal{position:absolute;right:0;top:10%;width:31%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:#532310;border:2px solid #fecb86;box-shadow:0 0 0 6px #532310,0 9px 35px #42180755;z-index:3;rotate:11deg}
@@ -76,7 +76,7 @@ figure{border-radius:3px}
 .story .album{perspective:1000px}
 .story .album figure{transition:transform .9s cubic-bezier(.18,.83,.23,1),opacity .7s}
 .story .album.later figure+figure{transform:rotateY(-6deg) translate(3%,0)}
-#dapur{height:335svh;background:linear-gradient(115deg,#ffdfac,#f8c783 68%,#e5a456);position:relative;isolation:isolate}
+#dapur{height:265svh;background:linear-gradient(115deg,#ffdfac,#f8c783 68%,#e5a456);position:relative;isolation:isolate}
 #dapur:before,#dapur:after{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1}
 #dapur:before{background:radial-gradient(ellipse 44% 48% at 72% 49%,#fff8e4,transparent),var(--dough);opacity:.59;transition:background-color .8s ease}
 #dapur:after{background:url('/img/noise.png');opacity:.55}
@@ -106,7 +106,7 @@ figure{border-radius:3px}
 .baking-copy h3{font-size:clamp(30px,3vw,54px)}
 .baking-copy p{font-size:clamp(14px,1.14vw,19px);margin:auto;max-width:46ch;color:#552713;text-wrap:balance}
 .step-track{position:relative;margin:8px auto 0;width:min(77%,342px)}
-.progress{position:absolute;top:50%;height:2px;inset-inline:22px;background:#75310d30;border-radius:20px}
+.progress{position:absolute;top:calc(50% - 2px);height:4px;inset-inline:22px;background:#75310d38;border-radius:20px}
 .progress span{display:block;background:var(--ink);width:100%;height:100%;transform-origin:left;border-radius:20px}
 #steps{display:flex;justify-content:space-between}
 #steps button{position:relative;isolation:isolate;min-width:44px;min-height:44px;font-size:13px;font-variant-numeric:tabular-nums}
@@ -234,11 +234,13 @@ figure{border-radius:3px}
 @media(max-height:700px) and (min-height:606px) and (min-width:801px){#bake-stage{height:51svh}}
 @media(prefers-reduced-motion:no-preference){
  :root{--spring:cubic-bezier(.22,1.26,.31,1)}
- #basket[open]{animation:basketIn .55s var(--spring) both}
+ #basket[open]{animation:basketIn .24s ease-out both}
+ #basket[open] #items{animation:itemsIn .38s var(--spring) backwards}
+ @keyframes itemsIn{from{opacity:0;translate:0 12px}}
  #basket[open]::backdrop{animation:veilIn .32s ease-out both}
  #basket.leaving::backdrop{animation:veilOut .25s ease-in both}
  #basket.leaving{pointer-events:none}
- @keyframes basketIn{from{opacity:0;transform:translateY(36px) scale(.9)}}
+ @keyframes basketIn{from{opacity:0}}
  @keyframes veilIn{from{opacity:0}}
  @keyframes veilOut{to{opacity:0}}
  #hamburger i,summary:after{transition:rotate .53s var(--spring),scale .52s var(--spring)}

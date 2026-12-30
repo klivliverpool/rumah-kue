@@ -29,7 +29,7 @@ export function setupSelection(add:(list:Product[])=>boolean,inspect:(p:Product,
       button.onclick=()=>inspect(p,button)
       const img=new Image()
       img.src=image('thumb-'+p.id)
-      img.alt=''
+      img.alt='Ilustrasi toples '+p.name+' '+p.ml+' ml'
       button.append(img)
       return button
     }))
@@ -70,11 +70,15 @@ export function setupSelection(add:(list:Product[])=>boolean,inspect:(p:Product,
     feedback.classList.toggle('sr-only',!!items.length)
     stage.parentElement!.hidden=!items.length
     read('mix-price').textContent=rupiah(price)
+    read('mix-occasion').textContent=items.length<2?'Satu rasa untuk teman minum teh.':
+      items.length===2?'Dua rasa untuk disuguhkan di meja tamu.':
+      items.some(p=>p.id==='kastengel')?'Selipkan Kastengel di antara kue manis untuk suguhan gurih.':
+      'Sajikan bergantian saat keluarga besar berkunjung.'
     read('balance').textContent=cost===price?'Pas dengan anggaran':'Sisa '+rupiah(cost-price)
     items.forEach((p,index)=>{
       const row=document.createElement('li')
       const swaps=products.filter(q=>!items.includes(q)&&price-p.price+q.price<=cost)
-      row.innerHTML='<img width="38" height="38" alt="" loading="lazy"><span>'+p.name+'<small>'+p.ml+' ml</small></span><b>'+rupiah(p.price)+'</b>'
+      row.innerHTML='<img width="38" height="38" alt="" aria-hidden="true" loading="lazy"><span>'+p.name+'<small>'+p.ml+' ml</small></span><b>'+rupiah(p.price)+'</b>'
       const thumb=row.querySelector('img')!
       thumb.src=image('mini-'+p.id)
       if(swaps.length){
@@ -98,6 +102,7 @@ export function setupSelection(add:(list:Product[])=>boolean,inspect:(p:Product,
           const option=document.createElement('button')
           const picture=new Image(46,46)
           picture.alt=''
+          picture.setAttribute('aria-hidden','true')
           picture.decoding='async'
           picture.src=image('mini-'+q.id)
           const text=document.createElement('span')
