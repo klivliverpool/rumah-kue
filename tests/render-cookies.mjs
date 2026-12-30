@@ -8,7 +8,7 @@ const {fillJar}=await import('../src/stack.ts')
 // instanced meshes as the interactive viewer and keep the nearest fragment.
 const dir='public/img/'
 const clamp=n=>Math.min(255,Math.max(0,Math.round(n)))
-function render(group,w,h,slope,unit,y0,cheese){
+function render(group,w,h,slope,unit,y0,cheese,peanut){
   const result=Buffer.alloc(w*h*4),depth=new Float32Array(w*h).fill(-100)
   const view=new T.Matrix4().makeRotationX(slope)
   group.updateMatrixWorld(true)
@@ -53,7 +53,7 @@ function render(group,w,h,slope,unit,y0,cheese){
           const b=(A[4]*r+B[4]*u+C[4]*t)*(o.material.roughness<.5?7:.8)
           const pt=k=>r*A[k]+u*B[k]+t*C[k]
           const crust=o.material.vertexColors
-          const top=cheese&&crust&&pt(5)>.28+.012*grain&&Math.abs(pt(6))**3.6+Math.abs(pt(7)/.43)**3.6<.74+.08*pores
+          const top=peanut?crust&&pt(5)>.21:cheese&&crust&&pt(5)>.28+.012*grain&&Math.abs(pt(6))**3.6+Math.abs(pt(7)/.43)**3.6<.74+.08*pores
           const gloss=top?Math.max(0,pores+.2*grain)**5*32:0
           const tone=top?[255,172,20]:[255*color.r,255*color.g,255*color.b]
           const toast=crust&&!cheese?Math.min(1,.82+.9*pt(5)):1
@@ -65,26 +65,26 @@ function render(group,w,h,slope,unit,y0,cheese){
   return result
 }
 const logo=await sharp(dir+'logo.webp').resize(139,119).ensureAlpha().raw().toBuffer()
-const palette={mente:['#321317','#59282a'],kastengel:['#48240d','#92511a'],chococips:['#231c26','#543744']}
+const palette={choconut:['#26151a','#48242a'],kacang:['#313419','#56582c'],mente:['#321317','#59282a'],kastengel:['#48240d','#92511a'],chococips:['#231c26','#543744']}
 for(const p of products.filter(p=>Object.hasOwn(palette,p.id))){
   const cheese=p.id==='kastengel'
-  const material=new T.MeshStandardMaterial({color:p.color,roughness:.85,vertexColors:true})
+  const material=new T.MeshStandardMaterial({color:p.id==='kacang'?'#ffe1ac':p.color,roughness:.85,vertexColors:true})
   // Only regenerate jars. The standalone kitchen cutouts have their own source.
   // Composite at 2x, then downsample the complete jar and its alpha mask.
   const S=2,w=620*S,h=715*S
-  const buf=render(fillJar(p,material),w,h,.207,220*S,345*S,cheese)
+  const buf=render(fillJar(p,material),w,h,.207,220*S,375*S,cheese,p.id==='kacang')
   const [deep,light]=palette[p.id].map(c=>new T.Color(c).convertLinearToSRGB().toArray().map(x=>255*x))
   const text=await sharp(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="540" height="82"><text x="270" y="61" font-family="Georgia,serif" font-style="italic" font-size="'+(p.id==='mente'?36:49)+'" fill="#ffefcf" text-anchor="middle">'+p.name+'</text></svg>')).ensureAlpha().raw().toBuffer()
   for(let Y=0;Y<h;Y++)for(let X=0;X<w;X++){
     const y=Y/S,x=X/S
-    const i=Y*w+X,j=i*4,t=(x-310)/274,c=Math.sqrt(Math.max(0,1-t*t)),v=y-345-56*c,light1=Math.pow(1-Math.abs(t+.58)/2,32)+.7*Math.pow(1-Math.abs(t-.79)/2,40)
+    const i=Y*w+X,j=i*4,t=(x-310)/274,c=Math.sqrt(Math.max(0,1-t*t)),v=y-375-56*c,light1=Math.pow(1-Math.abs(t+.58)/2,32)+.7*Math.pow(1-Math.abs(t-.79)/2,40)
     const mix=(col,f=1)=>{for(let k=0;k<3;k++)buf[j+k]=clamp(buf[j+k]*(1-f)+col[k]*f);buf[j+3]=255}
-    if(y>210&&(Math.abs(t)>1||v>=205)){buf[j+3]=0;continue}
-    if(Math.abs(t)<=1&&y>116&&v<205){
+    if(y>210&&(Math.abs(t)>1||v>=232)){buf[j+3]=0;continue}
+    if(Math.abs(t)<=1&&y>116&&v<232){
       if(!buf[j+3])mix([110,68,39])
       if(Math.abs(t)>.76)mix([160,117,75],.22*(Math.abs(t)-.76)/.24)
       mix([255,246,225],.03+.21*light1+.49*Math.pow(t,6))
-      if(v>193||Math.abs(t)>.985)mix([236,190,142],.4+.44*Math.min(1,Math.max(0,(v-193)/12)))
+      if(v>220||Math.abs(t)>.985)mix([236,190,142],.4+.44*Math.min(1,Math.max(0,(v-220)/12)))
       if(Math.abs(v)<=102){
         const k=.85*Math.cos(v*.015)
         mix(deep.map((a,i)=>a*(1-k)+k*light[i]+4*light1))

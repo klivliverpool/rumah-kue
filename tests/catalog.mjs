@@ -53,9 +53,26 @@ for(const p of products){
     assert(data.length>0)
   }
 }
+// Volume is applied once by the UI. The visible jar must match the Nastar frame.
+for(const prefix of ['cover-','thumb-']){
+  const bounds=async p=>(await sharp('public'+image(prefix+p.id)).trim().toBuffer({resolveWithObject:true})).info
+  const ref=await bounds(id('nastar'))
+  for(const p of products){
+    const b=await bounds(p)
+    for(const key of ['width','height','trimOffsetTop','trimOffsetLeft'])
+      assert(Math.abs(b[key]-ref[key])<=4,prefix+p.id+' '+key)
+  }
+}
+for(const sign of [-1,1]){
+  const half=toppings(id('kacang'),sign,726).children.at(-1)
+  half.geometry.computeBoundingBox()
+  const {min,max}=half.geometry.boundingBox
+  assert((max.x-min.x)*half.scale.x>.48)
+  assert(Math.abs(sign===1?min.x:max.x)<.001,'slice meets the cut plane')
+}
 // An older cover had closely spaced stripes. The middle of the satin lid
 // should have a smooth luminance gradient even after thumbnail compression.
-for(const name of ['kastengel','chocochips','mente']){
+for(const name of ['kastengel','chocochips','mente','choconut','kacang']){
   for(const [prefix,width] of [['cover',620],['thumb',300]]){
     const row=await sharp('public/img/'+prefix+'-'+name+'.webp')
       .greyscale().extract({left:Math.round(width*.34),top:Math.round(width*.27),width:Math.round(width*.32),height:1}).raw().toBuffer()

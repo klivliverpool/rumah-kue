@@ -21,8 +21,8 @@ export function fillJar(p:Product,material:T.ShaderMaterial,compact=false){
   // Separate lightweight batches for raised chocolate centres and chopped nuts.
   const chocolate=nut||thumb?new T.InstancedMesh(new T.SphereGeometry(1,12,7),
     new T.MeshStandardMaterial({color:0x572411,roughness:.35}),count):null
-  const nutsPerCookie=nut?(compact?24:40):withNut?4:extras.length
-  const nuts=nutsPerCookie?new T.InstancedMesh(extras.length&&p.id==='kastengel'?new T.BoxGeometry(2,2,2):new T.IcosahedronGeometry(1,0),
+  const nutsPerCookie=nut?(compact?24:40):p.id==='kacang'?1:withNut?4:extras.length
+  const nuts=nutsPerCookie?new T.InstancedMesh(p.id==='kacang'?new T.SphereGeometry(1,10,6):extras.length&&p.id==='kastengel'?new T.BoxGeometry(2,2,2):new T.IcosahedronGeometry(1,0),
     new T.MeshStandardMaterial({roughness:.86}),count*nutsPerCookie):null
   if(chocolate)root.add(chocolate)
   if(nuts)root.add(nuts)
@@ -69,9 +69,9 @@ export function fillJar(p:Product,material:T.ShaderMaterial,compact=false){
               bits.scale.set(scale*(1.21+.47*jitter()),scale*(.98+.43*jitter()),scale*.89)
               bits.rotation.set(random()*pi,random()*pi,random()*pi)
             }else if(p.id==='kacang'){
-              bits.position.set(h%2?.15:-.15,.29,h<2?.09:-.09)
+              bits.position.set(0,.293,-.22)
               bits.rotation.set(0,0,0)
-              bits.scale.set(.129,.085,.162)
+              bits.scale.set(.53,.052,.224)
             }else{
               const theta=h*.79-.6
               bits.position.set(.32*Math.sin(theta),.289,.35*Math.cos(theta)-.14)
@@ -80,7 +80,7 @@ export function fillJar(p:Product,material:T.ShaderMaterial,compact=false){
             }
             bits.updateMatrix()
             nuts.setMatrixAt(crumb,transform.multiplyMatrices(piece.matrix,bits.matrix))
-            nuts.setColorAt(crumb++,toasted.setHex(p.id==='chococips'?0x35222a:p.id==='kastengel'?0xffefbc:withNut?0xffe1af:0xf6bc6d).multiplyScalar(.83+jitter()*.54))
+            nuts.setColorAt(crumb++,toasted.setHex(p.id==='chococips'?0x35222a:p.id==='kastengel'?0xffefbc:p.id==='kacang'?0xffe7ce:withNut?0xffe1af:0xf6bc6d).multiplyScalar(.83+jitter()*.54))
           }
         }
         n++

@@ -27,7 +27,7 @@ const pastryFragment=`
   uniform sampler2D crumb;
   uniform vec2 tile;
   uniform float hasCrumb, glaze, powder, specialty;
-  uniform float gloss, sideCut, bakedAmount;
+  uniform float peanut, gloss, sideCut, bakedAmount;
   uniform vec3 doughColor;
   varying vec2 vUV;
   varying vec3 n, crust, pt;
@@ -80,8 +80,12 @@ const pastryFragment=`
     }
     if(specialty>1.5)skin*=mix(vec3(.73,.54,.39),vec3(1.05,1.04,.98),smoothstep(-.08,.21,pt.y));
     skin=mix(skin,vec3(1.,.951,.87),powder*.68);
-    float egg=baked*(specialty==1.?1.:glaze);
-    float smoothCoat=specialty==1.?egg:glaze;
+    if(peanut>.5){
+      baked=smoothstep(.17,.24,pt.y+.014*grain2);
+      skin=mix(skin, mix(vec3(.92,.76,.48),vec3(.98,.43,.043),baked),.85);
+    }
+    float egg=baked*(specialty==1.?1.:max(glaze,peanut));
+    float smoothCoat=specialty==1.?egg:max(glaze,egg);
     skin*=mix(.83+.21*grain1+.13*grain2-.24*pore,.96+.054*grain1+.025*grain2,egg);
     #ifdef USE_INSTANCING
       skin*=variation*(.88+.17*clamp(pt.y,-1.,1.));
@@ -148,7 +152,7 @@ export function makePastry(p:Product,redraw:()=>void){
   const material=new T.ShaderMaterial({
     vertexColors:true,vertexShader:pastryVertex,fragmentShader:pastryFragment,
     uniforms:{specialty:{value:specialty},bakedAmount:{value:1},doughColor:{value:new T.Color(p.id==='choconut'?0x623220:0xffda93)},
-      sideCut:{value:0},tile:{value:new T.Vector2(tile%4,1-Math.floor(tile/4))},glaze:{value:p.id==='nastar'?1:0},powder:{value:p.id==='salju'?1:0},
+      peanut:{value:p.id==='kacang'?1:0},sideCut:{value:0},tile:{value:new T.Vector2(tile%4,1-Math.floor(tile/4))},glaze:{value:p.id==='nastar'?1:0},powder:{value:p.id==='salju'?1:0},
       crumb:{value:null},hasCrumb:{value:0},gloss:{value:p.id==='nastar'?.076:specialty===1?.047:.026}}
   })
   let live=true

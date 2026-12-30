@@ -93,10 +93,15 @@ export function toppings(p:Product,side:number,seed:number){
     root.add(topping)
   }
   if(p.id==='kacang'){
-    const half=new T.Mesh(new T.SphereGeometry(1,16,10),new T.MeshStandardMaterial({color:0xedb471,roughness:.78}))
-    half.scale.set(.123,.093,.231)
-    half.position.set(side*.153,.295,.024)
-    half.rotation.y=side*.18
+    // Two touching hemispheres read as one thin slice until the cookie splits.
+    const slice=new T.SphereGeometry(1,16,12,side*Math.PI/2,Math.PI)
+    const mat=new T.MeshStandardMaterial({color:0xffe7ce,roughness:.71,side:T.DoubleSide})
+    const half=new T.Mesh(slice,mat)
+    half.scale.set(.53,.052,.224)
+    half.position.set(0,.293,-.22)
+    const cap=new T.Mesh(new T.CircleGeometry(1,24),mat)
+    cap.rotation.y=side*Math.PI/2
+    half.add(cap)
     root.add(half)
   }
   if(p.id==='mente'){

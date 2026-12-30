@@ -51,7 +51,7 @@ export function makeJar(scene:T.Scene,p:Product,schedule:()=>void,ready:()=>void
   const jar=new T.Group(), lid=new T.Group()
   scene.add(jar)
   jar.add(lid)
-  const body=finish(false), gold=finish(true,['kastengel','chococips','mente'].includes(p.id))
+  const body=finish(false), gold=finish(true,['kastengel','chococips','mente','choconut','kacang'].includes(p.id))
   function cylinder(radius:number,height:number,y:number,material:T.Material,parent:T.Group){
     const part=new T.Mesh(new T.CylinderGeometry(radius,radius,height,80,1,parent!==lid),material)
     part.position.y=y

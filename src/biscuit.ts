@@ -38,7 +38,7 @@ export function biscuit(p:Product,small=false){
 }
 function shape(p:Product,small:boolean){
   // The Mente silhouette needs a sample on the centre line even at jar scale.
-  const segments=small?(p.id==='mente'?16:14):56
+  const segments=small?(['mente','kacang'].includes(p.id)?16:14):56
   const g=new T.SphereGeometry(1,segments,small?8:40)
   const pos=g.getAttribute('position')
   const uv=g.getAttribute('uv')
@@ -58,6 +58,7 @@ function shape(p:Product,small:boolean){
       Y=Math.sign(y)*Math.pow(Math.abs(y),.46)*thick
       // The owner's Mente has a gently concave inner edge under the cashew.
       if(p.id==='mente'&&z>0)Z=z*(1-.54*Math.exp(-5*x*x))
+      if(p.id==='kacang'&&z>0)Z=z*(1-.78*Math.exp(-3*x*x))
       if(p.id==='chococips'){
         Y=y>0?.31*y**.68:-.205*Math.abs(y)**.43
         X*=1+.029*Math.sin(z*7);Z*=.97+.022*Math.cos(x*8)
