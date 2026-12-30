@@ -53,7 +53,7 @@ Tim mengoreksi pembacaan awal gambar identitas. Kata Nastar menunjukkan rasa. Sa
 | Produk | Foto pemilik | Model untuk katalog |
 |---|---|---|
 | Kastengel | <img src="public/img/asli-kastengel.webp" width="140" alt="Kastengel asli"> | <img src="public/img/thumb-kastengel.webp" width="140" alt="Kemasan Kastengel"> |
-| Chocochips Cookies | <img src="public/img/asli-chococips.webp" width="140" alt="Kukis asli"> | <img src="public/img/thumb-chococips.webp" width="140" alt="Kemasan kukis"> |
+| Chocochips Cookies | <img src="public/img/asli-chocochips.webp" width="140" alt="Kukis asli"> | <img src="public/img/thumb-chocochips.webp" width="140" alt="Kemasan kukis"> |
 
 ## Pengujian setelah revisi pemilik
 
@@ -67,11 +67,17 @@ Ulasan Gemini yang diteruskan tim menyebut tiga gambar katalog belum tampil. Ket
 
 Kami mempertahankan ejaan Mente dari pemilik. Jadwal pesanan dikonfirmasi lewat WhatsApp. Uji simulasi menunda foto pertama Kastengel, menggagalkan foto kedua, lalu mencoba lagi untuk memastikan respons lama tidak menimpa pilihan baru.
 
+### Pemeriksaan visual dan alur pemesanan · 30 Desember 2026
+
+Catatan Helium menyoroti Kastengel yang terlihat kurang tajam. Pada versi yang ditinjau, berkas Kastengel berukuran 800 × 800 piksel dan Nastar 390 × 390. Kami membandingkan sepuluh gambar pada ukuran tampilan yang sama dan menemukan perbedaan detail remah serta pencahayaan. Berdasarkan empat foto pemilik, Imagegen menghasilkan satu lembar ilustrasi transparan. Kami memisahkannya menjadi empat ilustrasi untuk mode tanpa WebGL dan empat ikon kecil. Foto di **Lihat foto** tetap berasal dari pemilik.
+
+Centang sebelumnya menunggu 130 milidetik sebelum memulai transisi. Centang kini mengikuti pilihan langsung. Nomor permintaan memastikan gambar lama yang terlambat selesai tidak mengganti rasa yang dipilih. [Simulasi etalase](tests/storefront.mjs) juga menggabungkan paket Nastar dan Putri Salju dengan Chocochips Cookies, lalu mencocokkan tiga baris dan subtotal Rp190.000 di tautan WhatsApp dengan draf.
+
 ## Apa yang diuji
 
 - [Alur utama](tests/smoke.mjs) memeriksa sepuluh varian, sepuluh lebar layar, gestur, keyboard, kue terbelah, foto produk, keranjang dan tampilan tanpa WebGL.
 - [Anggaran dan pesanan](tests/checkout.mjs) memeriksa anggaran minimum, pergantian rasa, penjumlahan, penolakan tanggal lampau, keterbacaan tombol di layar kecil, aksesibilitas dan isi tautan WhatsApp. Tes membaca draf lokal tanpa mengirim pesan.
-- [Lighthouse](tests/lighthouse.mjs) menjalankan panel Lighthouse di Chromium lokal terhadap build produksi. Ringkasan tersimpan di folder docs.
+- [Lighthouse](tests/lighthouse.mjs) menjalankan panel Lighthouse di Chromium lokal terhadap build produksi. Hasil baru disimpan di `private/audit/`. Folder `docs/` berisi arsip pengukuran lama.
 - Tim menemukan kasus saat peramban tidak menghasilkan klik setelah geser pada layar sentuh. Penanganan sentuhan sekarang memeriksa pelepasan jari dan membedakannya dari gerakan seret. Kasus lain muncul ketika mode foto tertinggal setelah pratinjau ditutup. Statusnya kini diatur ulang saat kembali ke beranda.
 
 ## Asal visual

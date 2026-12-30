@@ -50,7 +50,7 @@ $('jar').src='/img/cover-nastar.webp'
 $('display-name').append(new El(),new El())
 const doc={getElementById:$,createElement:()=>new El(),documentElement:new El(),querySelector:()=>new El(),querySelectorAll:()=>[],addEventListener(){}}
 const session=new Map()
-const context={sessionStorage:{getItem:k=>session.get(k),setItem:(k,v)=>session.set(k,v)},prepareOrder(){},...catalog,...motion,document:doc,Image:El,performance,console,matchMedia:()=>({matches:false}),location:{search:'?kue=nastar',href:'https://example.org/?kue=nastar'},URL,URLSearchParams,history:{replaceState(){}},CSS:{supports:()=>true},navigator:{},window:{addEventListener(){}},innerWidth:390,innerHeight:844,setTimeout(){},IntersectionObserver:class{constructor(cb){this.cb=cb}observe(el){observers.set(el,this.cb)}disconnect(){}},ResizeObserver:class{observe(){}disconnect(){}},chooseBake(){},setupSelection(fn,inspect){context.open=inspect},DOMMatrix:class{m41=0},getComputedStyle:()=>({transform:'none'}),requestAnimationFrame:cb=>{frames.set(++id,cb);return id},cancelAnimationFrame:i=>frames.delete(i)}
+const context={sessionStorage:{getItem:k=>session.get(k),setItem:(k,v)=>session.set(k,v)},prepareOrder(){},...catalog,...motion,document:doc,Image:El,performance,console,matchMedia:()=>({matches:false}),location:{search:'?kue=nastar',href:'https://example.org/?kue=nastar'},URL,URLSearchParams,history:{replaceState(){}},CSS:{supports:()=>true},navigator:{},window:{addEventListener(){}},innerWidth:390,innerHeight:844,setTimeout(){},IntersectionObserver:class{constructor(cb){this.cb=cb}observe(el){observers.set(el,this.cb)}disconnect(){}},ResizeObserver:class{observe(){}disconnect(){}},chooseBake(){},setupSelection(fn,inspect){context.open=inspect;context.packageAdd=fn},DOMMatrix:class{m41=0},getComputedStyle:()=>({transform:'none'}),requestAnimationFrame:cb=>{frames.set(++id,cb);return id},cancelAnimationFrame:i=>frames.delete(i)}
 function source(name){return stripTypeScriptTypes(readFileSync('src/'+name+'.ts','utf8').replace(/^import .*$/gm,'').replace(/^export /gm,''))}
 context.performance={now:()=>ts}
 // Keep WebGL out of this DOM test. Browser tests exercise the actual renderer.
@@ -63,6 +63,13 @@ assert.equal(context.tryIntro(),true)
 assert.equal(context.tryIntro(),false,'second visit in the same tab')
 const scene=$('scene')
 const wheel=(dx,dt)=>{ts+=dt;scene.wheel({deltaX:dx,deltaY:0,preventDefault(){}})}
+const touch={pointerType:'touch',isPrimary:true,button:0,pointerId:8,clientX:45,clientY:410,timeStamp:ts,target:scene}
+scene.onpointerdown(touch)
+scene.onpointermove({...touch,clientX:57,clientY:376})
+scene.onpointermove({...touch,clientX:243,clientY:154})
+scene.onpointerup({...touch,type:'pointerup'})
+assert.equal(context.state(),'nastar','vertical touch with horizontal drift')
+assert(!$('viewer').open)
 const choices=$('products').children.map(card=>card.children[0])
 choices[8].onclick()
 assert.equal(context.state(),'kastengel')
@@ -120,7 +127,7 @@ for(const [i,p] of catalog.products.entries()){
   photo.onclick()
   vm.runInNewContext('reduce.matches=true',context)
   assert.equal($('view-title').textContent,p.name)
-  assert.equal($('real').src,'/img/asli-'+p.id+'.webp')
+  assert.equal($('real').src,catalog.image('asli-'+p.id))
   assert.equal($('actual')['aria-busy'],'true')
   await Promise.resolve()
   assert.equal($('actual')['aria-busy'],'false')
@@ -147,3 +154,71 @@ assert.equal($('actual').classList.contains('pending'),false)
 $('add').onclick()
 assert.equal($('total').textContent,'Rp185.000')
 console.log('PASS 10 direct photo buttons, stale decode, failed photo retry and checkout from photo')
+// Exercise the real package selector, cart and WhatsApp serializer in one DOM.
+// Run the same paths as the storefront without sending any customer details.
+$('basket').close()
+vm.runInNewContext('cart.clear();renderCart()',context)
+const budgets=['100000','150000','200000','custom'].map(limit=>{
+  const el=new El()
+  el.dataset.limit=limit
+  return el
+})
+doc.querySelectorAll=sel=>sel==='#budgets button'?budgets:[]
+$('mix-stage').parentElement=new El()
+for(const key of ['customer','notes','when'])$(key).value=''
+$('when').validity={valid:true}
+$('preferences').querySelector=sel=>({value:sel.includes('pay')?'Transfer':'Diantar di sekitar desa'})
+context.crypto=globalThis.crypto
+context.prepareOrder=vm.runInNewContext('(()=>{'+source('order')+';return prepareOrder})()',context)
+const setup=vm.runInNewContext('(()=>{'+source('package-selection')+';return setupSelection})()',context)
+setup(context.packageAdd,()=>{})
+assert.equal($('mix-price').textContent,'Rp140.000')
+$('mix-add').onclick()
+assert.equal($('total').textContent,'Rp140.000')
+$('basket').close()
+choices[9].onclick()
+$('customer').value='Uji & Keluarga'
+$('when').value='2031-05-15'
+$('notes').value='Pagi + siang? 50% #42 🍪'
+$('order').onclick()
+assert.equal($('total').textContent,'Rp190.000')
+const draftURL=new URL($('wa').href)
+assert.equal(draftURL.origin+draftURL.pathname,'https://wa.me/'+catalog.phone)
+const message=draftURL.searchParams.get('text')
+assert.equal(message,$('draft').value)
+assert.equal(message.split('• ').length-1,3)
+for(const expected of ['Nastar (750 ml) × 1 = Rp75.000','Putri Salju (750 ml) × 1 = Rp65.000','Chocochips Cookies (750 ml) × 1 = Rp50.000',
+  'Subtotal Rp190.000','Uji & Keluarga','15 Mei 2031','Transfer','Diantar di sekitar desa',$('notes').value,'Terima kasih!'])assert(message.includes(expected),expected)
+$('wa').onclick()
+assert.equal($('wa').href,draftURL.href)
+console.log('PASS mixed package + individual cookie, three lines, preferences, Unicode, subtotal and WhatsApp URL round-trip')
+// Simulate a device without WebGL. Resolve the previous cutout after the
+// selected one to prove that late responses never replace the chosen pastry.
+const kitchenElements=new Map()
+const find=key=>{
+  if(!kitchenElements.has(key))kitchenElements.set(key,new El())
+  return kitchenElements.get(key)
+}
+const pending=new Map()
+const kitchen={
+  ...context,location:{search:''},document:{querySelector:find,getElementById:find,createElement:()=>new El()},
+  Image:class extends El{decode(){return new Promise(resolve=>pending.set(this.src,resolve))}},
+  matchMedia:()=>({matches:true})
+}
+vm.runInNewContext(source('kitchen').replace("import('./oven')","Promise.reject(new Error('no WebGL'))"),kitchen)
+const stage=find('#bake-stage'),buttons=find('#bake-choice').children
+observers.get(find('#dapur'))([{isIntersecting:true}])
+const settle=()=>new Promise(resolve=>setImmediate(resolve))
+await settle()
+buttons[8].onclick()
+assert.equal(buttons[8]['aria-pressed'],'true')
+assert.equal(buttons[0]['aria-pressed'],'false')
+assert.equal(find('step-product').textContent,'Kastengel')
+pending.get('/img/kastengel.webp')()
+await settle()
+pending.get('/img/nastar.webp')()
+await settle()
+assert.equal(stage.children.length,1)
+assert.equal(stage.children[0].src,'/img/kastengel.webp')
+assert.equal(stage['aria-busy'],'false')
+console.log('PASS immediate selection and stale full-size kitchen cutouts without WebGL')

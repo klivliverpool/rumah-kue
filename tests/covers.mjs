@@ -6,8 +6,8 @@ try{
   const page=await b.newPage({reducedMotion:'reduce'})
   await page.goto('http://127.0.0.1:5173/?kue=nastar')
   const ids=await page.evaluate(async()=>(await import('/src/catalog.ts')).products.map(p=>p.id))
-  // These two use the supersampled renderer in render-cookies.mjs.
-  for(const id of ids.filter(id=>!['kastengel','chococips'].includes(id))){
+  // These jars use the supersampled renderer in render-cookies.mjs.
+  for(const id of ids.filter(id=>!['kastengel','chococips','mente'].includes(id))){
     const url=await page.evaluate(async id=>{
       const {createStudio}=await import('/src/studio.ts')
       const {products}=await import('/src/catalog.ts')

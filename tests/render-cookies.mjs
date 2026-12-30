@@ -2,11 +2,9 @@ import * as T from 'three'
 import {registerHooks} from 'node:module'
 import sharp from 'sharp'
 registerHooks({resolve(s,c,next){return next(s.startsWith('./')&&!s.endsWith('.ts')&&c.parentURL?.endsWith('.ts')?s+'.ts':s,c)}})
-const {products}=await import('../src/catalog.ts')
-const {biscuit}=await import('../src/biscuit.ts')
-const {toppings}=await import('../src/crumbs.ts')
+const {products,image}=await import('../src/catalog.ts')
 const {fillJar}=await import('../src/stack.ts')
-// Offline orthographic rasterizer for the two new cookies. Project the same
+// Offline orthographic rasterizer for satin-lid jars. Project the same
 // instanced meshes as the interactive viewer and keep the nearest fragment.
 const dir='public/img/'
 const clamp=n=>Math.min(255,Math.max(0,Math.round(n)))
@@ -67,22 +65,16 @@ function render(group,w,h,slope,unit,y0,cheese){
   return result
 }
 const logo=await sharp(dir+'logo.webp').resize(139,119).ensureAlpha().raw().toBuffer()
-const palette={kastengel:['#48240d','#92511a'],chococips:['#231c26','#543744']}
-for(const p of products.filter(p=>['kastengel','chococips'].includes(p.id))){
+const palette={mente:['#321317','#59282a'],kastengel:['#48240d','#92511a'],chococips:['#231c26','#543744']}
+for(const p of products.filter(p=>Object.hasOwn(palette,p.id))){
   const cheese=p.id==='kastengel'
   const material=new T.MeshStandardMaterial({color:p.color,roughness:.85,vertexColors:true})
-  const root=new T.Group()
-  root.add(new T.Mesh(biscuit(p),material),toppings(p,1,726),toppings(p,-1,726))
-  root.rotation.y=cheese?.35:-.32
-  const img=render(root,800,800,cheese?.88:1.02,350,412,cheese)
-  const pic=sharp(img,{raw:{width:800,height:800,channels:4}})
-  await pic.clone().webp({quality:90}).toFile(dir+p.id+'.webp')
-  await pic.clone().resize(156).webp({quality:88}).toFile(dir+'mini-'+p.id+'.webp')
+  // Only regenerate jars. The standalone kitchen cutouts have their own source.
   // Composite at 2x, then downsample the complete jar and its alpha mask.
   const S=2,w=620*S,h=715*S
   const buf=render(fillJar(p,material),w,h,.207,220*S,345*S,cheese)
   const [deep,light]=palette[p.id].map(c=>new T.Color(c).convertLinearToSRGB().toArray().map(x=>255*x))
-  const text=await sharp(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="540" height="82"><text x="270" y="61" font-family="Georgia,serif" font-style="italic" font-size="49" fill="#ffefcf" text-anchor="middle">'+p.name+'</text></svg>')).ensureAlpha().raw().toBuffer()
+  const text=await sharp(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="540" height="82"><text x="270" y="61" font-family="Georgia,serif" font-style="italic" font-size="'+(p.id==='mente'?36:49)+'" fill="#ffefcf" text-anchor="middle">'+p.name+'</text></svg>')).ensureAlpha().raw().toBuffer()
   for(let Y=0;Y<h;Y++)for(let X=0;X<w;X++){
     const y=Y/S,x=X/S
     const i=Y*w+X,j=i*4,t=(x-310)/274,c=Math.sqrt(Math.max(0,1-t*t)),v=y-345-56*c,light1=Math.pow(1-Math.abs(t+.58)/2,32)+.7*Math.pow(1-Math.abs(t-.79)/2,40)
@@ -120,7 +112,7 @@ for(const p of products.filter(p=>['kastengel','chococips'].includes(p.id))){
     }
   }
   const jar=sharp(buf,{raw:{width:w,height:h,channels:4}})
-  await jar.clone().resize(620).webp({quality:91}).toFile(dir+'cover-'+p.id+'.webp')
-  await jar.clone().resize(300).webp({quality:88}).toFile(dir+'thumb-'+p.id+'.webp')
+  await jar.clone().resize(620).webp({quality:91}).toFile('public'+image('cover-'+p.id))
+  await jar.clone().resize(300).webp({quality:88}).toFile('public'+image('thumb-'+p.id))
   console.log(p.id)
 }

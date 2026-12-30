@@ -7,6 +7,8 @@
 - [x] Perhitungan paket Rp150.000 menghasilkan Nastar dan Putri Salju seharga Rp140.000 dengan sisa Rp10.000 sebelum ongkir.
 - [x] Keranjang menghasilkan draf yang memuat pilihan dan subtotal. Tes membaca isi tautan WhatsApp secara lokal tanpa mengirim pesan.
 - [x] Hasil pengukuran beranda versi sebelumnya tersedia untuk [emulasi seluler](docs/lighthouse-mobile.json) dan [desktop](docs/lighthouse-desktop.json).
+- [x] Simulasi lokal menggabungkan paket dengan satu varian tambahan dan memeriksa teks WhatsApp, karakter khusus, tanggal, pembayaran serta subtotal Rp190.000. Tidak ada chat yang dikirim.
+- [x] Pemeriksaan lokal memastikan kartu berbagi JPEG 1200 × 630 dan keenam jalur aset Chocochips menggunakan ejaan baru.
 
 ## Sebelum tim menerbitkan situs
 
@@ -17,7 +19,7 @@
 - [ ] Minta calon pembeli menemukan foto produk, menyusun dua toples dengan batas Rp150.000 dan menyiapkan chat. Periksa apakah harga dan langkah konfirmasi bisa dipahami tanpa panduan.
 - [x] Build lokal menggunakan domain produksi [Rumah Kue](https://rumah-kue-two.vercel.app/) untuk alamat kanonis dan gambar berbagi.
 - [ ] Pastikan draf WhatsApp menampilkan varian, jumlah, ukuran, harga dan nomor tujuan yang benar di HP.
-- [ ] Uji URL publik melalui jaringan seluler, periksa kartu berbagi, buka tautan langsung ke satu rasa dan pastikan tombol WhatsApp menuju nomor usaha. Ulangi pengukuran performa pada URL publik.
+- [ ] Uji URL publik melalui jaringan seluler, periksa kartu berbagi di WhatsApp dan Telegram, buka tautan langsung ke satu rasa dan pastikan tombol WhatsApp menuju nomor usaha. Ulangi pengukuran performa pada URL publik.
 
 ## Serah terima ke tim lomba
 

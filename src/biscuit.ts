@@ -37,7 +37,9 @@ export function biscuit(p:Product,small=false){
   return Object.assign(new T.BufferGeometry().copy(model),{parameters:model.parameters})
 }
 function shape(p:Product,small:boolean){
-  const g=new T.SphereGeometry(1,small?14:56,small?8:40)
+  // The Mente silhouette needs a sample on the centre line even at jar scale.
+  const segments=small?(p.id==='mente'?16:14):56
+  const g=new T.SphereGeometry(1,segments,small?8:40)
   const pos=g.getAttribute('position')
   const uv=g.getAttribute('uv')
   const filled=p.id==='thumbprint'||p.id==='choconut'
@@ -54,6 +56,8 @@ function shape(p:Product,small:boolean){
     if(flat){
       const thick=filled?.46:.29
       Y=Math.sign(y)*Math.pow(Math.abs(y),.46)*thick
+      // The owner's Mente has a gently concave inner edge under the cashew.
+      if(p.id==='mente'&&z>0)Z=z*(1-.54*Math.exp(-5*x*x))
       if(p.id==='chococips'){
         Y=y>0?.31*y**.68:-.205*Math.abs(y)**.43
         X*=1+.029*Math.sin(z*7);Z*=.97+.022*Math.cos(x*8)

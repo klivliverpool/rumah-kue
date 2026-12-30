@@ -440,6 +440,8 @@ figure img{display:block}
 .bakery-info .brand{width:fit-content;margin-bottom:6px}
 .bakery-info small{color:var(--muted);font-size:13px}
 .bakery-info .reach-us{display:grid;max-width:100%}
+.reach-us p{font-size:13px;color:var(--muted);margin-bottom:4px}
+@media(min-width:991px) and (max-width:1120px){.bakery-info{width:94%;gap:12px}}
 .reach-us a{min-height:44px;display:flex;align-items:center;width:fit-content}
 .bakery-info .textlink{margin:0;font-size:15px;max-width:100%}
 .to-top{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center}
@@ -448,9 +450,15 @@ figure img{display:block}
  .bakery-info{position:relative;flex-direction:column;align-items:flex-start;gap:22px}
  .bakery-info .to-top{position:absolute;top:38px;right:0}
 }
-#bake-stage{position:relative}
+#bake-stage{position:relative;display:grid;place-items:center;grid-template:100% / 100%}
+#bake-stage img{display:block;max-width:94%;max-height:94%;object-fit:contain;filter:drop-shadow(0 12px 9px #7130042e)}
+#bake-stage img.compact{width:min(100px,38%);height:auto}
+@media(prefers-reduced-motion:no-preference){
+ #bake-stage img{animation:serve .32s var(--spring)}
+ @keyframes serve{from{transform:translateY(6px) scale(.97)}}
+}
 #bake-stage[aria-busy=true]:empty:before{
- content:'';position:absolute;inset:0;background:var(--sample) center / auto 52% no-repeat;
+ content:'';position:absolute;inset:0;background:var(--sample) center / min(100px,36%) auto no-repeat;
  animation:waiting .8s ease-in-out infinite alternate
 }
 #steps button:focus-visible{border-radius:50%;outline-color:var(--ink)}

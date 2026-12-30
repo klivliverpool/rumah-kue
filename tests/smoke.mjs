@@ -169,7 +169,7 @@ for(let i=0;i<10;i++){
       await page.locator('#real').evaluate(img=>img.decode())
     }
   }
-  if(i===9)assert.equal(await page.locator('#real').getAttribute('src'),'/img/asli-chococips.webp')
+  if(i===9)assert.equal(await page.locator('#real').getAttribute('src'),'/img/asli-chocochips.webp')
   await page.keyboard.press('Escape')
 }
 assert.deepEqual(errors,[])
@@ -251,6 +251,10 @@ await fallback.tap('#add')
 await fallback.waitForSelector('#basket[open]')
 assert.equal(await fallback.innerText('#total'),'Rp75.000')
 console.log('No-WebGL fallback + touch order OK')
+await fallback.tap('#basket .close')
+await fallback.locator('#bake-choice [data-id=kastengel]').tap()
+await fallback.waitForSelector('#bake-stage img[src="/img/kastengel.webp"]')
+assert(await fallback.locator('#bake-stage img').evaluate(el=>el.naturalWidth>=390))
 await fallback.close()
 
 const motion=await browser.newPage({viewport:{width:1280,height:800}})
@@ -282,6 +286,15 @@ await motion.keyboard.press('ArrowRight')
 await motion.keyboard.press('Enter')
 await motion.waitForSelector('#bake-stage canvas')
 assert.equal(await motion.locator('#bake-choice [aria-pressed=true]').innerText(),'Putri Salju')
+const choice=await motion.evaluate(()=>{
+  const b=document.querySelector('#bake-choice [data-id=kastengel]')
+  b.click()
+  const check=getComputedStyle(b.querySelector('span'),'::after')
+  return [b.getAttribute('aria-pressed'),check.opacity,check.transitionDelay,check.transitionDuration]
+})
+assert.deepEqual(choice,['true','1','0s','0s'])
+await motion.waitForSelector('#bake-stage[aria-busy=false] canvas')
+assert.equal(await motion.locator('#bake-choice [aria-pressed=true]').innerText(),'Kastengel')
 assert.deepEqual(errors,[])
 await motion.click('#cart')
 const closePosition=async()=>motion.locator('#basket .close').boundingBox()

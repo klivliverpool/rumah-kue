@@ -3,7 +3,7 @@ import {registerHooks} from 'node:module'
 import assert from 'node:assert/strict'
 import {MeshStandardMaterial} from 'three'
 import sharp from 'sharp'
-import {products,phone,size,rupiah,jarScale} from '../src/catalog.ts'
+import {products,phone,size,rupiah,jarScale,image} from '../src/catalog.ts'
 
 // Resolve the same extensionless TypeScript imports as Vite.
 registerHooks({resolve(spec,context,next){
@@ -23,11 +23,20 @@ assert(html.includes('“Lihat foto”')&&!html.includes('“Foto dapur”'))
 assert(html.split('<footer>')[1].split('</footer>')[0].includes('https://wa.me/'+phone))
 for(const [tag] of html.matchAll(/<img\b[^>]*>/g))assert.match(tag,/\balt="/)
 assert.equal(id('mente').name,'Kue Kacang Topping Mente')
+const share=await sharp('public/img/berbagi.jpg').metadata()
+assert.deepEqual([share.width,share.height,share.format],[1200,630,'jpeg'])
+assert.match(html,/property="og:description" content="[^"]*foto asli[^"]*3D/)
+assert(html.includes('Pre-order sesuai stok dan jadwal dapur.'))
+for(const prefix of ['asli-','cover-','thumb-','mini-','remah-','']){
+  assert.equal(image(prefix+'chococips'),'/img/'+prefix+'chocochips.webp')
+}
 const readme=readFileSync('README.md','utf8')
 for(const p of products){
-  assert(readme.includes('?kue='+p.id+') | '+size(p)+' | '+rupiah(p.price)+' | [Foto dapur](public/img/asli-'+p.id+'.webp)'),p.id+' in README')
+  assert(readme.includes('?kue='+p.id+') | '+size(p)+' | '+rupiah(p.price)+' | [Foto dapur](public'+image('asli-'+p.id)+')'),p.id+' in README')
   assert.equal(p.ml,['kacang','lidah'].includes(p.id)?500:750)
   assert.equal(Math.round(jarScale(p)**3*750),p.ml)
+  const full=await sharp('public'+image(p.id)).metadata()
+  assert(full.hasAlpha&&full.width===full.height&&full.width>=390,p.name+' kitchen cutout')
   const geometry=biscuit(p)
   const changed=biscuit(p)
   changed.attributes.position.setX(0,100)
@@ -40,13 +49,13 @@ for(const p of products){
     })
   }
   for(const prefix of ['cover-','thumb-','mini-','','asli-']){
-    const data=await sharp('public/img/'+prefix+p.id+'.webp').raw().toBuffer()
+    const data=await sharp('public'+image(prefix+p.id)).raw().toBuffer()
     assert(data.length>0)
   }
 }
 // An older cover had closely spaced stripes. The middle of the satin lid
 // should have a smooth luminance gradient even after thumbnail compression.
-for(const name of ['kastengel','chococips']){
+for(const name of ['kastengel','chocochips','mente']){
   for(const [prefix,width] of [['cover',620],['thumb',300]]){
     const row=await sharp('public/img/'+prefix+'-'+name+'.webp')
       .greyscale().extract({left:Math.round(width*.34),top:Math.round(width*.27),width:Math.round(width*.32),height:1}).raw().toBuffer()
@@ -56,12 +65,15 @@ for(const name of ['kastengel','chococips']){
 }
 for(const small of [false,true]){
   const shape=name=>biscuit(id(name),small).attributes.position
+  const mente=shape('mente')
+  const edge=Math.max(...Array.from({length:mente.count},(_,i)=>Math.abs(mente.getX(i))<.18?mente.getZ(i):0))
+  assert(edge>.38&&edge<.62,'shallow inner curve under cashew')
   const dark=shape('choconut')
   assert.deepEqual(dark.array,shape('thumbprint').array)
   assert(dark.getY(0)<.3&&dark.getY(0)>0)
   assert(Math.max(...Array.from({length:dark.count},(_,i)=>dark.getY(i)))>.39)
 }
-for(const extra of ['asli-kastengel-toples','loyang-nastar','remah-kastengel','remah-chococips']){
+for(const extra of ['asli-kastengel-toples','loyang-nastar','remah-kastengel','remah-chocochips']){
   await sharp('public/img/'+extra+'.webp').raw().toBuffer()
 }
 const controls={}

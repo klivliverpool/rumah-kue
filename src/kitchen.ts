@@ -19,7 +19,7 @@ const stories:Record<string,[string,string][]>={
     ['Panggang hingga harum','Panas membuat lapisan gula berubah kecokelatan dan beraroma karamel.']],
   mente:[
     ['Adonan kacang','Kacang halus dicampurkan ke adonan lalu diratakan.'],
-    ['Dicetak bundar','Potongan bundar dipindahkan ke loyang.'],
+    ['Dicetak satu per satu','Keping adonan ditata di loyang dengan sedikit jarak.'],
     ['Sentuhan mente','Sepotong mente menempel pada bagian atas setiap kue.'],
     ['Satu kali panggang','Kue dan mente dipanggang bersama hingga aromanya keluar.']],
   kacang:[
@@ -69,9 +69,8 @@ const options=products.map((p,i)=>{
   button.innerHTML='<span><img aria-hidden="true" decoding="async" width="96" height="96" data-src="'+image('mini-'+p.id)+'" alt="" draggable="false"></span>'+p.name
   button.onclick=()=>{
     const top=section.getBoundingClientRect().top
+    if(p!==selected)chooseBake(p.id)
     section.scrollIntoView({behavior:reduce.matches||top<0?'instant':'smooth'})
-    if(p===selected){sync();return}
-    chooseBake(p.id)
   }
   button.onkeydown=e=>{
     const direction:Record<string,number>={ArrowLeft:-1,ArrowRight:1,ArrowUp:-5,ArrowDown:5}
@@ -105,7 +104,7 @@ function render(t:number,paint=true){
   // Keep the line between the active and next step, even after a direct jump.
   const fill=part===3?1:(part+Math.max(0,(t-stops[part])/(.25*(part+1)-stops[part])))/3
   progress.style.transform='scaleX('+fill+')'
-  if(paint)oven?.draw(reduce.matches?stops[part]:t)
+  if(paint&&stage.getAttribute('aria-busy')!=='true')oven?.draw(reduce.matches?stops[part]:t)
 }
 function sync(){
   frame=0
@@ -113,20 +112,40 @@ function sync(){
   render(Math.max(0,Math.min(1,-r.top/Math.max(1,r.height-innerHeight))))
 }
 function schedule(){if(visible&&!frame)frame=requestAnimationFrame(sync)}
+// Keep the thumbnail at icon size until a full cutout has decoded.
+let useStill=false
+async function showStill(id:number,product:typeof selected){
+  const sample=new Image()
+  sample.alt='Ilustrasi '+product.name+' setelah dipanggang'
+  sample.decoding='async'
+  sample.src=image(product.id)
+  try{
+    await sample.decode()
+  }catch{
+    sample.className='compact'
+    sample.src=image('mini-'+product.id)
+  }
+  if(id!==request||!visible)return
+  stage.replaceChildren(sample)
+  stage.setAttribute('aria-busy','false')
+}
 function load(){
   const id=++request
   const product=selected
   if(!visible)return
-  if(!oven)stage.style.backgroundImage='none'
+  stage.querySelector('img')?.remove()
   stage.style.setProperty('--sample','url('+image('mini-'+product.id)+')')
   stage.setAttribute('aria-busy','true')
-  import('./oven').then(({createOven})=>{
+  if(useStill){void showStill(id,product);return}
+  // Let the selected indicator paint before constructing the next mesh.
+  const painted=oven?new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))):Promise.resolve()
+  void Promise.all([import('./oven'),painted]).then(([{createOven}])=>{
     if(id!==request||!visible)return
     oven=oven?oven.change(product):createOven(stage,product)
     stage.setAttribute('aria-busy','false')
-    stage.style.backgroundImage='none'
-    stage.querySelector('canvas')?.getAnimations().forEach(a=>a.cancel())
-    if(!reduce.matches)stage.querySelector('canvas')?.animate([
+    const canvas=stage.querySelector('canvas')
+    canvas?.getAnimations().forEach(a=>a.cancel())
+    if(!reduce.matches)canvas?.animate([
       {transform:'translateY(7px) scale(.97) rotate(-1.5deg)'},
       {transform:'none'}
     ],{duration:380,easing:bounce})
@@ -135,13 +154,8 @@ function load(){
     if(id!==request||!visible)return
     oven?.dispose()
     oven=undefined
-    stage.setAttribute('aria-busy','false')
-    const sample=new Image()
-    stage.style.backgroundImage='url('+image('mini-'+product.id)+')'
-    sample.src=image(product.id)
-    void sample.decode().then(()=>{
-      if(id===request&&visible)stage.style.backgroundImage='url('+image(product.id)+')'
-    }).catch(()=>{})
+    useStill=true
+    void showStill(id,product)
   })
 }
 export function chooseBake(id:string){
@@ -172,7 +186,7 @@ new IntersectionObserver(([entry])=>{
     }
     load()
   }
-  else{request++;oven?.dispose();oven=undefined;stage.setAttribute('aria-busy','false')}
+  else{request++;oven?.dispose();oven=undefined;useStill=false;stage.setAttribute('aria-busy','false')}
 },{rootMargin:'190px'}).observe(section)
 window.addEventListener('scroll',schedule,{passive:true})
 window.addEventListener('resize',schedule)

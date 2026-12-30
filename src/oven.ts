@@ -7,7 +7,6 @@ import type {Product} from './catalog'
 export type Oven={draw(t:number):void;dispose():void;change(p:Product):Oven}
 export function createOven(host:HTMLElement,p:Product,
   r=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'})):Oven{
-  r.setPixelRatio(Math.min(devicePixelRatio,1.5))
   const scene=new T.Scene(),cam=new T.OrthographicCamera(-2,2,2,-2,.1,18)
   cam.position.set(0,4.7,5);cam.lookAt(0,0,0)
   const root=new T.Group()
@@ -130,6 +129,9 @@ export function createOven(host:HTMLElement,p:Product,
     const w=host.clientWidth,h=host.clientHeight
     if(!w||!h||(w===lastWidth&&h===lastHeight))return
     lastWidth=w;lastHeight=h
+    // Render up to 2x on small phones, cap larger drawing buffers at 0.68 MP.
+    const ratio=Math.min(devicePixelRatio,2,Math.sqrt(680000/(w*h)))
+    if(r.getPixelRatio()!==ratio)r.setPixelRatio(ratio)
     if(r.domElement.width!==Math.floor(w*r.getPixelRatio())||r.domElement.height!==Math.floor(h*r.getPixelRatio()))r.setSize(w,h,false)
     cam.top=Math.max(1.84,1.84*h/w)+.08;cam.bottom=-cam.top-.03
     cam.right=cam.top*w/h;cam.left=-cam.right;cam.updateProjectionMatrix()
@@ -146,7 +148,7 @@ export function createOven(host:HTMLElement,p:Product,
     scene.traverse(o=>{if(o instanceof T.InstancedMesh)o.dispose();if(o instanceof T.Mesh){o.geometry.dispose();o.material.dispose()}})
   }
   return {
-    draw(t){prev=t;draw(t)},
+    draw(t){if(t!==prev){prev=t;draw(t)}},
     change(next){release();return createOven(host,next,r)},
     dispose(){release();r.dispose();r.forceContextLoss();r.domElement.remove()}
   }

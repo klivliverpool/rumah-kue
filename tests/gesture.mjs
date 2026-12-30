@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {image} from '../src/catalog.ts'
 import {chromium} from 'playwright'
 import {preview} from 'vite'
 const server=await preview({preview:{host:'127.0.0.1',port:0,open:false}})
@@ -19,7 +20,7 @@ try{
   }
   await page.waitForSelector('#turntable.live')
   assert.equal(await page.innerText('h1'),'Chocochips Cookies')
-  assert.equal(await page.locator('#jar').getAttribute('src'),'/img/cover-chococips.webp')
+  assert.equal(await page.locator('#jar').getAttribute('src'),'/img/cover-chocochips.webp')
   assert.equal(await page.locator('#jar').evaluate(img=>getComputedStyle(img).opacity),'1')
   await page.waitForTimeout(500)
   assert.equal(await page.locator('.outgoing,.neighbor,.wash').count(),0)
@@ -76,7 +77,7 @@ try{
     const expected=await page.locator('.neighbor').getAttribute('src')
     await page.mouse.up()
     assert.equal(await page.locator('#jar').getAttribute('src'),expected)
-    assert(expected.endsWith('cover-'+new URL(page.url()).searchParams.get('kue')+'.webp'))
+    assert.equal(expected,image('cover-'+new URL(page.url()).searchParams.get('kue')))
     const clear=await page.evaluate(()=>{
       const el=document.querySelector('.outgoing')
       const animation=el.getAnimations()[0]

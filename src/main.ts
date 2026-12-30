@@ -316,7 +316,7 @@ function activate3D(){
   holdCover=false
   turntable.classList.remove('held')
 }
-let start=0,dx=0,track=-1,block=false,rotating=false,previousX=0
+let start=0,startY=0,dx=0,track=-1,block=false,rotating=false,previousX=0
 let lastMove=0,speed=0,dragFrame=0,lastPaint=0,offset=0,targetX=0,span=1
 let neighbor=new Image()
 const decor=$('garnish')
@@ -391,6 +391,7 @@ function rebound(){
 scene.onpointerdown=e=>{
   if(!e.isPrimary||e.button!==0||track!==-1||viewer.open)return
   queuedTurn=0
+  startY=e.clientY
   start=previousX=e.clientX;track=e.pointerId;dx=speed=0;block=false
   lastMove=e.timeStamp
   span=Math.min(innerWidth*.81,Math.max(show.offsetWidth*1.42,innerWidth*.52))
@@ -408,6 +409,14 @@ scene.onpointerdown=e=>{
 scene.onpointermove=e=>{
   if(e.pointerId!==track)return
   dx=e.clientX-start
+  if(!block&&e.pointerType==='touch'){
+    const dy=Math.abs(e.clientY-startY)
+    if(dy>7&&dy>Math.abs(dx)){
+      // Leave vertical scroll to the browser before taking horizontal capture.
+      track=-1;rotating=false;block=true
+      return
+    }
+  }
   if(!block&&Math.abs(dx)<=5)return // ignore touch jitter
   if(!block){
     for(const el of scene.querySelectorAll('[data-returning]'))el.remove()
