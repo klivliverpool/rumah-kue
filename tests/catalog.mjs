@@ -9,7 +9,7 @@ import {products,phone,size,rupiah,jarScale,image} from '../src/catalog.ts'
 registerHooks({resolve(spec,context,next){
   return next(spec.startsWith('./')&&!spec.endsWith('.ts')&&context.parentURL?.endsWith('.ts')?spec+'.ts':spec,context)
 }})
-const {biscuit}=await import('../src/biscuit.ts')
+const {biscuit,cashewShape}=await import('../src/biscuit.ts')
 const {fillJar}=await import('../src/stack.ts')
 const {toppings,crossSection}=await import('../src/crumbs.ts')
 assert.equal(new Set(products.map(p=>p.id)).size,10)
@@ -23,6 +23,23 @@ assert(html.includes('“Lihat foto”')&&!html.includes('“Foto dapur”'))
 assert(html.split('<footer>')[1].split('</footer>')[0].includes('https://wa.me/'+phone))
 for(const [tag] of html.matchAll(/<img\b[^>]*>/g))assert.match(tag,/\balt="/)
 assert.equal(id('mente').name,'Kue Kacang Topping Mente')
+for(const compact of [true,false]){
+  const halves=[-1,1].map(sign=>cashewShape(sign,compact))
+  const seam=halves.map((g,j)=>{
+    const {position:p,normal:n}=g.attributes
+    const {start,count}=g.drawRange
+    const ids=[...new Set(g.index.array.slice(start,start+count))]
+    assert(ids.every(i=>p.getX(i)*(j?1:-1)>=-1e-6))
+    const mid=ids.filter(i=>Math.abs(p.getX(i))<1e-6)
+    assert(mid.length>=10)
+    const z=mid.map(i=>p.getZ(i))
+    assert(Math.max(...z)-Math.min(...z)>.42)
+    assert(mid.some(i=>p.getY(i)>.44&&n.getY(i)>.9))
+    return mid.sort((a,b)=>a-b).map(i=>[p.getY(i),p.getZ(i),n.getX(i),n.getY(i),n.getZ(i)])
+  })
+  assert.deepEqual(...seam)
+}
+assert.equal(toppings(id('mente'),1,726).getObjectByName('cashew-cut').visible,false)
 const share=await sharp('public/img/berbagi.jpg').metadata()
 assert.deepEqual([share.width,share.height,share.format],[1200,630,'jpeg'])
 assert.match(html,/property="og:description" content="[^"]*foto asli[^"]*3D/)

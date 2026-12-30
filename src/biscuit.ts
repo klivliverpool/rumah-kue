@@ -29,6 +29,36 @@ export function accents(p:Product){
 // The oven deforms its own vertices. Keep an untouched template for each
 // product and size, then copy the buffers for independent edits and disposal.
 const templates=new WeakMap<Product,Map<boolean,T.SphereGeometry>>()
+// Bend one closed surface, then select triangles only after normals are shared.
+// The equator is exactly on x=0 for both pieces, including the low-detail jar.
+export function cashewShape(side=0,compact=false){
+  const rings=compact?16:48
+  const g=new T.SphereGeometry(1,compact?10:24,rings)
+  const pos=g.attributes.position
+  for(let i=0;i<pos.count;i++){
+    const t=2*g.attributes.uv.getY(i)-1
+    const a=t*1.96
+    const x=pos.getX(i),z=pos.getZ(i)
+    // A broad kernel with a plump end and a slightly flatter inner curve.
+    const radius=.216*(1+.165*t+.033*Math.sin(8*t)) * Math.sqrt(1+t*t+t**4)
+    const bend=.356-x*radius
+    pos.setXYZ(i,bend*Math.sin(a),.306-.024*t*t+z*radius*.74,.05-bend*Math.cos(a))
+  }
+  g.computeVertexNormals()
+  // Smooth the duplicated UV edges of the sphere as well.
+  const n=g.attributes.normal,w=g.parameters.widthSegments
+  for(let row=1;row<rings;row++){
+    const first=row*(w+1),last=first+w
+    const normal=new T.Vector3().fromBufferAttribute(n,first).add(new T.Vector3().fromBufferAttribute(n,last)).normalize()
+    for(const i of [first,last])n.setXYZ(i,normal.x,normal.y,normal.z)
+  }
+  if(side){
+    const half=g.index!.count/2
+    g.setDrawRange(side>0?0:half,half)
+  }
+  return g
+}
+
 export function biscuit(p:Product,small=false){
   let variants=templates.get(p)
   if(!variants){variants=new Map();templates.set(p,variants)}

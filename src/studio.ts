@@ -53,6 +53,7 @@ export function createStudio(host:HTMLElement,p:Product,reduced:boolean,
   const floating=[group,...Array.from({length:4},()=>group.clone())]
   // Cloned meshes share materials, including texture uniforms and the clipping plane.
   floating.forEach(item=>scene.add(item))
+  const cashewCuts=p.id==='mente'?floating.map(item=>item.children.map(part=>part.getObjectByName('cashew-cut')!)):null
   const contact=shadow.clone()
   contact.material=shadow.material.clone()
   contact.position.set(0,1.02,0)
@@ -141,6 +142,7 @@ export function createStudio(host:HTMLElement,p:Product,reduced:boolean,
         part.position.x=sign*split*1.03
         part.rotation.y=sign*split*1.03
         part.children[1].visible=split>.001
+        if(cashewCuts)cashewCuts[i][j].visible=split>.001
       })
       const size=[.63,.48,.48,.385,.385][i]
       const spread=settle((progress-.12)/.88,.047)

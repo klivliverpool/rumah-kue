@@ -1,28 +1,9 @@
 import * as T from 'three'
-import {accents,biscuit,pi} from './biscuit'
+import {accents,biscuit,cashewShape,pi} from './biscuit'
 import type {Product} from './catalog'
 
 // Fit pieces inside the clear wall (inner radius 1.22). The rings are staggered
 // between layers. A repeatable seed also keeps the catalogue renders in sync.
-function jarCashew(){
-  const curve=new T.CatmullRomCurve3(Array.from({length:13},(_,i)=>{
-    const angle=(i-6)*.33
-    return new T.Vector3(.344*Math.sin(angle),.318-.016*Math.abs(angle),.055-.32*Math.cos(angle))
-  }))
-  const g=new T.SphereGeometry(1,8,14)
-  const pos=g.attributes.position
-  for(let i=0;i<pos.count;i++){
-    const t=(pos.getY(i)+1)/2
-    const centre=curve.getPointAt(t),dir=curve.getTangentAt(t)
-    const r=.153*(.82+.36*t)
-    const x=pos.getX(i)*r,z=pos.getZ(i)*r
-    const width=Math.pow(Math.max(.00001,4*t*(1-t)),-.31)
-    pos.setXYZ(i,centre.x-dir.z*x*width,centre.y+z*width*.94,centre.z+dir.x*x*width)
-  }
-  g.computeVertexNormals()
-  return g
-}
-
 export function fillJar(p:Product,material:T.ShaderMaterial,compact=false){
   const root=new T.Group()
   let seed=748
@@ -41,7 +22,7 @@ export function fillJar(p:Product,material:T.ShaderMaterial,compact=false){
   const chocolate=nut||thumb?new T.InstancedMesh(new T.SphereGeometry(1,12,7),
     new T.MeshStandardMaterial({color:0x572411,roughness:.35}),count):null
   const nutsPerCookie=nut?(compact?24:40):withNut?1:extras.length
-  const nuts=nutsPerCookie?new T.InstancedMesh(p.id==='mente'?jarCashew():p.id==='kacang'?new T.SphereGeometry(1,10,6):extras.length&&p.id==='kastengel'?new T.BoxGeometry(2,2,2):new T.IcosahedronGeometry(1,0),
+  const nuts=nutsPerCookie?new T.InstancedMesh(p.id==='mente'?cashewShape(0,true):p.id==='kacang'?new T.SphereGeometry(1,10,6):extras.length&&p.id==='kastengel'?new T.BoxGeometry(2,2,2):new T.IcosahedronGeometry(1,0),
     new T.MeshStandardMaterial({roughness:.86}),count*nutsPerCookie):null
   if(chocolate)root.add(chocolate)
   if(nuts)root.add(nuts)

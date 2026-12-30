@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {accents} from './biscuit'
+import {accents,cashewShape} from './biscuit'
 import type {Product} from './catalog'
 
 // Build geometry once, then share the buffers across the floating biscuits.
@@ -105,11 +105,6 @@ export function toppings(p:Product,side:number,seed:number){
     root.add(half)
   }
   if(p.id==='mente'){
-    const path=new T.CatmullRomCurve3(Array.from({length:12},(_,i)=>{
-      const t=i/11*1.98
-      return new T.Vector3(side*.344*Math.sin(t),.318-.016*t,.055-.32*Math.cos(t))
-    }))
-    // Slightly toasted, rounded ends. Keep each half attached when the biscuit opens.
     const cashewMat=new T.MeshStandardMaterial({color:0xffedc1,roughness:.56})
     cashewMat.onBeforeCompile=shader=>{
       shader.vertexShader='varying vec3 kernel;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nkernel=position;')
@@ -123,27 +118,15 @@ export function toppings(p:Product,side:number,seed:number){
         diffuseColor.rgb*=mix(vec3(.98),vec3(.81,.53,.27),toast)*(.93+.09*fleck+.035*fold);
       `)
     }
-    const tube=new T.TubeGeometry(path,24,.153,14,false)
-    const pos=tube.attributes.position
-    for(let i=0;i<pos.count;i++){
-      const t=tube.attributes.uv.getX(i)
-      const centre=path.getPointAt(t)
-      const point=new T.Vector3().fromBufferAttribute(pos,i)
-      const taper=1+side*.18*t+.044*Math.sin(13*t)*Math.sin(Math.PI*t)
-      point.sub(centre).multiplyScalar(taper).add(centre)
-      pos.setXYZ(i,point.x,point.y,point.z)
-    }
-    tube.computeVertexNormals()
-    const cashew=new T.Mesh(tube,cashewMat)
-    const end=new T.Mesh(new T.SphereGeometry(.153*(1+side*.18),14,10),cashewMat)
-    end.position.copy(path.getPoint(1))
-    const cap=new T.Mesh(new T.CircleGeometry(.153,16),cashewMat)
-    cap.position.copy(path.getPoint(0))
+    const cashew=new T.Mesh(cashewShape(side),cashewMat)
+    const cap=new T.Mesh(new T.CircleGeometry(.216,24),cashewMat)
+    cap.name='cashew-cut'
+    cap.visible=false
+    cap.scale.y=.74
+    cap.position.set(0,.306,-.306)
     cap.rotation.y=-side*Math.PI/2
-    const half=new T.Group()
-    half.add(cashew,end,cap)
-    half.scale.y=.94
-    root.add(half)
+    cashew.add(cap)
+    root.add(cashew)
   }
   if(nut||p.id==='thumbprint'){
     const cream=new T.SphereGeometry(1,32,20,side===1?Math.PI/2:-Math.PI/2,Math.PI)
