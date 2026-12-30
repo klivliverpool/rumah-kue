@@ -12,6 +12,17 @@ Katalog memuat sepuluh varian beserta harga dan ukuran toplesnya. Pengunjung bis
 
 [Proses dan bukti penggunaan AI](AI_PROCESS.md) · [Asal aset](ASSETS.md) · [Data dari pemilik](PRODUCT.md) · [Pemeriksaan rilis](RELEASE.md)
 
+## Tim sembarang wes · SMAN 1 Pagak
+
+Kami bekerja sama dengan pemilik Rumah Kue untuk membantu calon pembeli mengenal setiap varian dan menyusun pesanan lewat WhatsApp. Pemilik menyediakan foto produk, daftar harga, dan informasi ukuran toples.
+
+| Nama | Peran | Kontribusi |
+|---|---|---|
+| Maylasyafa Aulia Wasti | Ketua | Menggali kebutuhan UMKM dan menguji fitur website. |
+| Ahmad Kahfi | Anggota | Merancang poster dan identitas visual proyek. |
+| Hanifah Nur Afiyah Efendi | Anggota | Memproduksi video demo dan mendokumentasikan proyek. |
+| Liverpool | Anggota | Mengembangkan website, merancang antarmuka dan pengalaman pengguna, serta membuat interaksi 3D. |
+
 ## Coba dalam satu menit
 
 1. Buka [Kastengel](https://rumah-kue-two.vercel.app/?kue=kastengel), putar toples, lalu ketuk untuk membuka. Pilih satu kue dan ketuk lagi untuk membelahnya. Pilih **Lihat foto** untuk membandingkan model dengan dua foto milik pemilik.
@@ -34,10 +45,6 @@ Gunakan **Lihat semua** untuk membandingkan harga tanpa menggeser. Pilih **Lihat
 | [Thumbprint Nutella](https://rumah-kue-two.vercel.app/?kue=thumbprint) | 750 ml | Rp65.000 | [Foto dapur](public/img/asli-thumbprint.webp) |
 | [Kastengel](https://rumah-kue-two.vercel.app/?kue=kastengel) | 750 ml | Rp85.000 | [Foto dapur](public/img/asli-kastengel.webp) |
 | [Chocochips Cookies](https://rumah-kue-two.vercel.app/?kue=chococips) | 750 ml | Rp50.000 | [Foto dapur](public/img/asli-chocochips.webp) |
-
-## Pembagian pekerjaan
-
-Tim web menangani katalog, model 3D, animasi, alur pesanan dan pengujian. Pemilik Rumah Kue menyediakan foto produk, harga dan koreksi ukuran kemasan. Rekan tim menyiapkan poster dan materi presentasi secara terpisah.
 
 ## Susun paket Lebaran
 
