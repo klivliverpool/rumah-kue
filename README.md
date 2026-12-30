@@ -19,7 +19,7 @@ Kami bekerja sama dengan pemilik Rumah Kue untuk membantu calon pembeli mengenal
 | Nama | Peran | Kontribusi |
 |---|---|---|
 | Maylasyafa Aulia Wasti | Ketua | Menggali kebutuhan UMKM dan menguji fitur website. |
-| Ahmad Kahfi | Anggota | Merancang poster dan identitas visual proyek. |
+| Ahmad Kafi | Anggota | Merancang poster dan identitas visual proyek. |
 | Hanifah Nur Afiyah Efendi | Anggota | Memproduksi video demo dan mendokumentasikan proyek. |
 | Liverpool | Anggota | Mengembangkan website, merancang antarmuka dan pengalaman pengguna, serta membuat interaksi 3D. |
 
