@@ -24,8 +24,8 @@ const stories:Record<string,[string,string][]>={
     ['Satu kali panggang','Kue dan mente dipanggang bersama hingga aromanya keluar.']],
   kacang:[
     ['Kacang sangrai','Kacang yang sudah disangrai dan dihaluskan menyatu dalam adonan.'],
-    ['Lingkaran kecil','Adonan dipipihkan lalu dicetak.'],
-    ['Olesan terakhir','Permukaan diberi olesan dan dihiasi potongan kacang.'],
+    ['Sabit kecil','Adonan dipipihkan lalu dicetak menyerupai bulan sabit.'],
+    ['Olesan terakhir','Permukaan diberi olesan dan dihiasi satu irisan kacang.'],
     ['Kuning keemasan','Warna olesan menguat ketika kue matang di oven.']],
   lidah:[
     ['Adonan ringan','Adonan yang lembut masuk ke kantong semprot.'],

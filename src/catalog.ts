@@ -23,7 +23,7 @@ export const products: Product[] = [
    method:'Adonan kacang dibentuk pipih, diberi potongan mente di tengah, lalu dipanggang bersama.'},
   {id:'kacang',name:'Kue Kacang',price:50000,ml:500,tint:'#f6ce8e',color:'#db892f',
    description:'Wangi kacang panggang, bagian atas mengilap, dan remah yang lumer. Pas untuk teman teh sore.',
-   method:'Kacang halus dicampur dalam adonan, kemudian dicetak, diberi olesan dan kacang di atasnya sebelum dipanggang.'},
+   method:'Kacang halus dicampur dalam adonan, kemudian dicetak berbentuk sabit, diberi olesan dan irisan kacang di atasnya sebelum dipanggang.'},
   {id:'lidah',name:'Lidah Kucing',price:45000,ml:500,tint:'#fff2c4',color:'#ebb05d',
    description:'Tipis, ringan, dan renyah sampai ke pinggirnya. Kue klasik yang enak dicelup sebentar ke teh hangat.',
    method:'Adonan disemprotkan memanjang di loyang. Panas oven meratakan adonan hingga tipis dengan pinggiran keemasan.'},
